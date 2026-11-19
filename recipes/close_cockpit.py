@@ -164,10 +164,11 @@ def worksheet(book: Book, name: str, insts: list[str], rows: str, cols: str, mar
     gets its own label, the way Tableau writes concatenated axes (pane x-axis-name=...)."""
     sl = "".join(f"<column>[{DS}].[{s}]</column>" for s in (slices or []))
     extra = "".join(
-        f"<pane id='{i + 2}' selection-relaxation-option='selection-relaxation-allow' {axis}-axis-name='[{DS}].[{m}]'>"
+        f"<pane id='{i + 2}' selection-relaxation-option='selection-relaxation-allow' {axis}-axis-name='[{DS}].[{m}]'"
+        f"{(' ' + p[5]) if len(p) > 5 else ''}>"
         f"<view><breakdown value='auto' /></view><mark class='{mk}' /><encodings>{enc}</encodings>"
         + (f"<customized-label><formatted-text>{p[3]}</formatted-text></customized-label>" if len(p) > 3 else "")
-        + f"<style><style-rule element='mark'><format attr='mark-labels-show' value='{'false' if mk == 'Pie' else 'true'}' />"
+        + f"<style><style-rule element='mark'><format attr='mark-labels-show' value='{'false' if mk in ('Pie', 'Circle') else 'true'}' />"
         f"<format attr='mark-labels-cull' value='false' />{(p[4] if len(p) > 4 else mark_style)}</style-rule></style></pane>"
         for i, p in enumerate(axis_panes or []) for (m, mk, enc) in [p[:3]])
     return (
@@ -221,18 +222,25 @@ def build_sheets(book: Book) -> None:
     book.add_sheet("Status panel", worksheet(
         book, "Status panel", ["none:status:nk", *z, "usr:Calc_share:qk", "usr:Calc_rest:qk", ":Measure Names",
                                "sum:Number of Records:qk", "sum:amount_usd:qk", "avg:age_days:qk", "usr:Calc_cash_k_row:nk"],
-        rows=f_("none:status:nk"), cols="(" + " + ".join(f_(c) for c in z) + ")", mark="Automatic", encodings="",
+        rows=f_("none:status:nk"), cols="(" + " + ".join(f_(c) for c in [z[0], z[0], z[1], z[2], z[3], z[4]]) + ")",
+        mark="Automatic", encodings="",
         labels=False,
         view_extra=measure_names_filter(["usr:Calc_share:qk", "usr:Calc_rest:qk"]) + status_sort,
         slices=[":Measure Names"],
-        style=hide_axes([(c, "cols") for c in z])
+        style=hide_axes([(c, "cols") for c in z]).replace(
+            "</style-rule>",
+            f"<format attr='display' class='1' field='[{DS}].[{z[0]}]' scope='cols' value='false' />"
+            f"<encoding attr='space' class='1' field='[{DS}].[{z[0]}]' field-type='quantitative' fold='true' "
+            f"scope='cols' synchronized='true' type='space' /></style-rule>", 1)
         + (f"<style-rule element='mark'><encoding attr='color' field='[:Measure Names]' type='palette'>"
            f"<map to='#334155'><bucket>{Q}[{DS}].[usr:Calc_share:qk]{Q}</bucket></map>"
            f"<map to='#E5E7EB'><bucket>{Q}[{DS}].[usr:Calc_rest:qk]{Q}</bucket></map></encoding></style-rule>")
         + "<style-rule element='header'><format attr='font-size' value='10' /></style-rule>",
         axis_panes=[
             (z[0], "Pie", f"<color column='[{DS}].[:Measure Names]' /><wedge-size column='[{DS}].[Multiple Values]' />", "",
-             "<format attr='size' value='1.2' />"),
+             "<format attr='size' value='1.3' />"),
+            (z[0], "Circle", "", "",
+             "<format attr='size' value='0.8' /><format attr='mark-color' value='#FFFFFF' />", "x-index='1'"),
             (z[1], "Text", f"<text column='[{DS}].[usr:Calc_share:qk]' />",
              run(ref("usr:Calc_share:qk"), 12, INK, "Tableau Semibold")),
             (z[2], "Text", f"<text column='[{DS}].[sum:Number of Records:qk]' />",
