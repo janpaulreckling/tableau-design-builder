@@ -18,11 +18,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import close_v9 as V  # noqa: E402
 
 OUT = V.ROOT / "work" / "cockpit" / "close_cockpit.twb"
-W, H = 1400, 880
+W, H = 1280, 860
 U = 100000
 SIDEBAR, SIDE_INK, SIDE_MUTED, SIDE_ACTIVE = "#2B3440", "#FFFFFF", "#AAB4C3", "#3A4656"
 INK, MUTED, BORDER, CANVAS = "#0F172A", "#64748B", "#E5E7EB", "#F4F6F9"
 GREEN, RED, SPARK = "#16A34A", "#DC2626", "#CBD5E1"
+# unified palette (user spec): auto-matched / tier bars dark slate navy, needs review slate blue-gray,
+# unmatched burnt orange, SLA breach crimson; aging runs amber -> orange -> crimson
+C_AUTO, C_REVIEW, C_UNM = "#2B3A4A", "#5C6F82", "#D9531E"
+C_AGE = {"0-3 days": "#F59E0B", "4-7 days": "#EA580C", "8-14 days": "#DC2626"}
 DS = "federated.cash"
 Q = "&quot;"
 REVIEW_STATUSES = ["Matched, needs review", "Unmatched"]
@@ -32,7 +36,7 @@ DERIV = {"none": "None", "sum": "Sum", "usr": "User", "tdy": "Day-Trunc", "avg":
 TYPE = {"nk": "nominal", "qk": "quantitative", "ok": "ordinal"}
 
 COCKPIT_CALCS = [
-    *[(f"Calc_z{i}", f"Column {i}", "real", "measure", "quantitative", "MIN(0.0)", f"usr:Calc_z{i}:qk") for i in range(1, 6)],
+    *[(f"Calc_z{i}", f"Column {i}", "real", "measure", "quantitative", "MIN(0.0)", f"usr:Calc_z{i}:qk") for i in range(1, 12)],
     ("Calc_rest", "Rest of payments", "real", "measure", "quantitative", "1 - [Calc_share]", "usr:Calc_rest:qk", "p0%"),
     ("Calc_reason_share", "Share of cash at stake", "real", "measure", "quantitative",
      f"SUM([amount_usd]) / MIN({{FIXED : SUM(IIF([status]&lt;&gt;{Q}Auto-matched{Q},[amount_usd],0))}})",
@@ -144,6 +148,24 @@ def hide_axes(fields: list[tuple[str, str]]) -> str:
     ) + "</style-rule>"
 
 
+def header_width(widths: dict[str, int], size: int = 9) -> str:
+    """Fixed row-header widths (px) so labels are not truncated."""
+    return ("<style-rule element='header'>" + "".join(
+        f"<format attr='width' field='[{DS}].[{f}]' value='{w}' />" for f, w in widths.items())
+        + f"<format attr='font-size' value='{size}' /></style-rule>")
+
+
+def tiny_header(field: str) -> str:
+    """Collapse a row header (labels are drawn in their own text column instead)."""
+    return (f"<style-rule element='header'><format attr='width' field='[{DS}].[{field}]' scope='rows' value='1' />"
+            f"<format attr='color' value='#FFFFFF' /><format attr='font-size' value='1' /></style-rule>")
+
+
+def fixed_range(inst: str, hi: float, scope: str = "cols") -> str:
+    return (f"<encoding attr='space' class='0' field='[{DS}].[{inst}]' field-type='quantitative' max='{float(hi)}' "
+            f"min='0.0' range-type='fixed' scope='{scope}' type='space' />")
+
+
 def status_filter(members: list[str]) -> str:
     g = "".join(f"<groupfilter function='member' level='[none:status:nk]' member='{Q}{m}{Q}' />" for m in members)
     return (f"<filter class='categorical' column='[{DS}].[none:status:nk]'><groupfilter function='union' "
@@ -187,15 +209,15 @@ def f_(inst: str) -> str:
 
 
 STATUS_PALETTE = (f"<encoding attr='color' field='[{DS}].[none:status:nk]' type='palette'>"
-                  f"<map to='{V.C_AUTO}'><bucket>{Q}Auto-matched{Q}</bucket></map>"
-                  f"<map to='{V.C_REVIEW}'><bucket>{Q}Matched, needs review{Q}</bucket></map>"
-                  f"<map to='{V.C_UNM}'><bucket>{Q}Unmatched{Q}</bucket></map></encoding>")
+                  f"<map to='{C_AUTO}'><bucket>{Q}Auto-matched{Q}</bucket></map>"
+                  f"<map to='{C_REVIEW}'><bucket>{Q}Matched, needs review{Q}</bucket></map>"
+                  f"<map to='{C_UNM}'><bucket>{Q}Unmatched{Q}</bucket></map></encoding>")
 
 
 def build_sheets(book: Book) -> None:
     book.add_calcs(COCKPIT_CALCS)
     mn = (f"<encoding attr='color' field='[:Measure Names]' type='palette'>"
-          f"<map to='#334155'><bucket>{Q}[{DS}].[usr:Calc_share:qk]{Q}</bucket></map>"
+          f"<map to='{C_AUTO}'><bucket>{Q}[{DS}].[usr:Calc_share:qk]{Q}</bucket></map>"
           f"<map to='#E5E7EB'><bucket>{Q}[{DS}].[usr:Calc_rest:qk]{Q}</bucket></map></encoding>")
     anchor = "<style><style-rule element='mark'>"
     i = book.text.index(anchor)
@@ -220,22 +242,22 @@ def build_sheets(book: Book) -> None:
                    f"<bucket>{Q}Auto-matched{Q}</bucket><bucket>{Q}Matched, needs review{Q}</bucket>"
                    f"<bucket>{Q}Unmatched{Q}</bucket></dictionary></sort>")
     book.add_sheet("Status panel", worksheet(
-        book, "Status panel", ["none:status:nk", *z, "usr:Calc_share:qk", "usr:Calc_rest:qk", ":Measure Names",
+        book, "Status panel", ["none:status:nk", "usr:Calc_z6:qk", "none:Calc_status_short:nk", *z, "usr:Calc_share:qk", "usr:Calc_rest:qk", ":Measure Names",
                                "sum:Number of Records:qk", "sum:amount_usd:qk", "avg:age_days:qk", "usr:Calc_cash_k_row:nk"],
         rows=f_("none:status:nk"), cols="(" + " + ".join(f_(c) for c in [z[0], z[0], z[1], z[2], z[3], z[4]]) + ")",
         mark="Automatic", encodings="",
         labels=False,
         view_extra=measure_names_filter(["usr:Calc_share:qk", "usr:Calc_rest:qk"]) + status_sort,
         slices=[":Measure Names"],
-        style=hide_axes([(c, "cols") for c in z]).replace(
+        style=hide_axes([(c, "cols") for c in [*z, "usr:Calc_z6:qk"]]).replace(
             "</style-rule>",
             f"<format attr='display' class='1' field='[{DS}].[{z[0]}]' scope='cols' value='false' />"
             f"<encoding attr='space' class='1' field='[{DS}].[{z[0]}]' field-type='quantitative' fold='true' "
             f"scope='cols' synchronized='true' type='space' /></style-rule>", 1)
         + (f"<style-rule element='mark'><encoding attr='color' field='[:Measure Names]' type='palette'>"
-           f"<map to='#334155'><bucket>{Q}[{DS}].[usr:Calc_share:qk]{Q}</bucket></map>"
+           f"<map to='{C_AUTO}'><bucket>{Q}[{DS}].[usr:Calc_share:qk]{Q}</bucket></map>"
            f"<map to='#E5E7EB'><bucket>{Q}[{DS}].[usr:Calc_rest:qk]{Q}</bucket></map></encoding></style-rule>")
-        + "<style-rule element='header'><format attr='font-size' value='10' /></style-rule>",
+        + header_width({"none:status:nk": 94}),
         axis_panes=[
             (z[0], "Pie", f"<color column='[{DS}].[:Measure Names]' /><wedge-size column='[{DS}].[Multiple Values]' />", "",
              "<format attr='size' value='1.3' />"),
@@ -271,36 +293,51 @@ def build_sheets(book: Book) -> None:
     ).replace(f"<rows>{f_('none:match_tier:nk')}</rows>",
               f"<rows>({f_('none:match_tier:nk')} / {f_('sum:Number of Records:qk')})</rows>"))
     book.add_sheet("Tier bars", worksheet(
-        book, "Tier bars", ["none:match_tier:nk", "sum:Number of Records:qk", "sum:amount_usd:qk", "usr:Calc_share:qk"],
+        book, "Tier bars", ["none:match_tier:nk", "sum:Number of Records:qk", "sum:amount_usd:qk", "usr:Calc_cash_k_row:nk"],
         rows=f_("none:match_tier:nk"), cols=f"({f_('sum:Number of Records:qk')} + {f_('sum:amount_usd:qk')})", mark="Bar",
         encodings="",
-        axis_panes=[("sum:Number of Records:qk", "Bar", f"<text column='[{DS}].[sum:Number of Records:qk]' />"),
-                    ("sum:amount_usd:qk", "Bar", f"<text column='[{DS}].[sum:amount_usd:qk]' />")],
+        axis_panes=[("sum:Number of Records:qk", "Bar", f"<text column='[{DS}].[sum:Number of Records:qk]' />",
+                     run(ref("sum:Number of Records:qk"), 10, INK)),
+                    ("sum:amount_usd:qk", "Bar", f"<text column='[{DS}].[usr:Calc_cash_k_row:nk]' />",
+                     run(ref("usr:Calc_cash_k_row:nk"), 10, INK))],
         view_extra=tier_sort,
-        style=hide_axes([("sum:Number of Records:qk", "cols"), ("sum:amount_usd:qk", "cols")])
-        + f"<style-rule element='header'>"
-          f"</style-rule><style-rule element='mark'><format attr='mark-color' value='#475569' /></style-rule>"
-          f"<style-rule element='cell'><format attr='text-format' field='[{DS}].[sum:amount_usd:qk]' value='c\"$\"#,##0' /></style-rule>",
+        style=hide_axes([("sum:Number of Records:qk", "cols"), ("sum:amount_usd:qk", "cols")]).replace(
+            "</style-rule>", fixed_range("sum:Number of Records:qk", 70) + fixed_range("sum:amount_usd:qk", 320000) + "</style-rule>", 1)
+        + header_width({"none:match_tier:nk": 128}, 10)
+        + f"<style-rule element='mark'><format attr='mark-color' value='{C_AUTO}' /></style-rule>",
         mark_style="<format attr='size' value='0.5' />",
     ))
 
-    # ---- P5: largest open items - amount bar + age bar with 7-day SLA line
+    # ---- P5: largest open items - amount bar | amount | age bar (7-day SLA line) | age
+    #      values sit in their own text columns: Tableau hides bar labels it considers crowded.
+    zt = ["usr:Calc_z3:qk", "usr:Calc_z4:qk"]
     book.add_sheet("Open items bars", worksheet(
-        book, "Open items bars", ["none:Calc_payer:nk", "none:exception_reason:nk", "none:Calc_ref:nk", "none:status:nk",
-                                  "sum:amount_usd:qk", "max:age_days:qk", "usr:Calc_sla7:qk", "none:source_id:nk"],
+        book, "Open items bars", ["none:exception_reason:nk", "none:Calc_ref:nk", "none:status:nk", "sum:amount_usd:qk",
+                                  "max:age_days:qk", "usr:Calc_sla7:qk", "none:source_id:nk", *zt],
         rows=f"{f_('none:exception_reason:nk')} / {f_('none:Calc_ref:nk')}",
-        cols=f"({f_('sum:amount_usd:qk')} + {f_('max:age_days:qk')})", mark="Bar",
+        cols=f"({f_('sum:amount_usd:qk')} + {f_(zt[0])} + {f_('max:age_days:qk')} + {f_(zt[1])})",
+        mark="Bar",
         encodings=(f"<color column='[{DS}].[none:status:nk]' /><lod column='[{DS}].[usr:Calc_sla7:qk]' />"
                    f"<lod column='[{DS}].[none:source_id:nk]' />"),
-        axis_panes=[("sum:amount_usd:qk", "Bar", f"<color column='[{DS}].[none:status:nk]' /><text column='[{DS}].[sum:amount_usd:qk]' />"
-                     f"<lod column='[{DS}].[none:source_id:nk]' />"),
-                    ("max:age_days:qk", "Bar", f"<color column='[{DS}].[none:status:nk]' /><text column='[{DS}].[max:age_days:qk]' />"
-                     f"<lod column='[{DS}].[usr:Calc_sla7:qk]' /><lod column='[{DS}].[none:source_id:nk]' />")],
+        labels=False,
+        axis_panes=[
+            ("sum:amount_usd:qk", "Bar", f"<color column='[{DS}].[none:status:nk]' /><lod column='[{DS}].[none:source_id:nk]' />",
+             "", "<format attr='size' value='0.55' /><format attr='mark-labels-show' value='false' />"),
+            (zt[0], "Text", f"<text column='[{DS}].[sum:amount_usd:qk]' /><lod column='[{DS}].[none:source_id:nk]' />",
+             run(ref("sum:amount_usd:qk"), 9, INK)),
+            ("max:age_days:qk", "Bar", f"<color column='[{DS}].[none:status:nk]' /><lod column='[{DS}].[usr:Calc_sla7:qk]' />"
+             f"<lod column='[{DS}].[none:source_id:nk]' />", "",
+             "<format attr='size' value='0.55' /><format attr='mark-labels-show' value='false' />"),
+            (zt[1], "Text", f"<text column='[{DS}].[max:age_days:qk]' /><lod column='[{DS}].[none:source_id:nk]' />",
+             run(ref("max:age_days:qk"), 9, INK)),
+        ],
         view_extra=status_filter(REVIEW_STATUSES)
         + f"<sort class='computed' column='[{DS}].[none:exception_reason:nk]' direction='DESC' using='[{DS}].[sum:amount_usd:qk]' />"
           f"<sort class='computed' column='[{DS}].[none:Calc_ref:nk]' direction='DESC' using='[{DS}].[sum:amount_usd:qk]' />",
         slices=["none:status:nk"],
-        style=hide_axes([("sum:amount_usd:qk", "cols"), ("max:age_days:qk", "cols")])
+        style=header_width({"none:exception_reason:nk": 120, "none:Calc_ref:nk": 74})
+        + hide_axes([("sum:amount_usd:qk", "cols"), ("max:age_days:qk", "cols"), (zt[0], "cols"), (zt[1], "cols")]).replace(
+            "</style-rule>", fixed_range("sum:amount_usd:qk", 8000) + fixed_range("max:age_days:qk", 15) + "</style-rule>", 1)
         + f"<style-rule element='mark'>{STATUS_PALETTE}</style-rule>"
           f"<style-rule element='refline'><format attr='stroke-color' id='refline0' value='{RED}' />"
           f"<format attr='stroke-size' id='refline0' value='2' /></style-rule>"
@@ -308,7 +345,6 @@ def build_sheets(book: Book) -> None:
           f"<format attr='text-format' field='[{DS}].[max:age_days:qk]' value='n#,##0\" d\"' /></style-rule>",
         pane_extra=(f"<reference-line axis-column='[{DS}].[max:age_days:qk]' enable-instant-analytics='false' formula='max' "
                     f"id='refline0' label-type='none' scope='per-table' value-column='[{DS}].[usr:Calc_sla7:qk]' z-order='1' />"),
-        mark_style="<format attr='size' value='0.55' />",
     ))
 
 
@@ -342,8 +378,10 @@ def restyle_existing(book: Book) -> None:
     assert m
     ws = V.add_deps(m.group(0), V.coldef(CALCS['Calc_reason_share']) + V.colinst(CALCS['Calc_reason_share']))
     ws = ws.replace("<encodings>", f"<encodings><text column='[{DS}].[usr:Calc_reason_share:qk]' />", 1)
-    ws = V.set_label(ws, run(f"{ref('none:Calc_prefix:nk')}{ref('usr:Calc_metric:qk')}", 10, INK)
-                     + run(f"  ({ref('usr:Calc_reason_share:qk')})", 9, MUTED))
+    ws = V.set_label(ws, run(f"{ref('none:Calc_prefix:nk')}{ref('usr:Calc_metric:qk')}", 10, INK))
+    ws = re.sub(r"(<customized-tooltip><formatted-text>.*?)(</formatted-text></customized-tooltip>)",
+                lambda m: m.group(1) + NL + run(f"{ref('usr:Calc_reason_share:qk')} of cash awaiting review", 10, MUTED)
+                + m.group(2), ws, count=1, flags=re.S)
     t = t.replace(m.group(0), ws)
     book.text = t
 
@@ -357,7 +395,7 @@ def card(zid: int, x: float, y: float, w: float, h: float) -> str:
 def panel(zid: int, x: float, y: float, w: float, h: float, title: str, note: str, body: str) -> str:
     """Card + 40 px title row; `body` holds zones already positioned inside the card."""
     head = (f'<zone {u(x + 1, y + 1, w - 2, 40)} id="{zid}" type-v2="text"><formatted-text>'
-            f"{run(title, 12, INK, 'Tableau Semibold')}{run('   ' + note, 9, MUTED) if note else ''}</formatted-text>"
+            f"{run(title, 11, INK, 'Tableau Semibold')}{run('   ' + note, 9, MUTED) if note else ''}</formatted-text>"
             f"{zstyle(pad=14)}</zone>")
     return card(zid + 1, x, y, w, h) + head + body
 
@@ -378,8 +416,8 @@ def build_dashboard(book: Book) -> None:
         el.tail = None
         return ET.tostring(el, encoding="unicode")
 
-    side = 220
-    x0, pad, gap = side + 24, 24, 16
+    side = 200
+    x0, pad, gap = side + 20, 20, 16
     cw = W - x0 - pad
     # sidebar
     sidebar = (f'<zone {u(0, 0, side, H)} id="100" type-v2="empty">{zstyle(SIDEBAR)}</zone>'
@@ -391,16 +429,16 @@ def build_dashboard(book: Book) -> None:
                f'<zone {u(20, H - 120, side - 40, 100)} id="103" type-v2="text"><formatted-text>'
                f"{run('Northwind Outfitters', 9, SIDE_INK)}{NL}{run('Fictional company. Data: Stripe test mode,', 8, SIDE_MUTED)}{NL}"
                f"{run('Plaid Sandbox, Odoo ERP.', 8, SIDE_MUTED)}</formatted-text>{zstyle(SIDEBAR)}</zone>")
-    header = (f'<zone {u(x0, 20, cw - 420, 70)} id="104" type-v2="text"><formatted-text>'
-              f"{run('November 2026 Close', 22, INK, 'Tableau Bold')}{NL}"
+    header = (f'<zone {u(x0, 18, cw - 380, 64)} id="104" type-v2="text"><formatted-text>'
+              f"{run('Cash reconciliation · November 2026 close', 20, INK, 'Tableau Bold')}{NL}"
               f"{run('Showing results for ', 10, MUTED)}{run('Nov 1–17, 2026', 12, INK, 'Tableau Semibold')}"
               f"{run('  ·  as of Nov 17, 2026  ·  click a bar to filter', 10, MUTED)}</formatted-text>{zstyle(None)}</zone>"
-              f'<zone {u(W - pad - 400, 34, 400, 24)} id="105" type-v2="text"><formatted-text>'
-              f"{run('■ ', 11, V.C_AUTO)}{run('Auto-matched    ', 9, INK)}{run('■ ', 11, V.C_REVIEW)}"
-              f"{run('Needs review    ', 9, INK)}{run('■ ', 11, V.C_UNM)}{run('Unmatched', 9, INK)}"
+              f'<zone {u(W - pad - 370, 26, 370, 24)} id="105" type-v2="text"><formatted-text>'
+              f"{run('■ ', 11, C_AUTO)}{run('Auto-matched    ', 9, INK)}{run('■ ', 11, C_REVIEW)}"
+              f"{run('Needs review    ', 9, INK)}{run('■ ', 11, C_UNM)}{run('Unmatched', 9, INK)}"
               f"</formatted-text>{zstyle(None)}</zone>")
     # KPI cards: text (left) + sparkline (right)
-    ky, kh = 104, 100
+    ky, kh = 96, 100
     kw = (cw - 3 * gap) / 4
     cards = []
     for i, (kpi, spark) in enumerate([("KPI rate", "Spark rate"), ("KPI payments", "Spark cash"),
@@ -412,16 +450,18 @@ def build_dashboard(book: Book) -> None:
                      + f'<zone {u(x + kw * 0.68 + 1, ky + 1, kw * 0.32 - 2, kh - 2)} id="{120 + i}" name="{spark}" show-title="false">'
                      f"{zstyle(pad=14)}</zone>")
     # row 2: three question panels
-    r2y, r2h = ky + kh + gap, 316
-    pw = (cw - 2 * gap) / 3
-    p1x, p2x, p3x = x0, x0 + pw + gap, x0 + 2 * (pw + gap)
+    r2y, r2h = ky + kh + gap, 300
+    widths = [380, 300, 328]
+    scale = (cw - 2 * gap) / sum(widths)
+    w1, w2, w3 = (w * scale for w in widths)
+    p1x, p2x, p3x = x0, x0 + w1 + gap, x0 + w1 + w2 + 2 * gap
     body_y = r2y + 42
-    p1_body = sheet_zone(131, "Status panel", p1x + 1, body_y, pw - 2, r2h - 43)
-    row2 = (panel(140, p1x, r2y, pw, r2h, "Which statuses hold the cash?", "share of payments", p1_body)
-            + panel(142, p2x, r2y, pw, r2h, "Which reasons hold up the close?", "click to filter",
-                    sheet_zone(9, "Exception queue by reason", p2x + 1, body_y, pw - 2, r2h - 43))
-            + panel(144, p3x, r2y, pw, r2h, "How long has unmatched cash waited?", "",
-                    sheet_zone(10, "Unmatched cash aging", p3x + 1, body_y, pw - 2, r2h - 43)))
+    p1_body = sheet_zone(131, "Status panel", p1x + 1, body_y, w1 - 2, r2h - 43)
+    row2 = (panel(140, p1x, r2y, w1, r2h, "Which statuses hold the cash?", "share of payments", p1_body)
+            + panel(142, p2x, r2y, w2, r2h, "Which reasons hold up the close?", "",
+                    sheet_zone(9, "Exception queue by reason", p2x + 1, body_y, w2 - 2, r2h - 43))
+            + panel(144, p3x, r2y, w3, r2h, "How long has unmatched cash waited?", "",
+                    sheet_zone(10, "Unmatched cash aging", p3x + 1, body_y, w3 - 2, r2h - 43)))
     # row 3: tiers + largest open items
     r3y = r2y + r2h + gap
     r3h = H - 20 - r3y
@@ -430,7 +470,7 @@ def build_dashboard(book: Book) -> None:
     b3 = r3y + 42
     tiers = (sheet_zone(152, "Tier bars", q1x + 1, b3, hw * 0.62, r3h - 43)
              + sheet_zone(151, "Tier spark", q1x + hw * 0.62 + 1, b3, hw * 0.38 - 2, r3h - 43))
-    row3 = (panel(160, q1x, r3y, hw, r3h, "Which match tiers clear the most payments?", "daily payments · payments · cash", tiers)
+    row3 = (panel(160, q1x, r3y, hw, r3h, "Which match tiers clear the most payments?", "payments · cash · daily", tiers)
             + panel(162, q2x, r3y, hw, r3h, "What are the largest open items?", "amount · age (red line = 7-day SLA)",
                     sheet_zone(153, "Open items bars", q2x + 1, b3, hw - 2, r3h - 43)))
     root = (f'<zone h="{U}" id="1" type-v2="layout-basic" w="{U}" x="0" y="0">' + sidebar + header + "".join(cards)
@@ -465,7 +505,13 @@ def build_dashboard(book: Book) -> None:
 
 def main() -> None:
     V.main()  # writes work/v9/close_v9.twb (verified base)
-    book = Book(V.OUT.read_text(encoding="utf-8"))
+    text = V.OUT.read_text(encoding="utf-8")
+    text = text.replace(V.C_AUTO, C_AUTO).replace(V.C_UNM, C_UNM)
+    text = text.replace(f"<map to='#64748B'><bucket>{Q}Matched, needs review{Q}", f"<map to='{C_REVIEW}'><bucket>{Q}Matched, needs review{Q}")
+    for bucket, col in C_AGE.items():
+        text = re.sub(r"<map to='#[0-9A-Fa-f]{6}'><bucket>%s%s%s</bucket></map>" % (Q, re.escape(bucket), Q),
+                      f"<map to='{col}'><bucket>{Q}{bucket}{Q}</bucket></map>", text)
+    book = Book(text)
     build_sheets(book)
     restyle_existing(book)
     build_dashboard(book)
