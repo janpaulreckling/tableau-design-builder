@@ -264,3 +264,17 @@ def test_queue_sorted_by_severity_then_age() -> None:
     assert wc.count("name='[Calc_sev_rank]'") == 2  # datasource + worksheet dependency
     assert "Sorted by severity, then oldest first" in wc
     assert "fixed-size=\"64\"" in wc  # two-line queue header is not clipped
+
+
+def test_filter_actions_pass_only_their_own_dimension() -> None:
+    tpl = paths.resolve(D.load_config(DATASET)["tableau_template"]["path"])
+    if not tpl.exists():
+        pytest.skip("owned template not present on this machine")
+    d = run_job("cash_recon_review_analyst.yaml")
+    r = handoff.build(d, "A")
+    wc = Path(r["working_copy"]).read_text()
+    for sheet, field in [("Exception queue by reason", "exception_reason"), ("Unmatched cash aging", "aging_bucket")]:
+        act = re.search(rf"<action [^>]*>(?:(?!</action>).)*worksheet='{re.escape(sheet)}'.*?</action>", wc, re.S)
+        assert act, sheet
+        assert "special-fields' value='all'" not in act.group(0)
+        assert f"%5B{field}%5D~s0=&lt;[{field}]~na&gt;" in act.group(0)

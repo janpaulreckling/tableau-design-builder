@@ -209,12 +209,47 @@ def build(working_copy: Path, template: Path, design: dict[str, Any], dashboard:
             text, notes = _severity_sort(text, p["sheet"], severity_col, severity_order or ["critical", "serious", "warning"])
             report["patches"] += notes
 
+    # --- 6. filter actions pass only the source chart's own dimension (not 'all fields')
+    text, notes = _narrow_filter_actions(text, dashboard, placed_names)
+    report["patches"] += notes
+
     working_copy.write_text(text, encoding="utf-8")
     report["checks"] = validate(text, dashboard, size, worksheets)
     diff = list(difflib.unified_diff(original.splitlines(), text.splitlines(), lineterm="", n=0))
     report["diff_lines_changed"] = sum(1 for d in diff if d[:1] in "+-" and not d.startswith(("+++", "---")))
     report["sha256"] = hashlib.sha256(text.encode()).hexdigest()[:16]
     return report
+
+
+def _narrow_filter_actions(text: str, dashboard: str, placed: set[str]) -> tuple[str, list[str]]:
+    """'All fields' filter actions also pass fields such as status, which replaces the target
+    sheets' own status filter - and clearing the selection then drops it entirely. Rewrite
+    each to pass only the source sheet's single shelf dimension, using the same <link>
+    field-mapping form the template already uses elsewhere."""
+    notes: list[str] = []
+    dash_url = dashboard.replace(" ", "%20")
+    for am in re.finditer(r"<action caption='([^']*)' name='[^']*'>.*?</action>", text, re.S):
+        act = am.group(0)
+        if "<param name='special-fields' value='all' />" not in act:
+            continue
+        src = re.search(r"<source [^>]*worksheet='([^']*)'", act)
+        if not src or src.group(1) not in placed:
+            continue
+        wsm = re.search(r"<worksheet name='%s'>.*?</worksheet>" % re.escape(src.group(1)), text, re.S)
+        shelves = " ".join(re.findall(r"<(?:rows|cols)>(.*?)</(?:rows|cols)>", wsm.group(0))) if wsm else ""
+        dims = sorted(set(re.findall(r"\[none:([A-Za-z_][\w]*):nk\]", shelves)))
+        if len(dims) != 1:
+            notes.append(f"action '{am.group(1)}': {len(dims)} shelf dimensions - left as 'all fields', check manually")
+            continue
+        f = dims[0]
+        link = (f"<link caption='{am.group(1)}' delimiter=',' escape='\\' expression='tsl:{dash_url}?"
+                f"%5Bfederated.cash%5D.%5B{f}%5D~s0=&lt;[{f}]~na&gt;' include-null='true' multi-select='true' "
+                f"url-escape='true' />")
+        new = act.replace("<param name='special-fields' value='all' />", "")
+        new = new.replace("<command command='tsc:tsl-filter'>", link + "<command command='tsc:tsl-filter'>", 1)
+        text = text.replace(act, new)
+        notes.append(f"action '{am.group(1)}': passes only [{f}] (was: all fields)")
+    return text, notes
 
 
 SEV_CALC = "Calc_sev_rank"
