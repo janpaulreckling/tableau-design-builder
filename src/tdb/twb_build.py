@@ -253,6 +253,11 @@ def _narrow_filter_actions(text: str, dashboard: str, placed: set[str]) -> tuple
 
 
 SEV_CALC = "Calc_sev_rank"
+READABLE_CALCS = [
+    ("Calc_status_short", "Status",
+     "IF [status] = &quot;Matched, needs review&quot; THEN &quot;Review&quot; ELSE [status] END"),
+    ("Calc_ref", "Ref", "&quot;…&quot; + RIGHT([source_id], 6)"),
+]
 
 
 def _severity_sort(text: str, sheet: str, col: str, order: list[str]) -> tuple[str, list[str]]:
@@ -277,6 +282,30 @@ def _severity_sort(text: str, sheet: str, col: str, order: list[str]) -> tuple[s
     rows = re.search(r"<rows>(.*?)</rows>", new, re.S)
     if rows and SEV_CALC not in rows.group(1):
         new = new.replace(rows.group(0), f"<rows>[federated.cash].[none:{SEV_CALC}:nk] / {rows.group(1)}</rows>", 1)
+    # Readability: short status and short reference instead of truncated long values. The
+    # full id stays in the view on Detail (1:1 with the short ref), so the URL action that
+    # opens a payment in the review app keeps working.
+    for name, caption, formula in READABLE_CALCS:
+        cdef = (f"<column caption='{caption}' datatype='string' name='[{name}]' role='dimension' type='nominal'>"
+                f"<calculation class='tableau' formula='{formula}'></calculation></column>")
+        cinst = f"<column-instance column='[{name}]' derivation='None' name='[none:{name}:nk]' pivot='key' type='nominal' />"
+        ws_start = text.index("<worksheets>")
+        if f"name='[{name}]'" not in text[:ws_start]:
+            m = re.search(r"<column [^>]*name='\[Calc_age\]'[^>]*>.*?</column>", text[:ws_start], re.S)
+            anchor = m.end() if m else text[:ws_start].rindex("</column>") + len("</column>")
+            text = text[:anchor] + cdef + text[anchor:]
+        new = new.replace("</datasource-dependencies>", cdef + cinst + "</datasource-dependencies>", 1)
+    rows = re.search(r"<rows>(.*?)</rows>", new, re.S)
+    if rows:
+        r2 = (rows.group(1).replace("[federated.cash].[none:status:nk]", "[federated.cash].[none:Calc_status_short:nk]")
+              .replace("[federated.cash].[none:source_id:nk]", "[federated.cash].[none:Calc_ref:nk]"))
+        new = new.replace(rows.group(0), f"<rows>{r2}</rows>", 1)
+        if "<lod column='[federated.cash].[none:source_id:nk]'" not in new:
+            new = new.replace("<encodings>", "<encodings><lod column='[federated.cash].[none:source_id:nk]' />", 1)
+        new = re.sub(r"(<format attr='font-size' value=')9(' />)", r"\g<1>10\2", new)
+        notes.append(f"{sheet}: status shown as 'Review'/'Unmatched', id as last 6 characters (full id kept on Detail "
+                     "for the review-app link); table font 9 -> 10 pt")
+    rows = re.search(r"<rows>(.*?)</rows>", new, re.S)
     # Groups sort by their OLDEST item (MAX of the raw age column); the existing verified
     # Calc_age (MIN) is left untouched. Leaf rows are single items, so MAX = their age.
     if "name='[max:age_days:qk]'" not in new:

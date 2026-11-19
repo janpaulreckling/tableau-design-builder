@@ -16,9 +16,9 @@ from . import data as D
 from .brief import BriefAnalysis
 from .designs import Design, Recommendation, View
 
-STATUS_COLOR = {"Auto-matched": "var(--good)", "Matched, needs review": "var(--warning)",
+STATUS_COLOR = {"Auto-matched": "var(--good)", "Matched, needs review": "var(--warning)", "Review": "var(--warning)",
                 "Unmatched": "var(--serious)"}
-STATUS_ICON = {"Auto-matched": "✓", "Matched, needs review": "!", "Unmatched": "×"}
+STATUS_ICON = {"Auto-matched": "✓", "Matched, needs review": "!", "Review": "!", "Unmatched": "×"}
 SEV_COLOR = {"critical": "var(--critical)", "serious": "var(--serious)", "warning": "var(--warning)"}
 SEQ = ["#cde2fb", "#9ec5f4", "#6da7ec", "#3987e5", "#256abf", "#184f95", "#0d366b"]
 
@@ -71,6 +71,7 @@ border-radius:4px;padding:1px 6px;cursor:pointer}
 .card{background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:12px}
 .card h2{font-size:13px;margin:0 0 6px}.card ul{margin:0;padding-left:18px}
 a{color:var(--accent)}
+td.ref{font:12px ui-monospace,Menlo,monospace;color:var(--ink2)}
 #ctx td{padding:2px 6px}
 .tip{position:fixed;pointer-events:none;z-index:10;background:var(--ink);color:var(--surface);padding:6px 9px;
 border-radius:5px;font-size:12px;line-height:1.4;white-space:pre-line;max-width:300px;opacity:0}
@@ -149,6 +150,10 @@ def vbars(rows: list[tuple[str, float, str]], filter_role: str, width: int = 470
     return "".join(out)
 
 
+def short_status(s: str) -> str:
+    return "Review" if s == "Matched, needs review" else s
+
+
 def status_chip(s: str) -> str:
     return (f'<span class="chip"><span class="dot" style="background:{STATUS_COLOR.get(s, "var(--muted)")}"></span>'
             f'{STATUS_ICON.get(s, "")} {esc(s)}</span>')
@@ -191,11 +196,12 @@ def v_queue(c: Ctx, v: View, limit: int | None = None) -> str:
         body.append(
             f'<tr data-exception="{esc(x[r["exception"]])}" data-aging="{esc(x[r["aging"]])}" '
             f'title="{esc(x[r["source"]])} · {esc(x[r["id"]])}&#10;Cash date {esc(x[r["date"]])} · {esc(x[r["aging"]])}">'
-            f'<td>{sev_chip(x[r["severity"]])}</td><td>{esc(x[r["exception"]])}</td>'
-            f'<td>{esc(x[r["customer"]] or "(no payer name)")}</td><td>{status_chip(x[r["status"]])}</td>'
-            f'<td class="n">{D.fmt_value(vd.amount(x), "usd")}</td><td class="n">{esc(x[r["age_days"]])}d</td></tr>')
-    return ('<div class="filterbar" id="fb"></div><table id="queue"><thead><tr><th>Severity</th><th>Reason</th>'
-            '<th>Customer</th><th>Status</th><th class="n">Amount</th><th class="n">Age</th></tr></thead><tbody>'
+            f'<td>{sev_chip(x[r["severity"]])}</td><td>{status_chip(short_status(x[r["status"]]))}</td>'
+            f'<td>{esc(x[r["exception"]])}</td><td>{esc(x[r["customer"]] or "Unknown payer")}</td>'
+            f'<td class="ref">…{esc(x[r["id"]][-6:])}</td><td class="n">{esc(x[r["age_days"]])}d</td>'
+            f'<td class="n">{D.fmt_value(vd.amount(x), "usd")}</td></tr>')
+    return ('<div class="filterbar" id="fb"></div><table id="queue"><thead><tr><th>Severity</th><th>Status</th>'
+            '<th>Reason</th><th>Customer</th><th>Ref</th><th class="n">Age</th><th class="n">Amount</th></tr></thead><tbody>'
             + "".join(body) + "</tbody></table>")
 
 

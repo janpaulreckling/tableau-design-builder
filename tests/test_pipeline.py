@@ -264,6 +264,9 @@ def test_queue_sorted_by_severity_then_age() -> None:
     assert wc.count("name='[Calc_sev_rank]'") == 2  # datasource + worksheet dependency
     assert "Sorted by severity, then oldest first" in wc
     assert "fixed-size=\"64\"" in wc  # two-line queue header is not clipped
+    assert "[none:Calc_status_short:nk]" in rows.group(1) and "[none:Calc_ref:nk]" in rows.group(1)
+    assert "[none:source_id:nk]" not in rows.group(1)
+    assert "<lod column='[federated.cash].[none:source_id:nk]' />" in ws.group(0)  # review-app link keeps its field
 
 
 def test_filter_actions_pass_only_their_own_dimension() -> None:
