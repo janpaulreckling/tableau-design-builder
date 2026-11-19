@@ -219,3 +219,27 @@ def test_choose_other_design_rebuilds_handoff() -> None:
     r = handoff.build(d, "C")
     assert r["design"]["key"] == "C"
     assert jobs.read_status(d)["chosen"] == "C"
+
+
+def test_layout_build_into_working_copy() -> None:
+    from xml.etree import ElementTree as ET
+
+    tpl = paths.resolve(D.load_config(DATASET)["tableau_template"]["path"])
+    if not tpl.exists():
+        pytest.skip("owned template not present on this machine")
+    before = hashlib.sha256(tpl.read_bytes()).hexdigest()
+    d = run_job("cash_recon_review_analyst.yaml")
+    r = handoff.build(d, "A")
+    lb = r["layout_build"]
+    assert lb, r["auto_generation"]
+    assert "PASSED" in r["auto_generation"]
+    assert all(v is True for k, v in lb["checks"].items() if k not in ("floating_zones", "canvas_px"))
+    assert hashlib.sha256(tpl.read_bytes()).hexdigest() == before
+    wc = Path(r["working_copy"]).read_text()
+    root = ET.fromstring(wc.encode())
+    dash = next(x for x in root.iter("dashboard") if x.get("name") == "Close dashboard")
+    rz = dash.find("zones/zone")
+    assert rz is not None and rz.find("zone-style") is not None  # container style survives
+    placed = {z.get("name") for z in dash.iter("zone") if z.get("name")}
+    assert {p["sheet"] for p in lb["placed"]} == placed
+    assert "directory='.'" not in wc

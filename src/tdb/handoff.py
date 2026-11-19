@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Any
 
 from . import data as D
-from . import paths, workbook
+from . import paths, twb_build, workbook
 
 MARK_FOR_KIND = {
     "kpi_band": "Text (BANs: one measure per sheet or Measure Names on Columns)",
@@ -68,7 +68,8 @@ def build(job: Path, key: str, auto: bool = False) -> dict[str, Any]:
     mapping = []
     used = set()
     for v in design["views"]:
-        sheet = v["tableau_sheet"] if v["tableau_sheet"] in tpl_sheets else None
+        options = ([v["tableau_sheet"]] if v["tableau_sheet"] else []) + v.get("sheet_candidates", [])
+        sheet = next((o for o in options if o in tpl_sheets), None)
         if sheet:
             used.add(sheet)
             cur = tpl_zones.get(sheet)
@@ -86,6 +87,26 @@ def build(job: Path, key: str, auto: bool = False) -> dict[str, Any]:
             "zone_px": v["zone"], "zone_change": move, "dominant": v["id"] == design["dominant"],
         })
     remove = [z for z in tpl_zones if z not in used]
+
+    # Automatic layout build into the working copy (template stays untouched). Any failure
+    # falls back to an unmodified copy plus the written spec below.
+    layout: dict[str, Any] | None = None
+    auto_gen = "not attempted (no owned template)"
+    if working_copy is not None and tpl_cfg.get("path"):
+        src = paths.resolve(tpl_cfg["path"])
+        data_dir = paths.resolve(cfg["primary_source"], Path(req["dataset"]).parent.parent)
+        try:
+            layout = twb_build.build(working_copy, src, design, dash_name, data_dir, cfg["review_statuses"])
+            checks = layout["checks"]
+            ok = all(v is True for k, v in checks.items() if k not in ("floating_zones", "canvas_px"))
+            auto_gen = ("dashboard layout rebuilt in the working copy; headless checks "
+                        + ("PASSED" if ok else "FAILED - see layout_build.checks"))
+            template_note = (f"Template {src} ({tpl_cfg.get('permission', 'permission not stated')}); working copy "
+                             f"{working_copy.name}, sha256 {layout['sha256']} (template sha256 {layout['template_sha256']}, "
+                             f"unchanged). {layout['diff_lines_changed']} lines differ from the template.")
+        except Exception as exc:  # fall back to the unmodified copy + spec
+            shutil.copy2(src, working_copy)
+            auto_gen = f"FAILED ({exc}); working copy is an unmodified copy - follow the spec below"
 
     actions = []
     for it in design["interactions"]:
@@ -106,7 +127,7 @@ def build(job: Path, key: str, auto: bool = False) -> dict[str, Any]:
                                           "drill_description", "reading_order", "fingerprint")},
         "chosen_by": "auto (recommended)" if auto else "user",
         "template": template_note, "working_copy": str(working_copy) if working_copy else None,
-        "auto_generation": "not attempted (zone XML rewrite cannot be verified headlessly)",
+        "auto_generation": auto_gen, "layout_build": layout,
         "dashboard_size_px": list(size), "sheet_mapping": mapping, "remove_from_dashboard": remove,
         "actions": actions, "dropped_interactions": design["dropped_interactions"],
         "preserved_calculations": calcs, "tableau_rendering": "UNVERIFIED", "created_at": time.time(),
@@ -120,17 +141,34 @@ def build(job: Path, key: str, auto: bool = False) -> dict[str, Any]:
     return result
 
 
+def _layout_md(lb: dict[str, Any] | None) -> list[str]:
+    if not lb:
+        return []
+    out = ["## Automatic layout build (working copy)", "",
+           "| View | Sheet | Zone id | x,y,w,h px |", "|---|---|---|---|"]
+    out += [f"| {p['view']} | `{p['sheet']}`{' (pop-up panel promoted)' if p['promoted_container'] else ''} | "
+            f"{p['zone_id']} | {', '.join(map(str, p['px']))} |" for p in lb["placed"]]
+    out += ["", "Still manual (no matching sheet in the template):"]
+    out += [f"- {u['title']} (`{u['view']}`): {u['action']}; wanted one of {u['wanted']}" for u in lb["unplaced"]] or ["- none"]
+    out += ["", "Patches:"] + [f"- {x}" for x in lb["patches"]]
+    out += ["", "Removed from the dashboard (sheets stay in the workbook): "
+            + ", ".join(f"{z['name'] or z['type']}#{z['id']}" for z in lb["removed"])]
+    out += ["", "Headless checks: " + ", ".join(f"{k}={v}" for k, v in lb["checks"].items()), ""]
+    return out
+
+
 def _markdown(r: dict[str, Any]) -> str:
     d = r["design"]
     w, h = r["dashboard_size_px"]
     lines = [
         f"# {r['label']}", "",
         f"**Design {d['key']} - {d['name']}** ({r['chosen_by']}). Question: {d['main_question']}", "",
-        "> This is a written specification plus an unmodified working copy of the template.",
+        "> Working copy built from the owned template (layout rebuilt automatically where sheets exist) plus a written spec.",
         "> Nothing has been rendered in Tableau. Status: **UNVERIFIED** until the working copy is",
         "> opened, rebuilt per this spec and checked (`tdb inspect-tableau <job>`). Nothing is published.", "",
         f"- Template: {r['template']}", f"- Automatic workbook generation: {r['auto_generation']}",
         f"- Dashboard: fixed {w} x {h} px. Drill model: `{d['drill_model']}` - {d['drill_description']}", "",
+        *_layout_md(r.get("layout_build")),
         "## Sheet mapping (reading order)", "",
         "| # | View | Sheet | Action | Chart type | Fields | Zone x,y,w,h px | Zone change |",
         "|---|---|---|---|---|---|---|---|",

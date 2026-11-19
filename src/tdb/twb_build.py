@@ -1,0 +1,240 @@
+"""Rebuild the chosen design's dashboard layout inside a fresh working copy of the template.
+
+Surgical string edits only - everything outside these regions stays byte-identical:
+  1. the dashboard's <zones> block (re-laid out from the design's zone geometry),
+  2. viewpoints of sheets that leave the dashboard,
+  3. status filters / titles of sheets whose row scope must change (row_scope="review"),
+  4. relative text-file connection directories (made absolute so the copy finds its data).
+
+Worksheets are never created; views without a matching template sheet are reported as
+"needs a new sheet" for the manual handoff. The result is checked headlessly (well-formed
+XML, zone ids unique, every zone names a real sheet, geometry in bounds, no overlaps), but
+Tableau rendering itself stays UNVERIFIED until the copy is opened in Tableau Desktop.
+"""
+
+from __future__ import annotations
+
+import difflib
+import hashlib
+import re
+import shutil
+from html import escape as _esc
+from pathlib import Path
+from typing import Any
+from xml.etree import ElementTree as ET
+
+UNITS = 100000
+INSET = 8  # px breathing room inside each design zone
+
+
+def _q(s: str) -> str:
+    return _esc(s, quote=True).replace("&#x27;", "&apos;")
+
+
+def _units(px: tuple[int, int, int, int], size: tuple[int, int]) -> dict[str, str]:
+    x, y, w, h = px
+    W, H = size
+    return {"x": str(round(x * UNITS / W)), "y": str(round(y * UNITS / H)),
+            "w": str(round(w * UNITS / W)), "h": str(round(h * UNITS / H))}
+
+
+def _inset(px: list[int] | tuple[int, ...]) -> tuple[int, int, int, int]:
+    x, y, w, h = px
+    return (x + INSET, y + INSET // 2, w - 2 * INSET, h - INSET)
+
+
+def _strip_hidden(el: ET.Element) -> None:
+    for z in el.iter("zone"):
+        z.attrib.pop("hidden-by-user", None)
+
+
+def _layout_children(container: ET.Element, size: tuple[int, int]) -> None:
+    """Give a vertical flow container's children sensible coordinates (Tableau re-flows on open)."""
+    if container.get("param") != "vert":
+        return
+    x, y, w, h = (int(container.get(k, "0")) for k in ("x", "y", "w", "h"))
+    kids = container.findall("zone")
+    fixed = {id(k): round(int(k.get("fixed-size", "0")) * UNITS / size[1]) for k in kids if k.get("is-fixed") == "true"}
+    free = max(h - sum(fixed.values()), 0)
+    flex = [k for k in kids if id(k) not in fixed]
+    cy = y
+    for k in kids:
+        kh = fixed.get(id(k), free // max(len(flex), 1))
+        k.attrib.update({"x": str(x), "y": str(cy), "w": str(w), "h": str(kh)})
+        cy += kh
+
+
+def build(working_copy: Path, template: Path, design: dict[str, Any], dashboard: str, data_dir: Path,
+          review_statuses: list[str]) -> dict[str, Any]:
+    shutil.copy2(template, working_copy)
+    original = working_copy.read_text(encoding="utf-8")
+    text = original
+    report: dict[str, Any] = {"template": str(template),
+                              "template_sha256": hashlib.sha256(original.encode()).hexdigest()[:16],
+                              "working_copy": str(working_copy), "placed": [], "removed": [], "patches": [],
+                              "unplaced": [], "checks": {}}
+
+    # --- 4. data connection: relative directory -> absolute
+    def fix_dir(m: re.Match[str]) -> str:
+        d = m.group(1)
+        if Path(d).is_absolute():
+            return m.group(0)
+        report["patches"].append(f"textscan connection directory '{d}' -> '{data_dir}'")
+        return m.group(0).replace(f"directory='{d}'", f"directory='{_q(str(data_dir))}'")
+    text = re.sub(r"<connection class='textscan' directory='([^']*)'[^>]*>", fix_dir, text)
+
+    # --- 1. zones block
+    dm = re.search(r"<dashboard name='%s'>.*?</dashboard>" % re.escape(_q(dashboard)), text, re.S)
+    if not dm:
+        raise ValueError(f"dashboard '{dashboard}' not found in template")
+    dash = dm.group(0)
+    size_m = re.search(r"<size [^>]*maxheight='(\d+)'[^>]*maxwidth='(\d+)'", dash)
+    size = (int(size_m.group(2)), int(size_m.group(1))) if size_m else (1200, 820)
+    zs, ze = dash.index("<zones>"), dash.index("</zones>") + len("</zones>")
+    zones = ET.fromstring(dash[zs:ze])
+    root = zones.find("zone")
+    if root is None:
+        raise ValueError("dashboard has no root zone")
+    parent = {c: p for p in zones.iter() for c in p}
+    by_name = {z.get("name"): z for z in zones.iter("zone") if z.get("name")}
+    worksheets = set(re.findall(r"<worksheet name='([^']*)'", text))
+
+    new_children: list[ET.Element] = []
+    placed_names: set[str] = set()
+    # header: background band(s) at the very top + the first text zone becomes the title
+    for z in list(root):
+        if z.get("type-v2") == "empty" and z.get("y") == "0":
+            z.attrib.update(_units((0, 0, size[0], 56), size))
+            new_children.append(z)
+    title = next((z for z in root if z.get("type-v2") == "text"), None)
+    if title is not None:
+        ft = title.find("formatted-text")
+        if ft is not None:
+            runs = ft.findall("run")
+            for r in runs[1:]:
+                ft.remove(r)
+            first = runs[0]
+            first.text = design["name"]
+            nl = ET.SubElement(ft, "run")
+            nl.text = "Æ\n"
+            q = ET.SubElement(ft, "run", {"fontcolor": "#4A4A4A", "fontname": "Tableau Book", "fontsize": "14"})
+            q.text = design["main_question"]
+        title.attrib.update(_units((16, 4, size[0] - 32, 50), size))
+        new_children.append(title)
+
+    for v in design["views"]:
+        options = ([v["tableau_sheet"]] if v["tableau_sheet"] else []) + v.get("sheet_candidates", [])
+        name = next((o for o in options if o in by_name and o in worksheets), None)
+        if not name:
+            report["unplaced"].append({"view": v["id"], "title": v["title"], "wanted": options,
+                                       "action": "needs a NEW sheet (manual, see handoff)"})
+            continue
+        zone = by_name[name]
+        box = parent.get(zone)
+        moved = zone
+        # a hidden pop-up panel (flow container) is promoted as a whole, header text included
+        if box is not None and box is not root and box.get("hidden-by-user") == "true":
+            moved = box
+        _strip_hidden(moved)
+        moved.attrib.update(_units(_inset(v["zone"]), size))
+        if moved is not zone:
+            _layout_children(moved, size)
+        new_children.append(moved)
+        placed_names.add(name)
+        report["placed"].append({"view": v["id"], "sheet": name, "zone_id": moved.get("id"),
+                                 "px": list(_inset(v["zone"])), "promoted_container": moved is not zone})
+
+    keep = {id(e) for c in new_children for e in c.iter()}
+    for z in zones.iter("zone"):
+        if id(z) not in keep and z is not root:
+            report["removed"].append({"id": z.get("id"), "name": z.get("name"), "type": z.get("type-v2", "sheet")})
+    styles = [c for c in root if c.tag != "zone"]  # e.g. the container's own <zone-style>
+    for c in list(root):
+        root.remove(c)
+    for c in new_children + styles:
+        root.append(c)
+    for c in list(zones)[1:]:  # floating zones: anything still needed was moved into the root above
+        zones.remove(c)
+    new_zones = ET.tostring(zones, encoding="unicode")
+    new_dash = dash[:zs] + new_zones + dash[ze:]
+    text = text.replace(dash, new_dash)
+
+    # --- 2. viewpoints of sheets no longer on the dashboard
+    wm = re.search(r"<window class='dashboard'[^>]*name='%s'>.*?</window>" % re.escape(_q(dashboard)), text, re.S)
+    if wm:
+        win = wm.group(0)
+        new_win = win
+        for vp in re.findall(r"<viewpoint name='([^']*)'>.*?</viewpoint>", win, re.S):
+            if vp not in placed_names:
+                new_win = re.sub(r"<viewpoint name='%s'>.*?</viewpoint>" % re.escape(vp), "", new_win, flags=re.S)
+                report["patches"].append(f"viewpoint '{vp}' removed from dashboard window")
+        text = text.replace(win, new_win)
+
+    # --- 3. row scope: status filter must cover exactly the review statuses
+    members = "".join(f"<groupfilter function='member' level='[none:status:nk]' member='&quot;{_q(s)}&quot;' />"
+                      for s in review_statuses)
+    for p in report["placed"]:
+        view = next(v for v in design["views"] if v["id"] == p["view"])
+        if view.get("row_scope") != "review":
+            continue
+        wsm = re.search(r"<worksheet name='%s'>.*?</worksheet>" % re.escape(_q(p["sheet"])), text, re.S)
+        if not wsm:
+            continue
+        ws = wsm.group(0)
+        fm = re.search(r"(<filter class='categorical' column='\[[^\]]+\]\.\[none:status:nk\]'><groupfilter function='union'[^>]*>)"
+                       r"(.*?)(</groupfilter></filter>)", ws, re.S)
+        if not fm:
+            report["patches"].append(f"{p['sheet']}: no status filter found - left unchanged, check manually")
+            continue
+        current = re.findall(r"member='&quot;(.*?)&quot;'", fm.group(2))
+        if sorted(current) == sorted(review_statuses):
+            continue
+        new_ws = ws.replace(fm.group(0), fm.group(1) + members + fm.group(3))
+        tm = re.search(r"(<title>\s*<formatted-text>\s*<run[^>]*>)(.*?)(</run>)", new_ws, re.S)
+        if tm:
+            new_ws = new_ws.replace(tm.group(0), tm.group(1) + _q(view["title"]) + tm.group(3), 1)
+        text = text.replace(ws, new_ws)
+        report["patches"].append(f"{p['sheet']}: status filter {current} -> {review_statuses}; title -> '{view['title']}'")
+
+    working_copy.write_text(text, encoding="utf-8")
+    report["checks"] = validate(text, dashboard, size, worksheets)
+    diff = list(difflib.unified_diff(original.splitlines(), text.splitlines(), lineterm="", n=0))
+    report["diff_lines_changed"] = sum(1 for d in diff if d[:1] in "+-" and not d.startswith(("+++", "---")))
+    report["sha256"] = hashlib.sha256(text.encode()).hexdigest()[:16]
+    return report
+
+
+def validate(text: str, dashboard: str, size: tuple[int, int], worksheets: set[str]) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    try:
+        ET.fromstring(text.encode("utf-8"))
+        out["well_formed_xml"] = True
+    except ET.ParseError as e:
+        out["well_formed_xml"] = f"FAIL: {e}"
+        return out
+    dash = re.search(r"<dashboard name='%s'>.*?</dashboard>" % re.escape(_q(dashboard)), text, re.S)
+    assert dash
+    z = ET.fromstring(dash.group(0)[dash.group(0).index("<zones>"):dash.group(0).index("</zones>") + 8])
+    ids = [e.get("id") for e in z.iter("zone")]
+    out["zone_ids_unique"] = len(ids) == len(set(ids))
+    names = [e.get("name") for e in z.iter("zone") if e.get("name")]
+    out["zones_reference_existing_sheets"] = [n for n in names if n not in worksheets] or True
+    out["no_hidden_zones"] = not any(e.get("hidden-by-user") == "true" for e in z.iter("zone"))
+    root = z.find("zone")
+    assert root is not None
+    boxes = []
+    for c in root:
+        x, y, w, h = (int(c.get(k, "0")) for k in ("x", "y", "w", "h"))
+        boxes.append((c.get("name") or c.get("type-v2") or c.get("id"), x, y, w, h, c.get("type-v2") == "empty"))
+    out["in_bounds"] = all(x >= 0 and y >= 0 and x + w <= UNITS and y + h <= UNITS for _, x, y, w, h, _ in boxes)
+    overlaps = []
+    for i, a in enumerate(boxes):
+        for b in boxes[i + 1:]:
+            if a[5] or b[5]:
+                continue  # background bands sit under the title on purpose
+            if a[1] < b[1] + b[3] and b[1] < a[1] + a[3] and a[2] < b[2] + b[4] and b[2] < a[2] + a[4]:
+                overlaps.append(f"{a[0]} x {b[0]}")
+    out["no_overlaps"] = overlaps or True
+    out["floating_zones"] = len(list(z)) - 1
+    out["canvas_px"] = list(size)
+    return out

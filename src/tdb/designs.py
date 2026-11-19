@@ -25,6 +25,11 @@ class View:
     zone: tuple[int, int, int, int]  # x, y, w, h in px on the dashboard canvas
     tableau_sheet: str | None  # existing sheet in the template it maps to, if any
     purpose: str
+    sheet_candidates: list[str] = field(default_factory=list)  # fallbacks if tableau_sheet is absent
+    row_scope: str = "all"  # "review": the view must cover exactly the review statuses
+
+    def sheet_options(self) -> list[str]:
+        return ([self.tableau_sheet] if self.tableau_sheet else []) + self.sheet_candidates
 
 
 @dataclass
@@ -102,19 +107,20 @@ def base_designs() -> list[Design]:
         views=[
             View("kpi_review", "Awaiting review", "kpi_band",
                  {"metrics": "review_items, review_usd, open_exceptions"}, (0, 56, W, 84),
-                 "KPI review", "Size of today's work"),
+                 "KPI review", "Size of today's work", sheet_candidates=["Headline"]),
             View("queue", "Review queue (severity, then oldest)", "action_table",
                  {"rows": "severity, exception, customer, id", "columns": "amount, age_days, aging"},
-                 (0, 140, 700, 560), "Action_Table", "Where to start"),
+                 (0, 140, 700, 560), "Action_Table", "Where to start", row_scope="review"),
             View("by_reason", "Cash awaiting review by exception reason", "ranked_bars",
                  {"rows": "exception", "columns": "SUM(amount) [review rows]"}, (700, 140, 500, 300),
-                 "Exception queue by reason", "Why cash is stuck"),
+                 "Exception queue by reason", "Why cash is stuck", row_scope="review"),
             View("by_aging", "Cash awaiting review by age", "column_bars",
                  {"columns": "aging", "rows": "SUM(amount) [review rows]"}, (700, 440, 500, 260),
-                 "Unmatched cash aging", "How long it has waited"),
+                 "Unmatched cash aging", "How long it has waited", row_scope="review"),
             View("match_strip", "Matching performance (context)", "kpi_strip",
                  {"metrics": "auto_match_rate, auto_matched, cash_items"}, (0, 700, W, 120),
-                 "Match rate by tier", "Secondary: how much the rules cleared"),
+                 "Match rate by tier", "Secondary: how much the rules cleared",
+                 sheet_candidates=["Cash flow by step"]),
         ],
         interactions=[
             Interaction("filter", "by_reason", "queue", ["exception"], "Select reason -> queue shows only it"),
