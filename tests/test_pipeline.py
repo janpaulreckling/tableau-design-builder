@@ -1,0 +1,221 @@
+from __future__ import annotations
+
+import copy
+import hashlib
+import json
+import re
+import shutil
+import time
+from pathlib import Path
+
+import pytest
+
+from tdb import brief as B
+from tdb import data as D
+from tdb import designs as G
+from tdb import handoff, jobs, paths, references
+
+ROOT = paths.ROOT
+DATASET = ROOT / "datasets" / "cash_recon.yaml"
+BRIEFS = ROOT / "briefs"
+
+
+@pytest.fixture(autouse=True)
+def isolated_work(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    monkeypatch.setenv("TDB_WORK", str(tmp_path / "work"))
+    return tmp_path / "work"
+
+
+def run_job(brief: str, mode: str = "compare", fixture: bool = False) -> Path:
+    job_id = jobs.submit(BRIEFS / brief, DATASET, mode, force_fixture=fixture, foreground=True)
+    d = jobs.job_dir(job_id)
+    st = jobs.read_status(d)
+    assert st["state"] in ("awaiting_choice", "handoff_ready"), st
+    return d
+
+
+def metric_spans(html: str) -> dict[str, set[str]]:
+    out: dict[str, set[str]] = {}
+    for key, val in re.findall(r'data-metric="([^"]+)" data-value="([^"]+)"', html):
+        out.setdefault(key, set()).add(val)
+    return out
+
+
+def test_three_previews_render_and_differ_structurally() -> None:
+    d = run_job("cash_recon_review_analyst.yaml")
+    spec = json.loads((d / "designs.json").read_text())
+    kinds = {}
+    for k in "ABC":
+        html = (d / f"preview_{k}.html").read_text()
+        assert html.startswith("<!doctype html>") and "</html>" in html
+        assert "HTML PREVIEW" in html and "TABLEAU RENDERING: UNVERIFIED" in html
+        assert "http://" not in html.split("<body>")[1].split('id="tdb-metrics"')[0].replace(
+            "https://", "")  # no remote assets in the canvas
+        views = re.findall(r'data-view="([^"]+)" data-kind="([^"]+)"', html)
+        assert len(views) >= 3
+        kinds[k] = [v[1] for v in views]
+    assert len({tuple(v) for v in kinds.values()}) == 3
+    assert spec["distinctness"]["ok"]
+    doms = {x["dominant_kind"] for x in spec["designs"]}
+    drills = {x["drill_model"] for x in spec["designs"]}
+    assert len(doms) == 3 and len(drills) == 3
+
+
+def test_recoloured_clone_is_rejected() -> None:
+    a, b, c = G.base_designs()
+    clone = copy.deepcopy(a)
+    clone.key, clone.name = "D", "Review queue (teal)"
+    clone.style = {"series": "#1baf7a", "accent": "#e87ba4"}
+    rep = G.check_distinct([a, b, c, clone])
+    assert not rep.ok
+    assert any("D rejected vs A: same structure" in r for r in rep.rejected)
+
+
+def test_new_question_but_same_dominant_and_drill_is_rejected() -> None:
+    a, b, c = G.base_designs()
+    variant = copy.deepcopy(a)
+    variant.key, variant.main_question = "D", "How much cash is waiting?"
+    rep = G.check_distinct([a, variant])
+    assert not rep.ok
+
+
+def test_metrics_reconcile_across_previews() -> None:
+    d = run_job("cash_recon_review_analyst.yaml")
+    ver = json.loads((d / "verification.json").read_text())
+    assert ver["ok"], ver["problems"]
+    merged: dict[str, set[str]] = {}
+    for k in "ABC":
+        for key, vals in metric_spans((d / f"preview_{k}.html").read_text()).items():
+            merged.setdefault(key, set()).update(vals)
+    assert merged, "previews show no tagged metrics"
+    for key, vals in merged.items():
+        assert len(vals) == 1, f"{key} shows different values across previews: {vals}"
+    vd = D.load(DATASET)
+    assert not vd.issues
+    assert vd.metrics["review_usd"].provenance == "derived+reconciled"
+
+
+@pytest.mark.parametrize("brief,expected,profile", [
+    ("cash_recon_review_analyst.yaml", "A", "operator"),
+    ("cash_recon_executive.yaml", "B", "executive"),
+    ("cash_recon_rules_owner.yaml", "C", "diagnostic"),
+])
+def test_recommendation_follows_audience(brief: str, expected: str, profile: str) -> None:
+    vd = D.load(DATASET)
+    ba = B.analyse(B.load_brief(BRIEFS / brief), vd)
+    designs = G.base_designs()
+    G.enforce_data_support(designs, vd)
+    rec = G.recommend(designs, ba)
+    assert ba.profile == profile
+    assert rec.key == expected
+    assert rec.sentence.count(".") <= 2  # one sentence
+
+
+def test_unsupported_asks_are_flagged_not_invented() -> None:
+    vd = D.load(DATASET)
+    ba = B.analyse(B.load_brief(BRIEFS / "cash_recon_executive.yaml"), vd)
+    flagged = {w.text: w.reason for w in ba.unsupported}
+    assert "trend vs prior month" in flagged and "period" in flagged["trend vs prior month"]
+    designs = G.base_designs()
+    G.enforce_data_support(designs, vd)
+    a = designs[0]
+    assert all(i.target != "erp_invoice" for i in a.interactions)
+    assert any("invoice_id" in x for x in a.dropped_interactions)
+
+
+def test_second_run_reuses_cached_references(tmp_path: Path) -> None:
+    first = references.process_all(cache=tmp_path / "c")
+    second = references.process_all(cache=tmp_path / "c")
+    assert first.misses == len(first.notes) and first.hits == 0
+    assert second.hits == len(second.notes) and second.misses == 0
+    assert [n["id"] for n in first.notes] == [n["id"] for n in second.notes]
+
+
+def test_retrieval_explains_selection() -> None:
+    vd = D.load(DATASET)
+    ba = B.analyse(B.load_brief(BRIEFS / "cash_recon_review_analyst.yaml"), vd)
+    notes = references.process_all().notes
+    for design in G.base_designs():
+        picked = references.retrieve(notes, design, ba)
+        assert picked and all(p["reasons"] for p in picked)
+
+
+def test_library_seed_is_attributable() -> None:
+    lib = [e for e in references.load_library() if e.get("kind") == "url"]
+    assert len(lib) >= 6
+    assert all(e["inspected"] and e["source_url"].startswith("https://") and e["creator"] for e in lib)
+    required = {"audience", "decision", "focal_point", "layout", "chart_choices", "color_semantics",
+                "interaction_pattern", "useful_because", "fits_poorly_when", "terms"}
+    assert all(required <= set(e) for e in lib)
+    creators = {e["creator"].split(" (")[0].split(",")[0] for e in lib}
+    assert len(creators) >= 4
+
+
+def test_fixture_is_labelled() -> None:
+    d = run_job("cash_recon_review_analyst.yaml", fixture=True)
+    html = (d / "preview_A.html").read_text()
+    assert "DEMO FIXTURE" in html
+    assert json.loads((d / "verification.json").read_text())["ok"]
+
+
+def test_summary_mismatch_is_reported(tmp_path: Path) -> None:
+    fx = tmp_path / "fx"
+    shutil.copytree(ROOT / "fixtures" / "demo_cash", fx)
+    p = fx / "close_status.csv"
+    p.write_text(p.read_text().replace(",9375.75,", ",9999.99,"))
+    cfg = (DATASET.read_text().replace("fixtures/demo_cash", str(fx)))
+    ds = tmp_path / "datasets" / "x.yaml"
+    ds.parent.mkdir()
+    ds.write_text(cfg)
+    vd = D.load(ds, force_fixture=True)
+    assert any(i.startswith("cash_usd") for i in vd.issues)
+
+
+def test_cancel_stops_job() -> None:
+    job_id = jobs.new_job_id()
+    d = paths.jobs_dir() / job_id
+    d.mkdir(parents=True)
+    shutil.copy(BRIEFS / "cash_recon_review_analyst.yaml", d / "brief.yaml")
+    (d / "request.json").write_text(json.dumps({"brief": "x", "dataset": str(DATASET), "mode": "compare",
+                                                "force_fixture": False}))
+    jobs.write_status(d, job_id=job_id, state="queued")
+    (d / "CANCEL").touch()
+    jobs.run(d)
+    assert jobs.read_status(d)["state"] == "cancelled"
+    assert not (d / "preview_A.html").exists()
+
+
+def test_background_job_completes_detached() -> None:
+    job_id = jobs.submit(BRIEFS / "cash_recon_review_analyst.yaml", DATASET, "compare")
+    d = jobs.job_dir(job_id)
+    deadline = time.time() + 60
+    while jobs.read_status(d)["state"] in ("queued", "running") and time.time() < deadline:
+        time.sleep(0.1)
+    st = jobs.read_status(d)
+    assert st["state"] == "awaiting_choice", (d / "job.log").read_text()
+    assert st["pid"]
+    assert (d / "compare.html").exists() and (d / "job.log").exists()
+
+
+def test_auto_mode_builds_handoff_and_never_touches_template() -> None:
+    tpl = paths.resolve(D.load_config(DATASET)["tableau_template"]["path"])
+    if not tpl.exists():
+        pytest.skip("owned template not present on this machine")
+    before = hashlib.sha256(tpl.read_bytes()).hexdigest()
+    d = run_job("cash_recon_executive.yaml", mode="auto")
+    st = jobs.read_status(d)
+    assert st["state"] == "handoff_ready" and st["chosen"] == "B"
+    assert st["tableau_rendering"] == "UNVERIFIED"
+    md = (d / "tableau" / "handoff.md").read_text()
+    assert "UNVERIFIED" in md and "Sheet mapping" in md and "Preserved calculations" in md
+    hj = json.loads((d / "tableau" / "handoff.json").read_text())
+    assert Path(hj["working_copy"]).exists() and Path(hj["working_copy"]) != tpl
+    assert len(hj["preserved_calculations"]) > 0
+    assert hashlib.sha256(tpl.read_bytes()).hexdigest() == before
+
+
+def test_choose_other_design_rebuilds_handoff() -> None:
+    d = run_job("cash_recon_review_analyst.yaml")
+    r = handoff.build(d, "C")
+    assert r["design"]["key"] == "C"
+    assert jobs.read_status(d)["chosen"] == "C"

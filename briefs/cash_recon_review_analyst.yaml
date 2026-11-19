@@ -1,0 +1,12 @@
+title: November close - cash review
+audience: Cash application analyst who works the reconciliation review queue every morning
+primary_decision: Which payments do I review first today, and why are they stuck?
+context: >
+  The analyst clears exceptions before the controller's close meeting. They need to
+  triage by exception reason and how long cash has been waiting.
+wants:
+  - exception reasons ranked by cash at stake
+  - aging of cash awaiting review
+  - drill from a reason into the individual payments
+  - drill from a payment into its ERP invoice
+display: {width: 1200, height: 820, medium: desktop}

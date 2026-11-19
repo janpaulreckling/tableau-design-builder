@@ -1,0 +1,11 @@
+title: November close - status for the controller
+audience: Controller and CFO (executive leadership)
+primary_decision: Can we sign off the November cash close, and what still blocks it?
+context: >
+  Read in two minutes before the close meeting. They want the status at a glance and the
+  few largest open items, not the mechanics of matching.
+wants:
+  - share of cash by status
+  - largest outstanding items
+  - trend vs prior month
+display: {width: 1200, height: 820, medium: desktop}

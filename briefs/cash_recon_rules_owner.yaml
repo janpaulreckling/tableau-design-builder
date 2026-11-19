@@ -1,0 +1,8 @@
+title: November close - matching rule diagnostics
+audience: Systems analyst who owns the matching rules and thresholds
+primary_decision: Which match tiers leave manual work, and which rule should we tune next?
+context: Used after close to decide where to improve automation.
+wants:
+  - match tier against status
+  - exception reasons per tier
+display: {width: 1200, height: 820, medium: desktop}

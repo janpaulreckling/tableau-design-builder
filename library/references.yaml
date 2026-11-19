@@ -1,0 +1,171 @@
+# Reference library. `inspected: true` means the page/file was actually read on fetched_at.
+# These are PATTERN references: layouts for your data are always original. No workbook
+# below grants a reuse licence unless `terms` says so; only owned workbooks are templates.
+references:
+- id: bbod-complaints-dashboard
+  kind: url
+  title: Complaints Dashboard (Big Book of Dashboards, ch. 20)
+  source_url: https://www.bigbookofdashboards.com/dashboards.html
+  image_url: https://www.bigbookofdashboards.com/images/Figure20.png
+  source_type: book
+  creator: Steve Wexler, Jeffrey Shaffer, Andy Cotgreave (book authors; chapter designer credit unverified)
+  audience: "inferred: complaint-handling / operations managers"
+  decision: How many complaints are open, where, why and from whom, and how the open backlog builds over recent months
+  focal_point: "KPI band 'Total Complaints: Closed 288 / Open 39 / Total 327' with Open in salmon"
+  layout: Title + KPI band top-left, filters top-right; 2x2 grid below (by month stacked bars, open by state hex map, by reason and by party as closed|open bar pairs)
+  chart_choices: [KPI text band, stacked monthly bars closed vs open, hex tile map, side-by-side closed|open horizontal bars]
+  color_semantics: One status colour carried through every chart (teal closed, salmon open); open share concentrates in recent months, so ageing is visible
+  interaction_pattern: Date slider, source and open/closed dropdowns; state map and party chart are '(click to filter)' filter actions
+  useful_because: Direct template for an exception-status page - open/closed band, consistent status colour, breakdowns by reason that double as filters
+  fits_poorly_when: "inferred: geography is irrelevant (map wasted) or there are more than two statuses"
+  tags: [kpi-band, status-distribution, operations, drill-down, aging, exception-list, action-queue]
+  terms: Companion site offers CH20_BBOD_Complaints_v2.twbx; no reuse licence stated -> pattern reference only
+  inspected: true
+  inspection_note: Companion-site entry and screenshot viewed (screenshot re-checked by the builder session); chapter text unavailable (O'Reilly 403)
+  fetched_at: '2026-11-19'
+- id: bbod-top20-rank
+  kind: url
+  title: Sales and Rank for Top 20 Products (Big Book of Dashboards, ch. 22)
+  source_url: https://www.bigbookofdashboards.com/dashboards.html
+  image_url: https://www.bigbookofdashboards.com/images/Figure22.png
+  source_type: book
+  creator: Steve Wexler, Jeffrey Shaffer, Andy Cotgreave (book authors; chapter designer credit unverified)
+  audience: "inferred: sales or category analysts"
+  decision: Which items lead overall, and where a selected item ranks in each region
+  focal_point: The selected (blue) row in the ranked top-20 list and its highlighted bars in the region columns
+  layout: Two panels left to right - ranked list with inline bars (rank, name, bar, value), then a rank-by-region grid driven by a dropdown
+  chart_choices: [ranked table with inline bars, small-multiple rank columns]
+  color_semantics: Gray by default; one selection colour highlights the chosen item across panels
+  interaction_pattern: Click a row to highlight it across region columns; 'Rank by' dropdown
+  useful_because: A ranked work list with inline magnitude bars is the core of an action queue; selection carries context to a detail panel
+  fits_poorly_when: "inferred: the ranking key is ambiguous, or more than ~25 rows must be read"
+  tags: [ranked-bars, table-first, action-queue, analyst, drill-down]
+  terms: Workbook offered on companion site; no reuse licence stated -> pattern reference only
+  inspected: true
+  inspection_note: Screenshot viewed in the builder session; no chapter text
+  fetched_at: '2026-11-19'
+- id: bbod-on-pace-executive-summary
+  kind: url
+  title: "Executive Summary: Are We on Pace to Reach Our Goals? (Big Book of Dashboards, ch. 7)"
+  source_url: https://www.bigbookofdashboards.com/dashboards.html
+  image_url: https://www.bigbookofdashboards.com/images/Figure7.png
+  source_type: book
+  creator: Steve Wexler, Jeffrey Shaffer, Andy Cotgreave (book authors; chapter designer credit unverified)
+  audience: Executives (dashboard titled 'Executive Summary')
+  decision: Which revenue lines are on pace, near pace or behind against goal, and what to do about it
+  focal_point: A 'KEY INSIGHTS' block of three written bullets, then the coloured pace bars
+  layout: Portrait single column - header, prose insights, stack of 7 bullet-style pace bars, two small target panels, footer
+  chart_choices: [written insight bullets, bullet-style progress bars with pace and goal markers, small bars with target line]
+  color_semantics: Teal on pace, gray near pace, orange behind; legend embedded in the title text
+  interaction_pattern: None visible - static, print-style brief
+  useful_because: Closest analogue to a close-status brief - prose verdict first, then a three-state status per line, scannable in seconds
+  fits_poorly_when: "inferred: users need to explore or drill, or there is no meaningful goal"
+  tags: [executive, bullet-chart, kpi-band, status-distribution, summary, period-comparison]
+  terms: Companion site offers CH7_BBOD_OnPace_v2.twbx; no reuse licence stated -> pattern reference only
+  inspected: true
+  inspection_note: Companion-site entry and screenshot viewed; chapter text unavailable
+  fetched_at: '2026-11-19'
+- id: bbod-ranking-now-vs-then
+  kind: url
+  title: Ranking by Now, Comparing with Then (Big Book of Dashboards, ch. 6)
+  source_url: https://www.bigbookofdashboards.com/dashboards.html
+  image_url: https://www.bigbookofdashboards.com/images/Figure6.png
+  source_type: book
+  creator: Steve Wexler, Jeffrey Shaffer, Andy Cotgreave (book authors; chapter designer credit unverified)
+  audience: "inferred: regional / customer-experience managers reviewing each period"
+  decision: Which regions rank highest or lowest now, how each moved vs the prior quarter, and whether the change is significant
+  focal_point: "inferred: sorted bars of current value, then red significance dots"
+  layout: One row per entity read left to right - current bar with prior-period tick, diverging change bar, sparkline; control rail right
+  chart_choices: [sorted bar with prior-period tick, diverging change bar, sparkline per row, significance dot]
+  color_semantics: Blue-gray better than previous, gold worse, gray tick previous, red dot significant
+  interaction_pattern: Period selector and confidence selector
+  useful_because: One row per rule or category combines rank, delta, significance and trend - good for month-over-month diagnostics
+  fits_poorly_when: "inferred: many entities, or no prior period exists"
+  tags: [period-comparison, sparkline, ranked-bars, table-first, analyst, diagnostics]
+  terms: Companion site offers CH6_BBOD_NowVsThen_v2.twbx; no reuse licence stated -> pattern reference only
+  inspected: true
+  inspection_note: Screenshot viewed; purpose from a third-party snippet, not the book
+  fetched_at: '2026-11-19'
+- id: playfair-alert-heatmap
+  kind: url
+  title: Alert-style dashboard - YoY indicator by Region x Sub-Category (Practical Tableau, 3 Ways to Add Alerts)
+  source_url: https://playfairdata.com/practical-tableau-3-ways-to-add-alerts-to-your-dashboards/
+  image_url: https://playfairdata.com/wp-content/uploads/2022/05/Tableau-Alert-3-Alert-Style-Dashboard.png
+  source_type: blog
+  creator: Ryan Sleeper (Playfair Data)
+  audience: A C-level executive wanting sales by region and sub-category (article scenario); also as email subscription
+  decision: Which region x sub-category cells perform unusually well or badly vs prior year and need attention
+  focal_point: The few coloured circles (red bad, blue good) in a field of light-gray 'no attention' circles
+  layout: Crosstab - 17 sub-category rows x 4 region columns; each cell a status circle plus the raw value
+  chart_choices: [highlight matrix with circle marks, threshold-based alert encoding]
+  color_semantics: Red bad alert (index <= 40), dark blue good (>= 160), gray no attention - gray is the default
+  interaction_pattern: Delivered by subscription; click through to an interactive dashboard
+  useful_because: A diagnostic matrix where only exceptions get colour; thresholds explicit and auditable
+  fits_poorly_when: "inferred: continuous magnitude matters more than a 3-state flag, or too many cells to scan"
+  tags: [heatmap, matrix, diagnostics, exception-list]
+  terms: No workbook or reuse terms on the page -> pattern reference only
+  inspected: true
+  inspection_note: Read visible article text (rest gated) and viewed the Alert 3 screenshot
+  fetched_at: '2026-11-19'
+- id: flerlage-superstore-kpi-cards
+  kind: url
+  title: Superstore KPI Dashboard (2 Methods for Creating KPI Cards)
+  source_url: https://www.flerlagetwins.com/2026/09/2-methods-for-creating-kpi-cards-that.html
+  tableau_public_url: https://public.tableau.com/app/profile/kevin.flerlage/viz/SuperstoreKPIDashboard_17529398531280/SuperstoreKPIDashboard
+  source_type: blog
+  creator: Kevin Flerlage (original); rebuild screenshot by Klaus Schulte (PowerKPIs)
+  audience: "inferred: business managers scanning sales by sub-category (inspired by a client dashboard)"
+  decision: Which sub-categories are up or down vs previous period and prior year
+  focal_point: Big value per card, then coloured delta lines
+  layout: Header band with colour-key sentence; left filter rail; 3x4 grid of KPI cards, one row per category, each with value, two deltas and a sparkline
+  chart_choices: [KPI cards, small-multiple sparklines current vs prior year, coloured delta text]
+  color_semantics: Black current year, gray prior year; delta text coloured by direction; category by card border colour
+  interaction_pattern: Filter rail (rebuild); cards filterable and sortable in PowerKPIs
+  useful_because: Uniform tiles give each segment value, comparisons and trend - good summary band above detail
+  fits_poorly_when: "inferred: many segments (grid explodes), or ranking across cards matters more than per-card reading"
+  tags: [kpi-band, small-multiples, sparkline, period-comparison, executive, summary]
+  terms: PowerKPIs comparison workbook downloadable on Tableau Public; no explicit reuse licence -> pattern reference only
+  inspected: true
+  inspection_note: Read blog text and viewed the PowerKPIs rebuild screenshot (not Kevin's original); Tableau Public viz not opened
+  fetched_at: '2026-11-19'
+- id: kriebel-executive-time-calendar
+  kind: url
+  title: When did President Trump spend the most Executive Time? (Makeover Monday 2019 W7)
+  source_url: https://www.vizwiz.com/2019/02/executive-time.html
+  tableau_public_url: https://public.tableau.com/views/WhendidPresidentTrumpspendthemostExecutiveTime/MMW7-2019
+  source_type: makeover_monday
+  creator: Andy Kriebel
+  audience: "inferred: general public / Makeover Monday audience (built as a Data School teaching exercise)"
+  decision: On which days and in which weekly patterns the most 'Executive Time' was scheduled
+  focal_point: Darkest orange calendar cells; the orange title word doubles as legend
+  layout: Title band and date-range subtitle, three month calendars side by side (Mon-Sun columns), source footer
+  chart_choices: [calendar heatmap]
+  color_semantics: Sequential orange intensity = amount; light gray = none; every date scaffolded so empty days still show
+  interaction_pattern: Interactive version on Tableau Public; none described
+  useful_because: Day-level load and weekday rhythm at a glance; date scaffolding matters for aging views where empty days must appear
+  fits_poorly_when: "inferred: short periods (a single close spans few days) or exact values needed"
+  tags: [heatmap, period-comparison, aging, analyst]
+  terms: Published on Tableau Public; nothing stated about reuse -> pattern reference only
+  inspected: true
+  inspection_note: Read blog text and viewed the full screenshot; Tableau Public viz not opened
+  fetched_at: '2026-11-19'
+- id: own-close-workbook
+  kind: workbook
+  title: Northwind close dashboard (user's own Tableau workbook)
+  workbook_path: ~/vibecode/cash-reconciliation-engine/bi/close.twb
+  source_type: own_workbook
+  creator: Workbook owner (cash-reconciliation-engine project)
+  audience: Month-end close team
+  decision: Current close dashboard - KPI band, match rate by tier, waterfall, exception queue, aging
+  focal_point: KPI band across the top
+  layout: Fixed 1200x820 - title row, KPI flow row, match-rate + waterfall row, exception queue + aging row
+  chart_choices: [KPI text tiles, bars by tier, cash waterfall, ranked exception bars, aging bars, hidden action table]
+  color_semantics: See workbook
+  interaction_pattern: Metric-view parameter; hidden action table
+  useful_because: Editable template the user owns; carries the verified calculations
+  fits_poorly_when: Layout is the 'same layout repeatedly tweaked' starting point - use as template, not as design
+  tags: [kpi-band, ranked-bars, aging, operations]
+  terms: owned by the user - may be copied and edited
+  inspected: true
+  inspection_note: Parsed locally (sheets, zones, calculations)
+  fetched_at: '2026-11-19'

@@ -1,0 +1,43 @@
+# Dataset contract for the cash reconciliation demo.
+# Data is read in place (never copied, never uploaded). If the primary source is
+# missing, the clearly labelled demo fixture is used instead.
+name: cash_recon
+label: Northwind Outfitters - November 2026 cash reconciliation
+primary_source: ~/vibecode/cash-reconciliation-engine/bi
+fallback_source: fixtures/demo_cash
+tables:
+  items: cash_items.csv      # one row per cash item (payment / bank receipt)
+  summary: close_status.csv  # one row per close period, reported by the pipeline
+roles:                       # semantic role -> column in items
+  id: source_id
+  date: cash_date
+  amount: amount_usd
+  customer: customer
+  source: source
+  status: status
+  tier: match_tier
+  exception_code: exception_code
+  exception: exception_reason
+  severity: severity
+  age_days: age_days
+  aging: aging_bucket
+review_statuses: ["Unmatched", "Matched, needs review"]
+auto_status: "Auto-matched"
+severity_order: ["critical", "serious", "warning"]
+aging_order: ["0-3 days", "4-7 days", "8-14 days", "15-30 days", "30+ days"]
+# Metric definitions. `derive` metrics are recomputed from items; `reconcile_with`
+# names the summary column that must agree (to the cent / exact count).
+metrics:
+  cash_items:        {label: Payments in period,  unit: count, derive: count,                  reconcile_with: cash_items}
+  cash_usd:          {label: Cash received,       unit: usd,   derive: sum_amount,             reconcile_with: cash_usd}
+  auto_matched:      {label: Auto-matched payments, unit: count, derive: count_auto,           reconcile_with: auto_matched_items}
+  auto_match_rate:   {label: Auto-match rate,     unit: pct,   derive: auto_rate,              reconcile_with: auto_match_rate}
+  review_items:      {label: Payments awaiting review, unit: count, derive: count_review}
+  review_usd:        {label: Cash awaiting review, unit: usd,   derive: sum_review,             reconcile_with: cash_needing_review_usd}
+  open_exceptions:   {label: Open exceptions,     unit: count, derive: count_exceptions,       reconcile_with: open_exceptions}
+  open_ar_usd:       {label: Open AR,             unit: usd,   source_reported: open_ar_usd}
+  unapplied_cash_usd: {label: Unapplied cash,     unit: usd,   source_reported: unapplied_cash_usd}
+tableau_template:
+  path: ~/vibecode/cash-reconciliation-engine/bi/close.twb
+  permission: "Owned by the user (built for their own cash-reconciliation-engine project)."
+  dashboard: Close dashboard

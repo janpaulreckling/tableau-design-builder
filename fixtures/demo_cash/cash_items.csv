@@ -1,0 +1,9 @@
+source,source_id,cash_date,amount_usd,customer,status,match_tier,exception_code,exception_reason,severity,as_of_date,age_days,aging_bucket
+stripe_charge,fx_01,2026-11-02,1200.00,Demo Customer A,Auto-matched,Tier 1 · Exact,,,,2026-11-17,15,15-30 days
+stripe_charge,fx_02,2026-11-05,850.50,Demo Customer B,Auto-matched,Tier 1 · Exact,,,,2026-11-17,12,8-14 days
+bank_receipt,fx_03,2026-11-06,2300.00,Demo Customer C,Auto-matched,Tier 2 · Fuzzy,,,,2026-11-17,11,8-14 days
+bank_receipt,fx_04,2026-11-09,640.00,,Unmatched,Not matched,UNAPPLIED_CASH,Unapplied cash,serious,2026-11-17,8,8-14 days
+stripe_charge,fx_05,2026-11-12,410.25,Demo Customer A,"Matched, needs review",Tier 2 · Fuzzy,AMOUNT_MISMATCH,Amount mismatch,warning,2026-11-17,5,4-7 days
+bank_receipt,fx_06,2026-11-14,3100.00,Demo Customer D,Auto-matched,Tier 3 · One-to-many,,,,2026-11-17,3,0-3 days
+stripe_charge,fx_07,2026-11-15,95.00,Demo Customer E,Unmatched,Not matched,DISPUTED,Disputed,critical,2026-11-17,2,0-3 days
+stripe_charge,fx_08,2026-11-16,780.00,Demo Customer B,Auto-matched,Tier 1 · Exact,,,,2026-11-17,1,0-3 days
