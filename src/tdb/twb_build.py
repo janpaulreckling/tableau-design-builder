@@ -213,6 +213,18 @@ def build(working_copy: Path, template: Path, design: dict[str, Any], dashboard:
     text, notes = _narrow_filter_actions(text, dashboard, placed_names)
     report["patches"] += notes
 
+    # --- 7. actions: drop those whose source sheet left the dashboard; filter actions hit only the
+    #        design's targets (otherwise a click also filters the KPI band and the other charts)
+    text, notes = _drop_dangling_actions(text, dashboard, placed_names)
+    report["patches"] += notes
+    sheet_of = {p["view"]: p["sheet"] for p in report["placed"]}
+    targets: dict[str, set[str]] = {}
+    for it in design.get("interactions", []):
+        if it["kind"] == "filter" and it["source"] in sheet_of and it["target"] in sheet_of:
+            targets.setdefault(sheet_of[it["source"]], set()).add(sheet_of[it["target"]])
+    text, notes = _limit_filter_targets(text, dashboard, [p["sheet"] for p in report["placed"]], targets)
+    report["patches"] += notes
+
     working_copy.write_text(text, encoding="utf-8")
     report["checks"] = validate(text, dashboard, size, worksheets)
     diff = list(difflib.unified_diff(original.splitlines(), text.splitlines(), lineterm="", n=0))
@@ -249,6 +261,57 @@ def _narrow_filter_actions(text: str, dashboard: str, placed: set[str]) -> tuple
         new = new.replace("<command command='tsc:tsl-filter'>", link + "<command command='tsc:tsl-filter'>", 1)
         text = text.replace(act, new)
         notes.append(f"action '{am.group(1)}': passes only [{f}] (was: all fields)")
+    return text, notes
+
+
+def _drop_dangling_actions(text: str, dashboard: str, placed: set[str]) -> tuple[str, list[str]]:
+    """Remove actions whose single source sheet is no longer on the dashboard (e.g. 'Filter from
+    Cash flow by step' after that chart is removed). An action whose name is still referenced
+    elsewhere, or that has an 'Action (...)' filter, is left in place and reported."""
+    notes: list[str] = []
+    for am in re.finditer(r"\n?[ \t]*<action caption='([^']*)' name='([^']*)'>.*?</action>", text, re.S):
+        src = re.search(r"<source dashboard='([^']*)' type='sheet' worksheet='([^']*)'", am.group(0))
+        if not src or src.group(1) != dashboard or src.group(2) in placed:
+            continue
+        if text.count(f"'{am.group(2)}'") > 1 or f"Action ({src.group(2)})" in text:
+            notes.append(f"action '{am.group(1)}': source not on dashboard but still referenced - left in place")
+            continue
+        text = text.replace(am.group(0), "", 1)
+        notes.append(f"action '{am.group(1)}' removed: source sheet '{src.group(2)}' is no longer on the dashboard")
+    return text, notes
+
+
+def _limit_filter_targets(text: str, dashboard: str, placed: list[str],
+                          targets: dict[str, set[str]]) -> tuple[str, list[str]]:
+    """Filter actions in the template target the whole dashboard minus their own sheet. Make each
+    action whose source sheet has filter targets in the design filter only those sheets, by listing
+    every other placed sheet in its 'exclude' param (the form Tableau writes when target sheets are
+    unticked; the template's 'KPI tiles' action uses it too). Actions with several source sheets
+    and URL actions are left alone; sources without a filter interaction in the design too."""
+    notes: list[str] = []
+    for am in re.finditer(r"<action caption='([^']*)' name='[^']*'>.*?</action>", text, re.S):
+        act = am.group(0)
+        if "command='tsc:tsl-filter'" not in act:
+            continue
+        src = re.search(r"<source dashboard='([^']*)' type='sheet' worksheet='([^']*)'", act)
+        if not src or src.group(1) != dashboard or src.group(2) not in targets:
+            continue
+        if "special-fields" in act:
+            notes.append(f"action '{am.group(1)}': still passes all fields - targets left unchanged, check manually")
+            continue
+        exclude = [n for n in placed if n not in targets[src.group(2)]]
+        if any("," in n for n in exclude):
+            notes.append(f"action '{am.group(1)}': a sheet name contains ',' - targets left unchanged")
+            continue
+        param = "<param name='exclude' value='%s' />" % _q(",".join(exclude))
+        em = re.search(r"<param name='exclude' value='[^']*' />", act)
+        if em:
+            new = act[:em.start()] + param + act[em.end():]
+        else:
+            new = act.replace("<command command='tsc:tsl-filter'>", "<command command='tsc:tsl-filter'>" + param, 1)
+        if new != act:
+            text = text.replace(act, new)
+            notes.append(f"action '{am.group(1)}': filters only {sorted(targets[src.group(2)])}")
     return text, notes
 
 

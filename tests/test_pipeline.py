@@ -281,3 +281,22 @@ def test_filter_actions_pass_only_their_own_dimension() -> None:
         assert act, sheet
         assert "special-fields' value='all'" not in act.group(0)
         assert f"%5B{field}%5D~s0=&lt;[{field}]~na&gt;" in act.group(0)
+
+
+def test_filter_actions_target_only_the_queue() -> None:
+    tpl = paths.resolve(D.load_config(DATASET)["tableau_template"]["path"])
+    if not tpl.exists():
+        pytest.skip("owned template not present on this machine")
+    d = run_job("cash_recon_review_analyst.yaml")
+    r = handoff.build(d, "A")
+    wc = Path(r["working_copy"]).read_text()
+    placed = [p["sheet"] for p in r["layout_build"]["placed"]]
+    assert "Cash flow by step" not in placed
+    assert "worksheet='Cash flow by step'" not in wc  # its action left with the chart
+    for sheet in ("Exception queue by reason", "Unmatched cash aging"):
+        act = re.search(rf"<action [^>]*>(?:(?!</action>).)*worksheet='{re.escape(sheet)}'.*?</action>", wc, re.S)
+        assert act, sheet
+        exc = re.search(r"<param name='exclude' value='([^']*)' />", act.group(0))
+        assert exc and set(exc.group(1).split(",")) == set(placed) - {"Action_Table"}, sheet
+    assert "<action caption='KPI tiles: no selection'" in wc  # multi-source trick untouched
+    assert "in the review app' name=" in wc  # URL action untouched
