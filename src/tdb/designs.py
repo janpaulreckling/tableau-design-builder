@@ -148,9 +148,9 @@ def base_designs() -> list[Design]:
                  None, "Distribution across statuses"),
             View("top_open", "Five largest open items", "top_n_table",
                  {"rows": "id, customer, status, exception", "columns": "amount, age_days"},
-                 (0, 450, W, 310), "Action_Table", "What specifically blocks sign-off"),
+                 (0, 450, W, 290), "Action_Table", "What specifically blocks sign-off"),
             View("footnote", "Definitions & provenance", "footnote", {"text": "metric definitions"},
-                 (0, 760, W, 60), None, "Trust: where each number comes from"),
+                 (0, 740, W, 80), None, "Trust: where each number comes from"),
         ],
         interactions=[
             Interaction("tooltip", "status_split", "status_split", ["status"], "Count and cash per status"),
@@ -174,12 +174,12 @@ def base_designs() -> list[Design]:
         views=[
             View("matrix", "Payments by match tier and status", "heatmap",
                  {"rows": "tier", "columns": "status", "color": "COUNT", "label": "COUNT + SUM(amount)"},
-                 (0, 56, 760, 480), None, "Where rules succeed vs leave work"),
+                 (0, 56, 760, 420), None, "Where rules succeed vs leave work"),
             View("tier_rate", "Auto-matched share per tier", "ranked_bars",
-                 {"rows": "tier", "columns": "auto share"}, (760, 56, 440, 480), "Match rate by tier",
+                 {"rows": "tier", "columns": "auto share"}, (760, 56, 440, 420), "Match rate by tier",
                  "Rule effectiveness"),
             View("exc_by_tier", "Exceptions by reason and tier (context)", "context_table",
-                 {"rows": "exception", "columns": "tier", "text": "COUNT"}, (0, 536, W, 284),
+                 {"rows": "exception", "columns": "tier", "text": "COUNT"}, (0, 476, W, 344),
                  "Exception queue by reason", "Why the leftovers happen"),
         ],
         interactions=[

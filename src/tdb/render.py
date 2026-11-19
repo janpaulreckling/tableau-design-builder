@@ -54,7 +54,7 @@ align-items:baseline;gap:12px;border-bottom:1px solid var(--rule)}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 th{font-weight:600;color:var(--ink2);text-align:left;border-bottom:1px solid var(--rule);padding:4px 6px;
 position:sticky;top:0;background:var(--surface)}
-td{padding:4px 6px;border-bottom:1px solid var(--rule)}td.n,th.n{text-align:right}
+td{padding:3px 6px;border-bottom:1px solid var(--rule)}td.n,th.n{text-align:right}
 tr.hidden{display:none}tr.hl td{background:var(--seriesSoft)}tr.dim td{opacity:.35}
 .chip{display:inline-flex;align-items:center;gap:4px;font-size:12px}
 .dot{width:9px;height:9px;border-radius:2px;display:inline-block}
@@ -71,6 +71,9 @@ border-radius:4px;padding:1px 6px;cursor:pointer}
 .card{background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:12px}
 .card h2{font-size:13px;margin:0 0 6px}.card ul{margin:0;padding-left:18px}
 a{color:var(--accent)}
+#ctx td{padding:2px 6px}
+.tip{position:fixed;pointer-events:none;z-index:10;background:var(--ink);color:var(--surface);padding:6px 9px;
+border-radius:5px;font-size:12px;line-height:1.4;white-space:pre-line;max-width:300px;opacity:0}
 @media (max-width:760px){.canvas{aspect-ratio:auto;height:auto}.zone,.hdr{position:static;width:auto!important;
 height:auto!important}}
 """
@@ -82,8 +85,14 @@ def esc(x: Any) -> str:
 
 def num(vd: D.VerifiedData, key: str) -> str:
     m = vd.metrics[key]
-    return (f'<span class="num" data-metric="{key}" data-value="{m.value}" title="{esc(m.provenance)}: '
-            f'{esc(m.note)}">{D.fmt(m)}</span>')
+    if m.provenance == "derived+reconciled":
+        how = f"Recomputed from {len(vd.items)} item rows&#10;Matches the pipeline summary ({esc(m.note.split()[1])})"
+    elif m.provenance == "source-reported":
+        how = "Reported by the pipeline summary&#10;Not re-derivable from item rows"
+    else:
+        how = f"{esc(m.provenance)}&#10;{esc(m.note)}" if m.note else f"Recomputed from {len(vd.items)} item rows"
+    return (f'<span class="num" data-metric="{key}" data-value="{m.value}" title="{esc(m.label)}&#10;{how}">'
+            f'{D.fmt(m)}</span>')
 
 
 def kpi(vd: D.VerifiedData, key: str, small: bool = False) -> str:
@@ -94,7 +103,7 @@ def kpi(vd: D.VerifiedData, key: str, small: bool = False) -> str:
 
 
 def hbars(rows: list[tuple[str, float, str]], filter_role: str | None = None, color: str = "var(--series)",
-          width: int = 470, colors: dict[str, str] | None = None) -> str:
+          width: int = 470, colors: dict[str, str] | None = None, tips: list[str] | None = None) -> str:
     """Ranked horizontal bars, single series, direct value labels. rows = (label, value, display)."""
     if not rows:
         return '<p class="note">No rows.</p>'
@@ -109,7 +118,7 @@ def hbars(rows: list[tuple[str, float, str]], filter_role: str | None = None, co
         fill = (colors or {}).get(label, color)
         attr = f' data-role="{filter_role}" data-value="{esc(label)}"' if filter_role else ""
         out.append(
-            f'<g class="bar"{attr}><title>{esc(label)}: {esc(disp)}</title>'
+            f'<g class="bar"{attr}><title>{esc(tips[i] if tips else f"{label}: {disp}")}</title>'
             f'<rect x="0" y="{y}" width="{width}" height="{bar_h + gap}" fill="transparent"/>'
             f'<text x="{lab_w - 8}" y="{y + 11}" text-anchor="end">{esc(label)[:24]}</text>'
             f'<rect class="m" x="{lab_w}" y="{y}" width="{bw:.1f}" height="{bar_h}" rx="3" fill="{fill}"/>'
@@ -118,7 +127,8 @@ def hbars(rows: list[tuple[str, float, str]], filter_role: str | None = None, co
     return "".join(out)
 
 
-def vbars(rows: list[tuple[str, float, str]], filter_role: str, width: int = 470, height: int = 190) -> str:
+def vbars(rows: list[tuple[str, float, str]], filter_role: str, width: int = 470, height: int = 190,
+          tips: list[str] | None = None) -> str:
     vmax = max((v for _, v, _ in rows), default=1) or 1
     n = len(rows)
     slot = width / max(n, 1)
@@ -130,7 +140,7 @@ def vbars(rows: list[tuple[str, float, str]], filter_role: str, width: int = 470
         x = i * slot + (slot - bw) / 2
         bh = max(2, (base - 22) * v / vmax)
         out.append(
-            f'<g class="bar" data-role="{filter_role}" data-value="{esc(label)}"><title>{esc(label)}: {esc(disp)}</title>'
+            f'<g class="bar" data-role="{filter_role}" data-value="{esc(label)}"><title>{esc(tips[i] if tips else f"{label}: {disp}")}</title>'
             f'<rect x="{i * slot}" y="0" width="{slot}" height="{height}" fill="transparent"/>'
             f'<rect class="m" x="{x:.1f}" y="{base - bh:.1f}" width="{bw:.1f}" height="{bh:.1f}" rx="3" fill="var(--series)"/>'
             f'<text class="val" x="{x + bw / 2:.1f}" y="{base - bh - 5:.1f}" text-anchor="middle">{esc(disp)}</text>'
@@ -180,7 +190,7 @@ def v_queue(c: Ctx, v: View, limit: int | None = None) -> str:
     for x in rows[:limit] if limit else rows:
         body.append(
             f'<tr data-exception="{esc(x[r["exception"]])}" data-aging="{esc(x[r["aging"]])}" '
-            f'title="{esc(x[r["source"]])} {esc(x[r["id"]])}">'
+            f'title="{esc(x[r["source"]])} · {esc(x[r["id"]])}&#10;Cash date {esc(x[r["date"]])} · {esc(x[r["aging"]])}">'
             f'<td>{sev_chip(x[r["severity"]])}</td><td>{esc(x[r["exception"]])}</td>'
             f'<td>{esc(x[r["customer"]] or "(no payer name)")}</td><td>{status_chip(x[r["status"]])}</td>'
             f'<td class="n">{D.fmt_value(vd.amount(x), "usd")}</td><td class="n">{esc(x[r["age_days"]])}d</td></tr>')
@@ -208,14 +218,18 @@ def v_by_reason(c: Ctx, v: View) -> str:
     vd = c.vd
     g = sorted(D.group_sum(vd, vd.review_rows(), "exception"), key=lambda t: -t[2])
     c.checks[f"{v.id}:sum_amount"] = round(sum(a for _, _, a in g), 2)
-    return hbars([(k or "(none)", a, f"{D.fmt_value(a, 'usd')} · {n}") for k, n, a in g], "exception")
+    tips = [f"{k}\n{D.fmt_value(a, 'usd')} awaiting review\n{n} payment{'s' if n != 1 else ''}\nClick to filter the queue"
+            for k, n, a in g]
+    return hbars([(k or "(none)", a, f"{D.fmt_value(a, 'usd')} ({n})") for k, n, a in g], "exception", tips=tips)
 
 
 def v_by_aging(c: Ctx, v: View) -> str:
     vd = c.vd
     g = D.group_sum(vd, vd.review_rows(), "aging")
     c.checks[f"{v.id}:sum_amount"] = round(sum(a for _, _, a in g), 2)
-    return vbars([(k, a, f"{D.fmt_value(a, 'usd')} · {n}") for k, n, a in g], "aging")
+    tips = [f"Waiting {k}\n{D.fmt_value(a, 'usd')} awaiting review\n{n} payment{'s' if n != 1 else ''}\nClick to filter the queue"
+            for k, n, a in g]
+    return vbars([(k, a, f"{D.fmt_value(a, 'usd')} ({n})") for k, n, a in g], "aging", tips=tips)
 
 
 def v_headline(c: Ctx, v: View) -> str:
@@ -247,7 +261,7 @@ def v_status_split(c: Ctx, v: View) -> str:
             val = (n, a)[idx - 1]
             w = (width - 4) * val / total
             disp = D.fmt_value(a, "usd") if idx == 2 else f"{n}"
-            out.append(f'<g><title>{esc(s)}: {disp} ({val / total * 100:.1f}%)</title>'
+            out.append(f'<g><title>{esc(s)}&#10;{n} payments · {D.fmt_value(a, "usd")}&#10;{val / total * 100:.1f}% of {"cash" if idx == 2 else "payments"}</title>'
                        f'<rect x="{x:.1f}" y="{y + 4}" width="{max(w - 2, 1):.1f}" height="{bh}" rx="3" '
                        f'fill="{STATUS_COLOR.get(s, "var(--muted)")}"/>')
             short = f"{val / total * 100:.0f}%"
@@ -277,7 +291,7 @@ def v_matrix(c: Ctx, v: View) -> str:
     c.checks[f"{v.id}:count"] = sum(n for n, _ in mtx.values())
     c.checks[f"{v.id}:sum_amount"] = round(sum(a for _, a in mtx.values()), 2)
     nmax = max((n for n, _ in mtx.values()), default=1)
-    lab_w, cw, ch = 160, 180, 86
+    lab_w, cw, ch = 160, 180, 74
     width, height = lab_w + cw * len(statuses), 30 + ch * len(tiers)
     out = [f'<svg viewBox="0 0 {width} {height}" width="100%" role="img">']
     for j, s in enumerate(statuses):
@@ -291,8 +305,11 @@ def v_matrix(c: Ctx, v: View) -> str:
             step = 0 if n == 0 else min(len(SEQ) - 1, 1 + round((len(SEQ) - 2) * n / nmax))
             fill = "var(--bg)" if n == 0 else SEQ[step]
             ink = "#0b0b0b" if step < 4 else "#ffffff"
-            out.append(f'<g class="cell" data-tier="{esc(t)}" data-status="{esc(s)}"><title>{esc(t)} × {esc(s)}: '
-                       f'{n} payments, {D.fmt_value(a, "usd")}</title><rect x="{x + 2}" y="{y + 2}" width="{cw - 4}" '
+            tip = (f'{n} payment{"s" if n != 1 else ""} · {D.fmt_value(a, "usd")}&#10;Click to highlight its reasons'
+                   if n else "No payments")
+            cls = ' class="cell"' if n else ""
+            out.append(f'<g{cls} data-tier="{esc(t)}" data-status="{esc(s)}"><title>{esc(t)} × {esc(s)}&#10;'
+                       f'{tip}</title><rect x="{x + 2}" y="{y + 2}" width="{cw - 4}" '
                        f'height="{ch - 4}" rx="4" fill="{fill}"/>')
             if n:
                 out.append(f'<text x="{x + cw / 2}" y="{y + ch / 2 - 2}" text-anchor="middle" style="fill:{ink};'
@@ -307,11 +324,12 @@ def v_matrix(c: Ctx, v: View) -> str:
 def v_tier_rate(c: Ctx, v: View) -> str:
     vd = c.vd
     r = vd.roles
-    rows = []
+    rows, tips = [], []
     for t, n, _ in D.group_sum(vd, vd.items, "tier"):
         auto = sum(1 for x in vd.items if x[r["tier"]] == t and x[r["status"]] == vd.config["auto_status"])
         rows.append((t, auto / n if n else 0.0, f"{auto}/{n} auto"))
-    return (hbars(rows, None, width=420) +
+        tips.append(f"{t}\n{auto} of {n} payments auto-matched ({(auto / n if n else 0) * 100:.0f}%)\n{n - auto} left for review")
+    return (hbars(rows, None, width=420, tips=tips) +
             f'<p class="note">Overall: {num(vd, "auto_matched")} of {num(vd, "cash_items")} auto-matched '
             f'({num(vd, "auto_match_rate")}).</p>')
 
@@ -353,6 +371,18 @@ fb.innerHTML=parts.length?'Filtered: '+parts.join(', ')+' <button id="clr">clear
 const b=document.getElementById('clr');if(b)b.onclick=()=>{for(const k in sel)delete sel[k];apply()}}
 document.querySelectorAll('.bar[data-role]').forEach(g=>g.addEventListener('click',()=>{const k=g.dataset.role;
 sel[k]=sel[k]===g.dataset.value?undefined:g.dataset.value;if(!sel[k])delete sel[k];apply()}));apply()})();
+</script>"""
+
+JS_TOOLTIP = """
+<script>
+(()=>{const tip=document.createElement('div');tip.className='tip';tip.setAttribute('role','tooltip');document.body.appendChild(tip);
+document.querySelectorAll('svg title').forEach(t=>{const p=t.parentNode;if(p.tagName!=='svg'){p.dataset.tip=t.textContent;t.remove()}});
+document.querySelectorAll('[title]').forEach(e=>{e.dataset.tip=e.getAttribute('title');e.removeAttribute('title')});
+document.addEventListener('pointermove',e=>{const el=e.target.closest&&e.target.closest('[data-tip]');
+if(!el){tip.style.opacity=0;return}tip.textContent=el.dataset.tip;tip.style.opacity=1;
+const r=tip.getBoundingClientRect();let x=e.clientX+14,y=e.clientY+14;
+if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;
+tip.style.left=x+'px';tip.style.top=y+'px'});document.addEventListener('pointerleave',()=>tip.style.opacity=0)})();
 </script>"""
 
 JS_HIGHLIGHT = """
@@ -409,7 +439,7 @@ def render_design(d: Design, vd: D.VerifiedData, ba: BriefAnalysis, refs: list[d
 <div class="card"><h2>Reference patterns</h2><ul>{ref_html}</ul></div>
 {"<div class='card'><h2>Brief asks the data cannot answer</h2><ul>" + flags + "</ul></div>" if flags else ""}
 </div></div>
-<script type="application/json" id="tdb-metrics">{json.dumps(payload)}</script>{js}</body></html>"""
+<script type="application/json" id="tdb-metrics">{json.dumps(payload)}</script>{js}{JS_TOOLTIP}</body></html>"""
     return page, payload
 
 
@@ -442,4 +472,4 @@ def render_compare(designs: list[Design], rec: Recommendation, ba: BriefAnalysis
 <div class="card"><h2>Brief asks the data cannot answer</h2><ul>{flags}</ul></div>
 <div class="card"><h2>Verified metrics (shared by all previews)</h2><ul>
 {"".join(f"<li>{esc(m.label)}: {num(vd, k)} <span class=note>{esc(m.provenance)}</span></li>" for k, m in vd.metrics.items())}
-</ul></div></div></div></body></html>"""
+</ul></div></div></div>{JS_TOOLTIP}</body></html>"""
