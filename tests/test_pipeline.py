@@ -263,3 +263,4 @@ def test_queue_sorted_by_severity_then_age() -> None:
     assert "<column-instance column='[age_days]' derivation='Max'" in ws.group(0)
     assert wc.count("name='[Calc_sev_rank]'") == 2  # datasource + worksheet dependency
     assert "Sorted by severity, then oldest first" in wc
+    assert "fixed-size=\"64\"" in wc  # two-line queue header is not clipped

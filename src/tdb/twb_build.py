@@ -25,6 +25,7 @@ from xml.etree import ElementTree as ET
 
 UNITS = 100000
 INSET = 8  # px breathing room inside each design zone
+HEADER_2LINE_PX = 64  # fixed text header with a title line and a note line
 
 
 def _q(s: str) -> str:
@@ -54,6 +55,10 @@ def _layout_children(container: ET.Element, size: tuple[int, int]) -> None:
         return
     x, y, w, h = (int(container.get(k, "0")) for k in ("x", "y", "w", "h"))
     kids = container.findall("zone")
+    for k in kids:  # a fixed two-line text header needs room for both lines
+        ft = k.find("formatted-text")
+        if k.get("is-fixed") == "true" and ft is not None and any("\n" in (r.text or "") for r in ft.findall("run")):
+            k.set("fixed-size", str(max(int(k.get("fixed-size", "0")), HEADER_2LINE_PX)))
     fixed = {id(k): round(int(k.get("fixed-size", "0")) * UNITS / size[1]) for k in kids if k.get("is-fixed") == "true"}
     free = max(h - sum(fixed.values()), 0)
     flex = [k for k in kids if id(k) not in fixed]
