@@ -27,6 +27,7 @@ class View:
     purpose: str
     sheet_candidates: list[str] = field(default_factory=list)  # fallbacks if tableau_sheet is absent
     row_scope: str = "all"  # "review": the view must cover exactly the review statuses
+    sort_by: str = ""  # "severity_then_age": worst severity first, then oldest
 
     def sheet_options(self) -> list[str]:
         return ([self.tableau_sheet] if self.tableau_sheet else []) + self.sheet_candidates
@@ -110,7 +111,8 @@ def base_designs() -> list[Design]:
                  "KPI review", "Size of today's work", sheet_candidates=["Headline"]),
             View("queue", "Review queue (severity, then oldest)", "action_table",
                  {"rows": "severity, exception, customer, id", "columns": "amount, age_days, aging"},
-                 (0, 140, 700, 560), "Action_Table", "Where to start", row_scope="review"),
+                 (0, 140, 700, 560), "Action_Table", "Where to start", row_scope="review",
+                 sort_by="severity_then_age"),
             View("by_reason", "Cash awaiting review by exception reason", "ranked_bars",
                  {"rows": "exception", "columns": "SUM(amount) [review rows]"}, (700, 140, 500, 300),
                  "Exception queue by reason", "Why cash is stuck", row_scope="review"),

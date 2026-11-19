@@ -96,7 +96,8 @@ def build(job: Path, key: str, auto: bool = False) -> dict[str, Any]:
         src = paths.resolve(tpl_cfg["path"])
         data_dir = paths.resolve(cfg["primary_source"], Path(req["dataset"]).parent.parent)
         try:
-            layout = twb_build.build(working_copy, src, design, dash_name, data_dir, cfg["review_statuses"])
+            layout = twb_build.build(working_copy, src, design, dash_name, data_dir, cfg["review_statuses"],
+                                     cfg["roles"].get("severity", "severity"), cfg.get("severity_order"))
             checks = layout["checks"]
             ok = all(v is True for k, v in checks.items() if k not in ("floating_zones", "canvas_px"))
             auto_gen = ("dashboard layout rebuilt in the working copy; headless checks "

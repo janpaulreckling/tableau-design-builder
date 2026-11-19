@@ -243,3 +243,23 @@ def test_layout_build_into_working_copy() -> None:
     placed = {z.get("name") for z in dash.iter("zone") if z.get("name")}
     assert {p["sheet"] for p in lb["placed"]} == placed
     assert "directory='.'" not in wc
+
+
+def test_queue_sorted_by_severity_then_age() -> None:
+    tpl = paths.resolve(D.load_config(DATASET)["tableau_template"]["path"])
+    if not tpl.exists():
+        pytest.skip("owned template not present on this machine")
+    d = run_job("cash_recon_review_analyst.yaml")
+    r = handoff.build(d, "A")
+    wc = Path(r["working_copy"]).read_text()
+    ws = re.search(r"<worksheet name='Action_Table'>.*?</worksheet>", wc, re.S)
+    assert ws
+    rows = re.search(r"<rows>(.*?)</rows>", ws.group(0))
+    assert rows and rows.group(1).startswith("[federated.cash].[none:Calc_sev_rank:nk]")
+    sorts = re.findall(r"<sort class='computed' column='([^']*)' direction='DESC' using='([^']*)'", ws.group(0))
+    dims = [x.strip() for x in rows.group(1).split("/")][1:]
+    assert {c for c, _ in sorts} == set(dims)
+    assert all(u.endswith("max:age_days:qk]") for _, u in sorts)
+    assert "<column-instance column='[age_days]' derivation='Max'" in ws.group(0)
+    assert wc.count("name='[Calc_sev_rank]'") == 2  # datasource + worksheet dependency
+    assert "Sorted by severity, then oldest first" in wc

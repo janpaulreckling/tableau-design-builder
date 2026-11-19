@@ -65,7 +65,8 @@ def _layout_children(container: ET.Element, size: tuple[int, int]) -> None:
 
 
 def build(working_copy: Path, template: Path, design: dict[str, Any], dashboard: str, data_dir: Path,
-          review_statuses: list[str]) -> dict[str, Any]:
+          review_statuses: list[str], severity_col: str = "severity",
+          severity_order: list[str] | None = None) -> dict[str, Any]:
     shutil.copy2(template, working_copy)
     original = working_copy.read_text(encoding="utf-8")
     text = original
@@ -196,12 +197,69 @@ def build(working_copy: Path, template: Path, design: dict[str, Any], dashboard:
         text = text.replace(ws, new_ws)
         report["patches"].append(f"{p['sheet']}: status filter {current} -> {review_statuses}; title -> '{view['title']}'")
 
+    # --- 5. sort order: worst severity first, then oldest (adds one calculated field)
+    for p in report["placed"]:
+        view = next(v for v in design["views"] if v["id"] == p["view"])
+        if view.get("sort_by") == "severity_then_age":
+            text, notes = _severity_sort(text, p["sheet"], severity_col, severity_order or ["critical", "serious", "warning"])
+            report["patches"] += notes
+
     working_copy.write_text(text, encoding="utf-8")
     report["checks"] = validate(text, dashboard, size, worksheets)
     diff = list(difflib.unified_diff(original.splitlines(), text.splitlines(), lineterm="", n=0))
     report["diff_lines_changed"] = sum(1 for d in diff if d[:1] in "+-" and not d.startswith(("+++", "---")))
     report["sha256"] = hashlib.sha256(text.encode()).hexdigest()[:16]
     return report
+
+
+SEV_CALC = "Calc_sev_rank"
+
+
+def _severity_sort(text: str, sheet: str, col: str, order: list[str]) -> tuple[str, list[str]]:
+    """Add a 'Severity' rank calc to the datasource and sort `sheet` by it, then by age (oldest first)."""
+    notes: list[str] = []
+    cases = " ".join(f'WHEN &quot;{_q(s)}&quot; THEN &quot;{i} {_q(s)}&quot;' for i, s in enumerate(order, 1))
+    formula = f"CASE [{col}] {cases} ELSE &quot;{len(order) + 1} none&quot; END"
+    coldef = (f"<column caption='Severity' datatype='string' name='[{SEV_CALC}]' role='dimension' type='nominal'>"
+              f"<calculation class='tableau' formula='{formula}'></calculation></column>")
+    inst = f"<column-instance column='[{SEV_CALC}]' derivation='None' name='[none:{SEV_CALC}:nk]' pivot='key' type='nominal' />"
+    ws_start = text.index("<worksheets>")
+    if f"name='[{SEV_CALC}]'" not in text[:ws_start]:
+        m = re.search(r"<column [^>]*name='\[Calc_age\]'[^>]*>.*?</column>", text[:ws_start], re.S)
+        anchor = m.end() if m else text[:ws_start].rindex("</column>") + len("</column>")
+        text = text[:anchor] + coldef + text[anchor:]
+        notes.append(f"datasource: added calculated field 'Severity' = {formula.replace('&quot;', chr(34))}")
+    wsm = re.search(r"<worksheet name='%s'>.*?</worksheet>" % re.escape(_q(sheet)), text, re.S)
+    if not wsm:
+        return text, notes + [f"{sheet}: worksheet not found - sort left unchanged"]
+    ws = wsm.group(0)
+    new = ws.replace("</datasource-dependencies>", coldef + inst + "</datasource-dependencies>", 1)
+    rows = re.search(r"<rows>(.*?)</rows>", new, re.S)
+    if rows and SEV_CALC not in rows.group(1):
+        new = new.replace(rows.group(0), f"<rows>[federated.cash].[none:{SEV_CALC}:nk] / {rows.group(1)}</rows>", 1)
+    # Groups sort by their OLDEST item (MAX of the raw age column); the existing verified
+    # Calc_age (MIN) is left untouched. Leaf rows are single items, so MAX = their age.
+    if "name='[max:age_days:qk]'" not in new:
+        new = new.replace("</datasource-dependencies>",
+                          "<column datatype='integer' name='[age_days]' role='measure' type='quantitative' />"
+                          "<column-instance column='[age_days]' derivation='Max' name='[max:age_days:qk]' pivot='key' "
+                          "type='quantitative' /></datasource-dependencies>", 1)
+    age = "[federated.cash].[max:age_days:qk]"
+    new = re.sub(r"<sort class='computed' column='[^']*' direction='[A-Z]+' using='[^']*' />", "", new)
+    dims = [d.strip() for d in rows.group(1).split("/")] if rows else []
+    sorts = "".join(f"<sort class='computed' column='{d}' direction='DESC' using='{age}' />"
+                    for d in dims if SEV_CALC not in d)
+    n = sum(1 for d in dims if SEV_CALC not in d)
+    anchor = new.index("<slices>") if "<slices>" in new else new.index("</view>")
+    new = new[:anchor] + sorts + new[anchor:]
+    text = text.replace(ws, new)
+    notes.append(f"{sheet}: rows start with Severity (ranked {', '.join(order)}); {n} row levels sorted by "
+                 "MAX(age_days) desc, i.e. the group holding the oldest item first")
+    # helper text above the list (promoted pop-up header) must describe the new order
+    text, k = re.subn(r"Sorted by amount within each reason", "Sorted by severity, then oldest first", text)
+    if k:
+        notes.append("queue header text: 'Sorted by severity, then oldest first'")
+    return text, notes
 
 
 def validate(text: str, dashboard: str, size: tuple[int, int], worksheets: set[str]) -> dict[str, Any]:
