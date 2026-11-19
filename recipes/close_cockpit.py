@@ -44,6 +44,8 @@ COCKPIT_CALCS = [
      "usr:Calc_reason_share:qk", "p0.0%"),
     ("Calc_cash_k_row", "Cash (K)", "string", "measure", "nominal",
      f"{Q}${Q} + STR(ROUND(SUM([amount_usd]) / 1000, 1)) + {Q}K{Q}", "usr:Calc_cash_k_row:nk"),
+    ("Calc_status_label", "Status label", "string", "dimension", "nominal",
+     f"IF [status] = {Q}Matched, needs review{Q} THEN {Q}Needs review{Q} ELSE [status] END", "none:Calc_status_label:nk"),
     ("Calc_tier_label", "Tier label", "string", "measure", "nominal",
      f"STR(SUM([Number of Records])) + IIF(SUM([Number of Records]) = 1, {Q} payment  ·  ${Q}, {Q} payments  ·  ${Q}) + STR(ROUND(SUM([amount_usd]) / 1000, 1)) + {Q}K{Q}",
      "usr:Calc_tier_label:nk"),
@@ -246,13 +248,13 @@ def build_sheets(book: Book) -> None:
 
     # ---- P1: one sheet, five concatenated zero-axes: pie | share | payments | cash | avg age
     z = [f"usr:Calc_z{i}:qk" for i in range(1, 6)]
-    status_sort = (f"<sort class='manual' column='[{DS}].[none:status:nk]' direction='ASC'><dictionary>"
-                   f"<bucket>{Q}Auto-matched{Q}</bucket><bucket>{Q}Matched, needs review{Q}</bucket>"
+    status_sort = (f"<sort class='manual' column='[{DS}].[none:Calc_status_label:nk]' direction='ASC'><dictionary>"
+                   f"<bucket>{Q}Auto-matched{Q}</bucket><bucket>{Q}Needs review{Q}</bucket>"
                    f"<bucket>{Q}Unmatched{Q}</bucket></dictionary></sort>")
     book.add_sheet("Status panel", worksheet(
-        book, "Status panel", ["none:status:nk", "usr:Calc_z6:qk", "none:Calc_status_short:nk", *z, "usr:Calc_share:qk", "usr:Calc_rest:qk", ":Measure Names",
+        book, "Status panel", ["none:Calc_status_label:nk", "usr:Calc_z6:qk", "none:Calc_status_short:nk", *z, "usr:Calc_share:qk", "usr:Calc_rest:qk", ":Measure Names",
                                "sum:Number of Records:qk", "sum:amount_usd:qk", "avg:age_days:qk", "usr:Calc_cash_k_row:nk"],
-        rows=f_("none:status:nk"), cols="(" + " + ".join(f_(c) for c in [z[0], z[0], z[1], z[2], z[3], z[4]]) + ")",
+        rows=f_("none:Calc_status_label:nk"), cols="(" + " + ".join(f_(c) for c in [z[0], z[0], z[1], z[2], z[3], z[4]]) + ")",
         mark="Automatic", encodings="",
         labels=False,
         view_extra=measure_names_filter(["usr:Calc_share:qk", "usr:Calc_rest:qk"]) + status_sort,
@@ -265,7 +267,7 @@ def build_sheets(book: Book) -> None:
         + (f"<style-rule element='mark'><encoding attr='color' field='[:Measure Names]' type='palette'>"
            f"<map to='{C_AUTO}'><bucket>{Q}[{DS}].[usr:Calc_share:qk]{Q}</bucket></map>"
            f"<map to='#E5E7EB'><bucket>{Q}[{DS}].[usr:Calc_rest:qk]{Q}</bucket></map></encoding></style-rule>")
-        + header_width({"none:status:nk": 94}),
+        + header_width({"none:Calc_status_label:nk": 94}),
         axis_panes=[
             (z[0], "Pie", f"<color column='[{DS}].[:Measure Names]' /><wedge-size column='[{DS}].[Multiple Values]' />", "",
              "<format attr='size' value='1.3' />"),
@@ -369,7 +371,7 @@ def restyle_existing(book: Book, bg: bool = False) -> None:
     ws = V.add_deps(m.group(0), V.coldef(CALCS['Calc_k_share_review']) + V.colinst(CALCS['Calc_k_share_review']))
     ws = ws.replace("<encodings>", f"<encodings><text column='[{DS}].[usr:Calc_k_share_review:qk]' />", 1)
     ws = V.set_label(ws, head("⚠", "Cash to review", ref("usr:Calc_k_review_usd:qk")) + NL
-                     + run(f"{ref('usr:Calc_k_share_review:qk')} of cash", 10, RED, "Tableau Semibold"))
+                     + run(f"{ref('usr:Calc_k_share_review:qk')} of cash received", 10, MUTED, "Tableau Semibold"))
     t = t.replace(m.group(0), ws)
 
     # reasons: semantic colours stay; label adds the share of cash at stake
@@ -459,7 +461,7 @@ def build_dashboard(book: Book) -> None:
     row2 = (panel(140, p1x, r2y, w1, r2h, "Which statuses hold the cash?", "share of payments", p1_body)
             + panel(142, p2x, r2y, w2, r2h, "Which reasons hold up the close?", "",
                     sheet_zone(9, "Exception queue by reason", p2x + 1, body_y, w2 - 2, r2h - 43))
-            + panel(144, p3x, r2y, w3, r2h, "How long has unmatched cash waited?", "",
+            + panel(144, p3x, r2y, w3, r2h, "How long has cash waited for review?", "",
                     sheet_zone(10, "Unmatched cash aging", p3x + 1, body_y, w3 - 2, r2h - 43)))
     # row 3: tiers + largest open items
     r3y = r2y + r2h + gap
@@ -565,6 +567,55 @@ def build_dashboard_bg(book: Book) -> None:
     vps = "".join(f"<viewpoint name='{n}'><zoom type='entire-view' /></viewpoint>" for n in placed)
     t = re.sub(r"(<window class='dashboard'[^>]*name='%s'>\s*)<viewpoints>.*?</viewpoints>" % V.DASH,
                lambda m: m.group(1) + f"<viewpoints>{vps}</viewpoints>", t, count=1, flags=re.S)
+    # tier bars take over the template's tier filter action (finish_actions then trims the exclude lists)
+    t = t.replace("worksheet='Match rate by tier' />", "worksheet='Tier bars' />").replace(
+        "Filter from Match rate by tier", "Filter from Tier bars")
+    t = t.replace("<param name='exclude' value='Match rate by tier,KPI rate", "<param name='exclude' value='Tier bars,KPI rate")
+    # the template's 'KPI tiles: no selection' action fires on every non-excluded sheet - drop it
+    t = re.sub(r"\s*<action caption='KPI tiles: no selection'.*?</action>", "", t, count=1, flags=re.S)
+    m = re.search(r"<worksheet name='Unmatched cash aging'>.*?</worksheet>", t, re.S)
+    assert m
+    t = t.replace(m.group(0), m.group(0).replace("<format attr='size' value='0.42' />", "<format attr='size' value='0.62' />"))
+    book.text = t
+
+
+# Sheets that summarise the whole close: a chart click must not filter them (their totals would change).
+SUMMARY_SHEETS = ["Spark rate", "Spark cash", "Spark review", "Spark review cash", "Status panel", "Tier spark"]
+
+
+def review_scope_aging(book: Book) -> None:
+    """The aging chart counted only Unmatched, while the open-items list and 'Cash to review' cover both
+    review statuses: clicking '0-3 days' (5 payments) then listed 10. Give it the same two statuses."""
+    def fix(ws: str) -> str:
+        ws, n = re.subn(r"<filter class='categorical' column='\[%s\]\.\[none:status:nk\]'>.*?</filter>" % re.escape(DS),
+                        lambda _m: status_filter(REVIEW_STATUSES), ws, count=1, flags=re.S)
+        assert n == 1, "aging sheet has no status filter"
+        return V.set_title(ws, "Cash awaiting review by age (USD)",
+                           "Unmatched and needs-review payments · 8–14 days = past the 7-day SLA")
+    book.text = V.edit_sheet(book.text, "Unmatched cash aging", fix)
+
+
+def finish_actions(book: Book) -> None:
+    """Drop actions whose source sheet is not on the dashboard (e.g. 'Match rate by tier', replaced by
+    'Tier bars'), and keep chart clicks off the summary sheets. Exclude lists name only placed sheets."""
+    t = book.text
+    dm = re.search(r"<dashboard name='%s'>.*?</dashboard>" % V.DASH, t, re.S)
+    assert dm
+    sheets = set(re.findall(r"<worksheet name='([^']*)'", t))
+    placed = [n for n in dict.fromkeys(re.findall(r'<zone [^>]*name="([^"]*)"', dm.group(0))) if n in sheets]
+    for am in list(re.finditer(r"\s*<action caption='([^']*)' name='[^']*'>.*?</action>", t, re.S)):
+        act = am.group(0)
+        src = re.search(r"<source dashboard='%s' type='sheet' worksheet='([^']*)'" % V.DASH, act)
+        if not src:
+            continue
+        if src.group(1) not in placed:
+            t = t.replace(act, "", 1)
+            continue
+        em = re.search(r"<param name='exclude' value='([^']*)' />", act)
+        if "command='tsc:tsl-filter'" not in act or not em:
+            continue
+        keep = [n for n in dict.fromkeys([*em.group(1).split(","), *SUMMARY_SHEETS]) if n in placed]
+        t = t.replace(act, act.replace(em.group(0), "<param name='exclude' value='%s' />" % ",".join(keep)), 1)
     book.text = t
 
 
@@ -578,6 +629,7 @@ def main() -> None:
                       f"<map to='{col}'><bucket>{Q}{bucket}{Q}</bucket></map>", text)
     book = Book(text)
     build_sheets(book)
+    review_scope_aging(book)
     bg = "--bg" in sys.argv
     restyle_existing(book, bg=bg)
     global OUT
@@ -586,6 +638,7 @@ def main() -> None:
         OUT = OUT.with_name("close_cockpit_bg.twb")
     else:
         build_dashboard(book)
+    finish_actions(book)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(book.text, encoding="utf-8")
     ET.fromstring(book.text.encode())
