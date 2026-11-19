@@ -34,4 +34,5 @@ testpaths = ["tests"]
 
 [tool.ruff.lint.per-file-ignores]
 "src/tdb/render.py" = ["E501"]  # inline HTML/CSS/JS templates
-"src/tdb/twb_build.py" = ["UP031", "E501"]  # regex templates read better with %
+"src/tdb/twb_build.py" = ["UP031", "E501"]
+"recipes/*.py" = ["UP031", "E501"]  # XML string templates  # regex templates read better with %

@@ -30,6 +30,7 @@ INK, MUTED, BORDER, CANVAS = "#0F172A", "#64748B", "#E5E7EB", "#F4F6F9"
 C_AUTO, C_REVIEW, C_UNM = "#1D4ED8", "#64748B", "#D95F02"
 C_AGE = {"0-3 days": "#FDBA74", "4-7 days": "#EA580C", "8-14 days": "#DC2626"}
 Q = "&quot;"
+KPI_SHEETS = "KPI rate,KPI rate bar,KPI payments,KPI review,KPI cash"
 
 
 def u(x: int, y: int, w: int, h: int) -> str:
@@ -341,9 +342,8 @@ def main() -> None:
             new = re.sub(r"\s*<param name='special-fields' value='all' />", "", act)
             new = new.replace("<command command='tsc:tsl-filter'>", link + "<command command='tsc:tsl-filter'>", 1)
             # KPI cards always show the whole close; only the three charts filter each other
-            kpis = "KPI rate,KPI rate bar,KPI payments,KPI review,KPI cash"
             new = re.sub(r"<param name='exclude' value='([^']*)' />",
-                         lambda m: f"<param name='exclude' value='{m.group(1)},{kpis}' />", new, count=1)
+                         lambda m: f"<param name='exclude' value='{m.group(1)},{KPI_SHEETS}' />", new, count=1)
             text = text.replace(act, new)
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
