@@ -25,7 +25,7 @@ CW = W - X0 - PAD  # 1032
 KY, KH = 108, 104
 KW = (CW - 3 * GAP) / 4
 R2Y, R2H = KY + KH + GAP, 300
-COLS2 = [366, 316, 318]
+COLS2 = [400, 296, 304]
 R3Y = R2Y + R2H + GAP
 R3H = H - 20 - R3Y
 HW = (CW - GAP) / 2
@@ -50,8 +50,8 @@ TITLES = {
     "status": ("Which statuses hold the cash?", "share of payments"),
     "reasons": ("Which reasons hold up the close?", "cash at stake · click to filter"),
     "aging": ("How long has unmatched cash waited?", "7-day SLA"),
-    "tiers": ("Which match tiers clear the most payments?", "payments · cash · daily trend"),
-    "open": ("What are the largest open items?", "amount · age · red line = 7-day SLA"),
+    "tiers": ("Which match tiers clear the most payments?", "payments · cash"),
+    "open": ("What are the largest open items?", "amount · age in days · red = past 7-day SLA"),
 }
 KPI_LABELS = {
     "kpi_rate": ("Auto-match rate", "check"),
