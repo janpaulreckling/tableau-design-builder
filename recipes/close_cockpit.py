@@ -47,7 +47,9 @@ COCKPIT_CALCS = [
     ("Calc_status_label", "Status label", "string", "dimension", "nominal",
      f"IF [status] = {Q}Matched, needs review{Q} THEN {Q}Needs review{Q} ELSE [status] END", "none:Calc_status_label:nk"),
     ("Calc_tier_label", "Tier label", "string", "measure", "nominal",
-     f"STR(SUM([Number of Records])) + IIF(SUM([Number of Records]) = 1, {Q} payment  ·  ${Q}, {Q} payments  ·  ${Q}) + STR(ROUND(SUM([amount_usd]) / 1000, 1)) + {Q}K{Q}",
+     f"STR(SUM([Number of Records])) + IIF(SUM([Number of Records]) = 1, {Q} payment  ·  ${Q}, {Q} payments  ·  ${Q}) + STR(ROUND(SUM([amount_usd]) / 1000, 1)) + {Q}K  ·  {Q}"
+     # open items in the tier: a click lists exactly these, so '0 open' explains an empty list
+     f" + STR(SUM(IIF([status] &lt;&gt; {Q}Auto-matched{Q}, 1, 0))) + {Q} open{Q}",
      "usr:Calc_tier_label:nk"),
     ("Calc_age_tag", "Age tag", "string", "measure", "nominal", f"{Q}·  {Q} + STR(MAX([age_days])) + {Q} d{Q}",
      "usr:Calc_age_tag:nk"),
@@ -303,13 +305,14 @@ def build_sheets(book: Book) -> None:
     ).replace(f"<rows>{f_('none:match_tier:nk')}</rows>",
               f"<rows>({f_('none:match_tier:nk')} / {f_('sum:Number of Records:qk')})</rows>"))
     book.add_sheet("Tier bars", worksheet(
-        book, "Tier bars", ["none:match_tier:nk", "sum:Number of Records:qk", "sum:amount_usd:qk", "usr:Calc_tier_label:nk"],
+        book, "Tier bars", ["none:match_tier:nk", "sum:Number of Records:qk", "sum:amount_usd:qk", "usr:Calc_tier_label:nk",
+                            "none:status:nk"],
         rows=f_("none:match_tier:nk"), cols=f_("sum:Number of Records:qk"), mark="Bar",
         encodings=f"<text column='[{DS}].[usr:Calc_tier_label:nk]' />",
         pane_extra="<customized-label><formatted-text>" + run(ref("usr:Calc_tier_label:nk"), 10, INK) + "</formatted-text></customized-label>",
         view_extra=tier_sort,
         style=hide_axes([("sum:Number of Records:qk", "cols")]).replace(
-            "</style-rule>", fixed_range("sum:Number of Records:qk", 95) + "</style-rule>", 1)
+            "</style-rule>", fixed_range("sum:Number of Records:qk", 110) + "</style-rule>", 1)  # room for the longer label
         + header_width({"none:match_tier:nk": 150}, 10)
         + f"<style-rule element='mark'><format attr='mark-color' value='{C_AUTO}' /></style-rule>",
         mark_style="<format attr='size' value='0.45' />",

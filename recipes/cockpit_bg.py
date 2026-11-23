@@ -50,7 +50,7 @@ TITLES = {
     "status": ("Which statuses hold the cash?", "share of payments"),
     "reasons": ("Which reasons hold up the close?", "cash at stake · click to filter"),
     "aging": ("How long has cash waited for review?", "7-day SLA"),
-    "tiers": ("Which match tiers clear the most payments?", "payments · cash"),
+    "tiers": ("Which match tiers clear the most payments?", "payments · cash · open items · click to list them"),
     "open": ("What are the largest open items?", "amount · age in days · red = past 7-day SLA"),
 }
 KPI_LABELS = {
