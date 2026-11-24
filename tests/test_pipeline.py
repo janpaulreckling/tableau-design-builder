@@ -26,8 +26,26 @@ def isolated_work(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     return tmp_path / "work"
 
 
-def run_job(brief: str, mode: str = "compare", fixture: bool = False) -> Path:
-    job_id = jobs.submit(BRIEFS / brief, DATASET, mode, force_fixture=fixture, foreground=True)
+@pytest.fixture
+def v8_dataset(tmp_path: Path) -> Path:
+    """The dataset config with the template pinned to fixtures/close_v8.twb.
+
+    The design-A build tests check how the builder rewrites a known dashboard (its 'Cash flow by
+    step' chart, the 'KPI tiles: no selection' action, the styled root container). The live
+    template in cash-reconciliation-engine moves on (v9 is a different layout), so these tests
+    pin the v8 copy instead of following it.
+    """
+    cfg = D.load_config(DATASET)
+    text = DATASET.read_text().replace(cfg["tableau_template"]["path"], str(ROOT / "fixtures" / "close_v8.twb"))
+    text = text.replace("fallback_source: fixtures/demo_cash", f"fallback_source: {ROOT / 'fixtures' / 'demo_cash'}")
+    p = tmp_path / "datasets" / "cash_recon_v8.yaml"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(text)
+    return p
+
+
+def run_job(brief: str, mode: str = "compare", fixture: bool = False, dataset: Path = DATASET) -> Path:
+    job_id = jobs.submit(BRIEFS / brief, dataset, mode, force_fixture=fixture, foreground=True)
     d = jobs.job_dir(job_id)
     st = jobs.read_status(d)
     assert st["state"] in ("awaiting_choice", "handoff_ready"), st
@@ -221,14 +239,12 @@ def test_choose_other_design_rebuilds_handoff() -> None:
     assert jobs.read_status(d)["chosen"] == "C"
 
 
-def test_layout_build_into_working_copy() -> None:
+def test_layout_build_into_working_copy(v8_dataset: Path) -> None:
     from xml.etree import ElementTree as ET
 
-    tpl = paths.resolve(D.load_config(DATASET)["tableau_template"]["path"])
-    if not tpl.exists():
-        pytest.skip("owned template not present on this machine")
+    tpl = ROOT / "fixtures" / "close_v8.twb"
     before = hashlib.sha256(tpl.read_bytes()).hexdigest()
-    d = run_job("cash_recon_review_analyst.yaml")
+    d = run_job("cash_recon_review_analyst.yaml", dataset=v8_dataset)
     r = handoff.build(d, "A")
     lb = r["layout_build"]
     assert lb, r["auto_generation"]
@@ -245,11 +261,8 @@ def test_layout_build_into_working_copy() -> None:
     assert "directory='.'" not in wc
 
 
-def test_queue_sorted_by_severity_then_age() -> None:
-    tpl = paths.resolve(D.load_config(DATASET)["tableau_template"]["path"])
-    if not tpl.exists():
-        pytest.skip("owned template not present on this machine")
-    d = run_job("cash_recon_review_analyst.yaml")
+def test_queue_sorted_by_severity_then_age(v8_dataset: Path) -> None:
+    d = run_job("cash_recon_review_analyst.yaml", dataset=v8_dataset)
     r = handoff.build(d, "A")
     wc = Path(r["working_copy"]).read_text()
     ws = re.search(r"<worksheet name='Action_Table'>.*?</worksheet>", wc, re.S)
@@ -269,11 +282,8 @@ def test_queue_sorted_by_severity_then_age() -> None:
     assert "<lod column='[federated.cash].[none:source_id:nk]' />" in ws.group(0)  # review-app link keeps its field
 
 
-def test_filter_actions_pass_only_their_own_dimension() -> None:
-    tpl = paths.resolve(D.load_config(DATASET)["tableau_template"]["path"])
-    if not tpl.exists():
-        pytest.skip("owned template not present on this machine")
-    d = run_job("cash_recon_review_analyst.yaml")
+def test_filter_actions_pass_only_their_own_dimension(v8_dataset: Path) -> None:
+    d = run_job("cash_recon_review_analyst.yaml", dataset=v8_dataset)
     r = handoff.build(d, "A")
     wc = Path(r["working_copy"]).read_text()
     for sheet, field in [("Exception queue by reason", "exception_reason"), ("Unmatched cash aging", "aging_bucket")]:
@@ -283,11 +293,8 @@ def test_filter_actions_pass_only_their_own_dimension() -> None:
         assert f"%5B{field}%5D~s0=&lt;[{field}]~na&gt;" in act.group(0)
 
 
-def test_filter_actions_target_only_the_queue() -> None:
-    tpl = paths.resolve(D.load_config(DATASET)["tableau_template"]["path"])
-    if not tpl.exists():
-        pytest.skip("owned template not present on this machine")
-    d = run_job("cash_recon_review_analyst.yaml")
+def test_filter_actions_target_only_the_queue(v8_dataset: Path) -> None:
+    d = run_job("cash_recon_review_analyst.yaml", dataset=v8_dataset)
     r = handoff.build(d, "A")
     wc = Path(r["working_copy"]).read_text()
     placed = [p["sheet"] for p in r["layout_build"]["placed"]]
