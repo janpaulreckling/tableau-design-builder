@@ -1,0 +1,607 @@
+{
+ "designs": [
+  {
+   "key": "A",
+   "name": "Review queue first",
+   "main_question": "Which payments do I review first, and why are they stuck?",
+   "serves": "operator",
+   "audience_label": "Cash application / review analyst",
+   "notice_first": "The ranked list of payments awaiting review, worst severity and oldest first",
+   "reading_order": [
+    "kpi_review",
+    "queue",
+    "by_reason",
+    "by_aging"
+   ],
+   "dominant": "queue",
+   "drill_model": "filter-to-list",
+   "drill_description": "Click an exception reason or aging bucket to filter the review queue to those payments.",
+   "trade_off": "Fast triage; overall matching performance shrinks to one number in the headline.",
+   "tags": [
+    "action-queue",
+    "exception-list",
+    "aging",
+    "table-first",
+    "ranked-bars",
+    "analyst",
+    "operations",
+    "drill-down"
+   ],
+   "views": [
+    {
+     "id": "kpi_review",
+     "title": "Today's work",
+     "kind": "kpi_band",
+     "fields": {
+      "metrics": "cash_usd, auto_match_rate, review_items, review_usd"
+     },
+     "zone": [
+      0,
+      56,
+      1200,
+      58
+     ],
+     "tableau_sheet": "KPI review",
+     "purpose": "Size of today's work, with the auto-match rate as context",
+     "sheet_candidates": [
+      "Headline"
+     ],
+     "row_scope": "all",
+     "sort_by": ""
+    },
+    {
+     "id": "queue",
+     "title": "Review queue (severity, then oldest)",
+     "kind": "action_table",
+     "fields": {
+      "rows": "severity, status, exception, customer, ref",
+      "columns": "age_days, amount"
+     },
+     "zone": [
+      0,
+      114,
+      760,
+      706
+     ],
+     "tableau_sheet": "Action_Table",
+     "purpose": "Where to start",
+     "sheet_candidates": [],
+     "row_scope": "review",
+     "sort_by": "severity_then_age"
+    },
+    {
+     "id": "by_reason",
+     "title": "Cash awaiting review by exception reason",
+     "kind": "ranked_bars",
+     "fields": {
+      "rows": "exception",
+      "columns": "SUM(amount) [review rows]"
+     },
+     "zone": [
+      760,
+      114,
+      440,
+      370
+     ],
+     "tableau_sheet": "Exception queue by reason",
+     "purpose": "Why cash is stuck",
+     "sheet_candidates": [],
+     "row_scope": "review",
+     "sort_by": ""
+    },
+    {
+     "id": "by_aging",
+     "title": "Cash awaiting review by age",
+     "kind": "column_bars",
+     "fields": {
+      "columns": "aging",
+      "rows": "SUM(amount) [review rows]"
+     },
+     "zone": [
+      760,
+      484,
+      440,
+      336
+     ],
+     "tableau_sheet": "Unmatched cash aging",
+     "purpose": "How long it has waited",
+     "sheet_candidates": [],
+     "row_scope": "review",
+     "sort_by": ""
+    }
+   ],
+   "interactions": [
+    {
+     "kind": "filter",
+     "source": "by_reason",
+     "target": "queue",
+     "on": [
+      "exception"
+     ],
+     "description": "Select reason -> queue shows only it"
+    },
+    {
+     "kind": "filter",
+     "source": "by_aging",
+     "target": "queue",
+     "on": [
+      "aging"
+     ],
+     "description": "Select bucket -> queue shows only it"
+    },
+    {
+     "kind": "tooltip",
+     "source": "queue",
+     "target": "queue",
+     "on": [
+      "id",
+      "customer",
+      "source"
+     ],
+     "description": "Payment detail on hover"
+    }
+   ],
+   "want_keywords": [
+    "review",
+    "exception",
+    "reason",
+    "aging",
+    "drill",
+    "payment",
+    "first",
+    "triage"
+   ],
+   "dropped_interactions": [
+    "Open the ERP invoice for a payment: not offered, data has no invoice_id field"
+   ],
+   "style": {},
+   "fingerprint": "eb230e5d7698",
+   "dominant_kind": "action_table"
+  },
+  {
+   "key": "B",
+   "name": "Close status brief",
+   "main_question": "Can we sign off the close, and what is still open?",
+   "serves": "executive",
+   "audience_label": "Controller / CFO",
+   "notice_first": "A one-sentence close verdict over the share of cash by status",
+   "reading_order": [
+    "headline",
+    "kpi_close",
+    "status_split",
+    "top_open",
+    "footnote"
+   ],
+   "dominant": "status_split",
+   "drill_model": "static-summary",
+   "drill_description": "No filtering: a fixed top-5 list and hover tooltips; the page reads the same for everyone.",
+   "trade_off": "Readable in two minutes, but an analyst cannot work the queue from it.",
+   "tags": [
+    "kpi-band",
+    "executive",
+    "status-distribution",
+    "summary",
+    "bullet-chart",
+    "period-comparison"
+   ],
+   "views": [
+    {
+     "id": "headline",
+     "title": "Close verdict",
+     "kind": "headline",
+     "fields": {
+      "text": "derived sentence"
+     },
+     "zone": [
+      0,
+      56,
+      1200,
+      84
+     ],
+     "tableau_sheet": "Close status",
+     "purpose": "The answer in one sentence",
+     "sheet_candidates": [],
+     "row_scope": "all",
+     "sort_by": ""
+    },
+    {
+     "id": "kpi_close",
+     "title": "Close KPIs",
+     "kind": "kpi_band",
+     "fields": {
+      "metrics": "cash_usd, auto_match_rate, review_usd, open_ar_usd, unapplied_cash_usd"
+     },
+     "zone": [
+      0,
+      140,
+      1200,
+      96
+     ],
+     "tableau_sheet": "KPI cash",
+     "purpose": "The five numbers leadership asks for",
+     "sheet_candidates": [],
+     "row_scope": "all",
+     "sort_by": ""
+    },
+    {
+     "id": "status_split",
+     "title": "Where the cash stands",
+     "kind": "part_to_whole",
+     "fields": {
+      "columns": "SUM(amount) and COUNT by status",
+      "color": "status"
+     },
+     "zone": [
+      0,
+      236,
+      1200,
+      214
+     ],
+     "tableau_sheet": null,
+     "purpose": "Distribution across statuses",
+     "sheet_candidates": [],
+     "row_scope": "all",
+     "sort_by": ""
+    },
+    {
+     "id": "top_open",
+     "title": "Five largest open items",
+     "kind": "top_n_table",
+     "fields": {
+      "rows": "id, customer, status, exception",
+      "columns": "amount, age_days"
+     },
+     "zone": [
+      0,
+      450,
+      1200,
+      290
+     ],
+     "tableau_sheet": "Action_Table",
+     "purpose": "What specifically blocks sign-off",
+     "sheet_candidates": [],
+     "row_scope": "all",
+     "sort_by": ""
+    },
+    {
+     "id": "footnote",
+     "title": "Definitions & provenance",
+     "kind": "footnote",
+     "fields": {
+      "text": "metric definitions"
+     },
+     "zone": [
+      0,
+      740,
+      1200,
+      80
+     ],
+     "tableau_sheet": null,
+     "purpose": "Trust: where each number comes from",
+     "sheet_candidates": [],
+     "row_scope": "all",
+     "sort_by": ""
+    }
+   ],
+   "interactions": [
+    {
+     "kind": "tooltip",
+     "source": "status_split",
+     "target": "status_split",
+     "on": [
+      "status"
+     ],
+     "description": "Count and cash per status"
+    },
+    {
+     "kind": "tooltip",
+     "source": "top_open",
+     "target": "top_open",
+     "on": [
+      "exception",
+      "aging"
+     ],
+     "description": "Reason and age on hover"
+    }
+   ],
+   "want_keywords": [
+    "sign off",
+    "status",
+    "close",
+    "summary",
+    "largest",
+    "outstanding",
+    "share"
+   ],
+   "dropped_interactions": [],
+   "style": {},
+   "fingerprint": "b1841aeeca98",
+   "dominant_kind": "part_to_whole"
+  },
+  {
+   "key": "C",
+   "name": "Matching diagnostics",
+   "main_question": "Where do the matching rules succeed, and where do they leave manual work?",
+   "serves": "diagnostic",
+   "audience_label": "Rules owner / systems analyst",
+   "notice_first": "The tier x status matrix: dark cells show where payments pile up",
+   "reading_order": [
+    "matrix",
+    "tier_rate",
+    "exc_by_tier"
+   ],
+   "dominant": "matrix",
+   "drill_model": "cell-highlight-context",
+   "drill_description": "Click a tier x status cell to highlight the exception reasons behind it in the context table.",
+   "trade_off": "Explains the engine well, but does not say which single payment to fix next.",
+   "tags": [
+    "heatmap",
+    "matrix",
+    "diagnostics",
+    "small-multiples",
+    "ranked-bars",
+    "drill-down"
+   ],
+   "views": [
+    {
+     "id": "matrix",
+     "title": "Payments by match tier and status",
+     "kind": "heatmap",
+     "fields": {
+      "rows": "tier",
+      "columns": "status",
+      "color": "COUNT",
+      "label": "COUNT + SUM(amount)"
+     },
+     "zone": [
+      0,
+      56,
+      760,
+      420
+     ],
+     "tableau_sheet": null,
+     "purpose": "Where rules succeed vs leave work",
+     "sheet_candidates": [],
+     "row_scope": "all",
+     "sort_by": ""
+    },
+    {
+     "id": "tier_rate",
+     "title": "Auto-matched share per tier",
+     "kind": "ranked_bars",
+     "fields": {
+      "rows": "tier",
+      "columns": "auto share"
+     },
+     "zone": [
+      760,
+      56,
+      440,
+      420
+     ],
+     "tableau_sheet": "Match rate by tier",
+     "purpose": "Rule effectiveness",
+     "sheet_candidates": [],
+     "row_scope": "all",
+     "sort_by": ""
+    },
+    {
+     "id": "exc_by_tier",
+     "title": "Exceptions by reason and tier (context)",
+     "kind": "context_table",
+     "fields": {
+      "rows": "exception",
+      "columns": "tier",
+      "text": "COUNT"
+     },
+     "zone": [
+      0,
+      476,
+      1200,
+      344
+     ],
+     "tableau_sheet": "Exception queue by reason",
+     "purpose": "Why the leftovers happen",
+     "sheet_candidates": [],
+     "row_scope": "all",
+     "sort_by": ""
+    }
+   ],
+   "interactions": [
+    {
+     "kind": "highlight",
+     "source": "matrix",
+     "target": "exc_by_tier",
+     "on": [
+      "tier",
+      "status"
+     ],
+     "description": "Select cell -> highlight its exception reasons"
+    },
+    {
+     "kind": "tooltip",
+     "source": "matrix",
+     "target": "matrix",
+     "on": [
+      "tier",
+      "status"
+     ],
+     "description": "Count and cash per cell"
+    }
+   ],
+   "want_keywords": [
+    "tier",
+    "rule",
+    "tune",
+    "matching",
+    "diagnos",
+    "automation",
+    "threshold"
+   ],
+   "dropped_interactions": [],
+   "style": {},
+   "fingerprint": "7e42bc10832c",
+   "dominant_kind": "heatmap"
+  }
+ ],
+ "distinctness": {
+  "ok": true,
+  "pairs": [
+   {
+    "pair": "A-B",
+    "question_differs": true,
+    "reading_order_differs": true,
+    "dominant_differs": "action_table vs part_to_whole",
+    "drill_differs": "filter-to-list vs static-summary",
+    "recolour_clone": false,
+    "ok": true
+   },
+   {
+    "pair": "A-C",
+    "question_differs": true,
+    "reading_order_differs": true,
+    "dominant_differs": "action_table vs heatmap",
+    "drill_differs": "filter-to-list vs cell-highlight-context",
+    "recolour_clone": false,
+    "ok": true
+   },
+   {
+    "pair": "B-C",
+    "question_differs": true,
+    "reading_order_differs": true,
+    "dominant_differs": "part_to_whole vs heatmap",
+    "drill_differs": "static-summary vs cell-highlight-context",
+    "recolour_clone": false,
+    "ok": true
+   }
+  ],
+  "rejected": []
+ },
+ "recommendation": {
+  "key": "A",
+  "sentence": "A (Review queue first) fits best because the brief's audience reads as 'operator' (cues: analyst, cash application, queue) and its first question - \"Which payments do I review first today, and why are they stuck?\" - is what Review queue first puts first.",
+  "scores": {
+   "A": {
+    "total": 21,
+    "audience_fit": 3,
+    "profile_cues": 11,
+    "keyword_hits": [
+     "review",
+     "exception",
+     "reason",
+     "aging",
+     "drill",
+     "payment",
+     "first",
+     "triage"
+    ],
+    "blocked_by_missing_data": [
+     "drill from a payment into its ERP invoice"
+    ]
+   },
+   "B": {
+    "total": 2,
+    "audience_fit": 0,
+    "profile_cues": 1,
+    "keyword_hits": [
+     "close"
+    ],
+    "blocked_by_missing_data": []
+   },
+   "C": {
+    "total": 0,
+    "audience_fit": 0,
+    "profile_cues": 0,
+    "keyword_hits": [],
+    "blocked_by_missing_data": []
+   }
+  }
+ },
+ "references": {
+  "A": [
+   {
+    "id": "bbod-top20-rank",
+    "title": "Sales and Rank for Top 20 Products (Big Book of Dashboards, ch. 22)",
+    "creator": "Steve Wexler, Jeffrey Shaffer, Andy Cotgreave (book authors; chapter designer credit unverified)",
+    "source_url": "https://www.bigbookofdashboards.com/dashboards.html",
+    "score": 14.5,
+    "reasons": [
+     "pattern tags: action-queue, analyst, drill-down, ranked-bars, table-first",
+     "same audience type (operator)",
+     "brief words: queue"
+    ],
+    "useful_because": "A ranked work list with inline magnitude bars is the core of an action queue; selection carries context to a detail panel",
+    "fits_poorly_when": "inferred: the ranking key is ambiguous, or more than ~25 rows must be read"
+   },
+   {
+    "id": "bbod-complaints-dashboard",
+    "title": "Complaints Dashboard (Big Book of Dashboards, ch. 20)",
+    "creator": "Steve Wexler, Jeffrey Shaffer, Andy Cotgreave (book authors; chapter designer credit unverified)",
+    "source_url": "https://www.bigbookofdashboards.com/dashboards.html",
+    "score": 14.0,
+    "reasons": [
+     "pattern tags: action-queue, aging, drill-down, exception-list, operations",
+     "same audience type (operator)"
+    ],
+    "useful_because": "Direct template for an exception-status page - open/closed band, consistent status colour, breakdowns by reason that double as filters",
+    "fits_poorly_when": "inferred: geography is irrelevant (map wasted) or there are more than two statuses"
+   }
+  ],
+  "B": [
+   {
+    "id": "bbod-on-pace-executive-summary",
+    "title": "Executive Summary: Are We on Pace to Reach Our Goals? (Big Book of Dashboards, ch. 7)",
+    "creator": "Steve Wexler, Jeffrey Shaffer, Andy Cotgreave (book authors; chapter designer credit unverified)",
+    "source_url": "https://www.bigbookofdashboards.com/dashboards.html",
+    "score": 16.0,
+    "reasons": [
+     "pattern tags: bullet-chart, executive, kpi-band, period-comparison, status-distribution, summary",
+     "same audience type (executive)"
+    ],
+    "useful_because": "Closest analogue to a close-status brief - prose verdict first, then a three-state status per line, scannable in seconds",
+    "fits_poorly_when": "inferred: users need to explore or drill, or there is no meaningful goal"
+   },
+   {
+    "id": "flerlage-superstore-kpi-cards",
+    "title": "Superstore KPI Dashboard (2 Methods for Creating KPI Cards)",
+    "creator": "Kevin Flerlage (original); rebuild screenshot by Klaus Schulte (PowerKPIs)",
+    "source_url": "https://www.flerlagetwins.com/2026/09/2-methods-for-creating-kpi-cards-that.html",
+    "score": 12.0,
+    "reasons": [
+     "pattern tags: executive, kpi-band, period-comparison, summary",
+     "same audience type (executive)"
+    ],
+    "useful_because": "Uniform tiles give each segment value, comparisons and trend - good summary band above detail",
+    "fits_poorly_when": "inferred: many segments (grid explodes), or ranking across cards matters more than per-card reading"
+   }
+  ],
+  "C": [
+   {
+    "id": "playfair-alert-heatmap",
+    "title": "Alert-style dashboard - YoY indicator by Region x Sub-Category (Practical Tableau, 3 Ways to Add Alerts)",
+    "creator": "Ryan Sleeper (Playfair Data)",
+    "source_url": "https://playfairdata.com/practical-tableau-3-ways-to-add-alerts-to-your-dashboards/",
+    "score": 10.0,
+    "reasons": [
+     "pattern tags: diagnostics, heatmap, matrix",
+     "same audience type (diagnostic)"
+    ],
+    "useful_because": "A diagnostic matrix where only exceptions get colour; thresholds explicit and auditable",
+    "fits_poorly_when": "inferred: continuous magnitude matters more than a 3-state flag, or too many cells to scan"
+   },
+   {
+    "id": "bbod-ranking-now-vs-then",
+    "title": "Ranking by Now, Comparing with Then (Big Book of Dashboards, ch. 6)",
+    "creator": "Steve Wexler, Jeffrey Shaffer, Andy Cotgreave (book authors; chapter designer credit unverified)",
+    "source_url": "https://www.bigbookofdashboards.com/dashboards.html",
+    "score": 6.0,
+    "reasons": [
+     "pattern tags: diagnostics, ranked-bars",
+     "same audience type (diagnostic)"
+    ],
+    "useful_because": "One row per rule or category combines rank, delta, significance and trend - good for month-over-month diagnostics",
+    "fits_poorly_when": "inferred: many entities, or no prior period exists"
+   }
+  ]
+ }
+}

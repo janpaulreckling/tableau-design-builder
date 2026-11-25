@@ -1,0 +1,153 @@
+{
+ "title": "November close - cash review",
+ "audience": "Cash application analyst who works the reconciliation review queue every morning",
+ "primary_decision": "Which payments do I review first today, and why are they stuck?",
+ "profile": "operator",
+ "profile_scores": {
+  "operator": 11,
+  "executive": 1,
+  "diagnostic": 0
+ },
+ "profile_cues": {
+  "operator": [
+   "analyst",
+   "cash application",
+   "queue",
+   "review queue",
+   "today",
+   "triage"
+  ],
+  "executive": [
+   "controller"
+  ],
+  "diagnostic": []
+ },
+ "display": {
+  "width": 1200,
+  "height": 820,
+  "medium": "desktop"
+ },
+ "wants": [
+  {
+   "text": "exception reasons ranked by cash at stake",
+   "supported": true,
+   "reason": "fields present: exception"
+  },
+  {
+   "text": "aging of cash awaiting review",
+   "supported": true,
+   "reason": "fields present: aging"
+  },
+  {
+   "text": "drill from a reason into the individual payments",
+   "supported": true,
+   "reason": "fields present: exception"
+  },
+  {
+   "text": "drill from a payment into its ERP invoice",
+   "supported": false,
+   "reason": "no field for invoice_id in the data"
+  }
+ ],
+ "metric_definitions": [
+  {
+   "key": "cash_items",
+   "label": "Payments in period",
+   "unit": "count",
+   "provenance": "derived+reconciled",
+   "note": "matches cash_items in summary"
+  },
+  {
+   "key": "cash_usd",
+   "label": "Cash received",
+   "unit": "usd",
+   "provenance": "derived+reconciled",
+   "note": "matches cash_usd in summary"
+  },
+  {
+   "key": "auto_matched",
+   "label": "Auto-matched payments",
+   "unit": "count",
+   "provenance": "derived+reconciled",
+   "note": "matches auto_matched_items in summary"
+  },
+  {
+   "key": "auto_match_rate",
+   "label": "Auto-match rate",
+   "unit": "pct",
+   "provenance": "derived+reconciled",
+   "note": "matches auto_match_rate in summary"
+  },
+  {
+   "key": "review_items",
+   "label": "Payments awaiting review",
+   "unit": "count",
+   "provenance": "derived",
+   "note": ""
+  },
+  {
+   "key": "review_usd",
+   "label": "Cash awaiting review",
+   "unit": "usd",
+   "provenance": "derived+reconciled",
+   "note": "matches cash_needing_review_usd in summary"
+  },
+  {
+   "key": "open_exceptions",
+   "label": "Open exceptions",
+   "unit": "count",
+   "provenance": "derived+reconciled",
+   "note": "matches open_exceptions in summary"
+  },
+  {
+   "key": "open_ar_usd",
+   "label": "Open AR",
+   "unit": "usd",
+   "provenance": "source-reported",
+   "note": "taken verbatim from summary.open_ar_usd; not re-derivable from items"
+  },
+  {
+   "key": "unapplied_cash_usd",
+   "label": "Unapplied cash",
+   "unit": "usd",
+   "provenance": "source-reported",
+   "note": "taken verbatim from summary.unapplied_cash_usd; not re-derivable from items"
+  }
+ ],
+ "dimensions": {
+  "status": 3,
+  "tier": 4,
+  "exception": 11,
+  "severity": 3,
+  "aging": 3,
+  "source": 2,
+  "customer": 12
+ },
+ "missing_fields": [
+  "invoice_id",
+  "owner",
+  "payout_id",
+  "due_date"
+ ],
+ "data_issues": [],
+ "raw": {
+  "title": "November close - cash review",
+  "audience": "Cash application analyst who works the reconciliation review queue every morning",
+  "primary_decision": "Which payments do I review first today, and why are they stuck?",
+  "context": "The analyst clears exceptions before the controller's close meeting. They need to triage by exception reason and how long cash has been waiting.\n",
+  "wants": [
+   "exception reasons ranked by cash at stake",
+   "aging of cash awaiting review",
+   "drill from a reason into the individual payments",
+   "drill from a payment into its ERP invoice"
+  ],
+  "display": {
+   "width": 1200,
+   "height": 820,
+   "medium": "desktop"
+  }
+ },
+ "data_source": "examples/cash_close_review/input",
+ "is_fixture": false,
+ "dataset_fingerprint": "4a408e2c06d73f56"
+}

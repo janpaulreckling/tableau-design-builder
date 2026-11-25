@@ -1,0 +1,80 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Design comparison</title>
+<style>
+:root{color-scheme:light;--bg:#f4f3ef;--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;
+--rule:#e4e2dc;--series:#2a78d6;--seriesSoft:#cde2fb;--good:#0ca30c;--warning:#fab219;--serious:#ec835a;
+--critical:#d03b3b;--accent:#2a78d6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#111110;
+--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#8f8e86;--rule:#2e2e2b;--series:#3987e5;
+--seriesSoft:#1c3a5e;--accent:#3987e5}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#111110;--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;
+--muted:#8f8e86;--rule:#2e2e2b;--series:#3987e5;--seriesSoft:#1c3a5e;--accent:#3987e5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);
+font:13px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+.wrap{max-width:1232px;margin:0 auto;padding:16px}
+.label{display:inline-block;font:600 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.04em;
+padding:5px 8px;border-radius:4px;border:1px solid var(--rule);background:var(--surface);color:var(--ink2);margin-right:6px}
+.label.warn{border-color:var(--critical);color:var(--critical)}
+.canvas{position:relative;width:100%;aspect-ratio:1200/820;background:var(--surface);border:1px solid var(--rule);
+border-radius:6px;margin-top:10px;overflow:hidden}
+.zone{position:absolute;padding:10px 14px;overflow:auto;border-top:1px solid var(--rule)}
+.zone.first{border-top:0}
+.zone h3{margin:0 0 6px;font-size:12px;font-weight:600;color:var(--ink2);text-transform:none}
+.zone .ord{font:600 10px ui-monospace,monospace;color:var(--muted);margin-right:6px}
+.hdr{position:absolute;left:0;top:0;width:100%;height:6.83%;padding:10px 14px;display:flex;
+align-items:baseline;gap:12px;border-bottom:1px solid var(--rule)}
+.hdr h1{font-size:17px;margin:0}.hdr .q{color:var(--ink2)}
+.kpis{display:flex;gap:28px;align-items:flex-end;height:100%}
+.kpi .v{font-size:24px;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.1}
+.kpi .l{color:var(--ink2);font-size:12px}.kpi .p{color:var(--muted);font-size:10px}
+.kpi.small .v{font-size:17px}
+.kpis.strip{align-items:center;flex-wrap:wrap;gap:22px}.tiers{font-size:12px;color:var(--ink2)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th{font-weight:600;color:var(--ink2);text-align:left;border-bottom:1px solid var(--rule);padding:4px 6px;
+position:sticky;top:0;background:var(--surface)}
+td{padding:3px 6px;border-bottom:1px solid var(--rule)}td.n,th.n{text-align:right}
+tr.hidden{display:none}tr.hl td{background:var(--seriesSoft)}tr.dim td{opacity:.35}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:12px}
+.dot{width:9px;height:9px;border-radius:2px;display:inline-block}
+svg text{fill:var(--ink2);font-size:11px}svg .val{fill:var(--ink);font-weight:600}
+.bar{cursor:pointer}.bar:hover rect.m{opacity:.8}.bar.sel rect.m{stroke:var(--ink);stroke-width:2}
+.cell{cursor:pointer}.cell.sel rect{stroke:var(--ink);stroke-width:2.5}
+.headline{font-size:17px;line-height:1.35;max-width:1050px}.headline b{font-weight:650}
+.note{color:var(--muted);font-size:11px}
+.filterbar{font-size:11px;color:var(--ink2);margin-bottom:4px;min-height:14px}
+.filterbar button{font:inherit;border:1px solid var(--rule);background:var(--surface);color:var(--ink);
+border-radius:4px;padding:1px 6px;cursor:pointer}
+.legend{display:flex;gap:14px;margin:4px 0 8px;flex-wrap:wrap}
+.meta{margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:12px}
+.card h2{font-size:13px;margin:0 0 6px}.card ul{margin:0;padding-left:18px}
+a{color:var(--accent)}
+td.ref{font:12px ui-monospace,Menlo,monospace;color:var(--ink2)}
+#ctx td{padding:2px 6px}
+.tip{position:fixed;pointer-events:none;z-index:10;background:var(--ink);color:var(--surface);padding:6px 9px;
+border-radius:5px;font-size:12px;line-height:1.4;white-space:pre-line;max-width:300px;opacity:0}
+@media (max-width:760px){.canvas{aspect-ratio:auto;height:auto}.zone,.hdr{position:static;width:auto!important;
+height:auto!important}}
+ td{vertical-align:top}</style></head><body><div class="wrap">
+<div><span class="label">HTML PREVIEW</span><span class="label warn">TABLEAU RENDERING: UNVERIFIED</span><span class="label">job 20261124-235909-fcea</span></div>
+<h1 style="font-size:20px;margin:14px 0 4px">November close - cash review</h1>
+<p class="headline" style="font-size:15px"><b>Recommendation:</b> A (Review queue first) fits best because the brief&#x27;s audience reads as &#x27;operator&#x27; (cues: analyst, cash application, queue) and its first question - &quot;Which payments do I review first today, and why are they stuck?&quot; - is what Review queue first puts first.</p>
+<p class="note">Audience read as <b>operator</b> (scores {&#x27;operator&#x27;: 11, &#x27;executive&#x27;: 1, &#x27;diagnostic&#x27;: 0}). Choose with
+<code>tdb choose 20261124-235909-fcea A|B|C</code> or <code>tdb choose 20261124-235909-fcea</code> for a numbered prompt.</p>
+<table class="card"><thead><tr><th>Design</th><th>Serves</th><th>Notice first</th><th>References</th>
+<th>Main trade-off</th><th class="n">Fit</th></tr></thead><tbody><tr><td><b>1. <a href="preview_A.html">A · Review queue first</a></b> <span class=label>RECOMMENDED</span></td><td>Cash application / review analyst</td><td>The ranked list of payments awaiting review, worst severity and oldest first</td><td><a href="https://www.bigbookofdashboards.com/dashboards.html">Sales and Rank for Top 20 Products</a> <span class="note">Steve Wexler, Jeffrey Shaffer, Andy Cotgreave</span><br><a href="https://www.bigbookofdashboards.com/dashboards.html">Complaints Dashboard</a> <span class="note">Steve Wexler, Jeffrey Shaffer, Andy Cotgreave</span></td><td>Fast triage; overall matching performance shrinks to one number in the headline.</td><td class="n">21</td></tr><tr><td><b>2. <a href="preview_B.html">B · Close status brief</a></b></td><td>Controller / CFO</td><td>A one-sentence close verdict over the share of cash by status</td><td><a href="https://www.bigbookofdashboards.com/dashboards.html">Executive Summary: Are We on Pace to Reach Our G</a> <span class="note">Steve Wexler, Jeffrey Shaffer, Andy Cotgreave</span><br><a href="https://www.flerlagetwins.com/2026/09/2-methods-for-creating-kpi-cards-that.html">Superstore KPI Dashboard</a> <span class="note">Kevin Flerlage</span></td><td>Readable in two minutes, but an analyst cannot work the queue from it.</td><td class="n">2</td></tr><tr><td><b>3. <a href="preview_C.html">C · Matching diagnostics</a></b></td><td>Rules owner / systems analyst</td><td>The tier x status matrix: dark cells show where payments pile up</td><td><a href="https://playfairdata.com/practical-tableau-3-ways-to-add-alerts-to-your-dashboards/">Alert-style dashboard - YoY indicator by Region </a> <span class="note">Ryan Sleeper</span><br><a href="https://www.bigbookofdashboards.com/dashboards.html">Ranking by Now, Comparing with Then</a> <span class="note">Steve Wexler, Jeffrey Shaffer, Andy Cotgreave</span></td><td>Explains the engine well, but does not say which single payment to fix next.</td><td class="n">0</td></tr></tbody></table>
+<div class="meta"><div class="card"><h2>Structural distinctness gate</h2><ul><li>A-B: distinct - dominant action_table vs part_to_whole; drill filter-to-list vs static-summary</li><li>A-C: distinct - dominant action_table vs heatmap; drill filter-to-list vs cell-highlight-context</li><li>B-C: distinct - dominant part_to_whole vs heatmap; drill static-summary vs cell-highlight-context</li></ul></div>
+<div class="card"><h2>Brief asks the data cannot answer</h2><ul><li>drill from a payment into its ERP invoice: <b>no field for invoice_id in the data</b></li></ul></div>
+<div class="card"><h2>Verified metrics (shared by all previews)</h2><ul>
+<li>Payments in period: <span class="num" data-metric="cash_items" data-value="58" title="Payments in period&#10;Recomputed from 58 item rows&#10;Matches the pipeline summary (cash_items)">58</span> <span class=note>derived+reconciled</span></li><li>Cash received: <span class="num" data-metric="cash_usd" data-value="210423.98" title="Cash received&#10;Recomputed from 58 item rows&#10;Matches the pipeline summary (cash_usd)">$210,423.98</span> <span class=note>derived+reconciled</span></li><li>Auto-matched payments: <span class="num" data-metric="auto_matched" data-value="44" title="Auto-matched payments&#10;Recomputed from 58 item rows&#10;Matches the pipeline summary (auto_matched_items)">44</span> <span class=note>derived+reconciled</span></li><li>Auto-match rate: <span class="num" data-metric="auto_match_rate" data-value="0.7586" title="Auto-match rate&#10;Recomputed from 58 item rows&#10;Matches the pipeline summary (auto_match_rate)">75.9%</span> <span class=note>derived+reconciled</span></li><li>Payments awaiting review: <span class="num" data-metric="review_items" data-value="14" title="Payments awaiting review&#10;Recomputed from 58 item rows">14</span> <span class=note>derived</span></li><li>Cash awaiting review: <span class="num" data-metric="review_usd" data-value="35165.25" title="Cash awaiting review&#10;Recomputed from 58 item rows&#10;Matches the pipeline summary (cash_needing_review_usd)">$35,165.25</span> <span class=note>derived+reconciled</span></li><li>Open exceptions: <span class="num" data-metric="open_exceptions" data-value="14" title="Open exceptions&#10;Recomputed from 58 item rows&#10;Matches the pipeline summary (open_exceptions)">14</span> <span class=note>derived+reconciled</span></li><li>Open AR: <span class="num" data-metric="open_ar_usd" data-value="234775.85" title="Open AR&#10;Reported by the pipeline summary&#10;Not re-derivable from item rows">$234,775.85</span> <span class=note>source-reported</span></li><li>Unapplied cash: <span class="num" data-metric="unapplied_cash_usd" data-value="23746.94" title="Unapplied cash&#10;Reported by the pipeline summary&#10;Not re-derivable from item rows">$23,746.94</span> <span class=note>source-reported</span></li>
+</ul></div></div></div>
+<script>
+(()=>{const tip=document.createElement('div');tip.className='tip';tip.setAttribute('role','tooltip');document.body.appendChild(tip);
+document.querySelectorAll('svg title').forEach(t=>{const p=t.parentNode;if(p.tagName!=='svg'){p.dataset.tip=t.textContent;t.remove()}});
+document.querySelectorAll('[title]').forEach(e=>{e.dataset.tip=e.getAttribute('title');e.removeAttribute('title')});
+document.addEventListener('pointermove',e=>{const el=e.target.closest&&e.target.closest('[data-tip]');
+if(!el){tip.style.opacity=0;return}tip.textContent=el.dataset.tip;tip.style.opacity=1;
+const r=tip.getBoundingClientRect();let x=e.clientX+14,y=e.clientY+14;
+if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;
+tip.style.left=x+'px';tip.style.top=y+'px'});document.addEventListener('pointerleave',()=>tip.style.opacity=0)})();
+</script></body></html>

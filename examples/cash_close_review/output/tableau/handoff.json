@@ -1,0 +1,598 @@
+{
+ "label": "TABLEAU HANDOFF (spec) - workbook rendering UNVERIFIED",
+ "design": {
+  "key": "A",
+  "name": "Review queue first",
+  "main_question": "Which payments do I review first, and why are they stuck?",
+  "dominant": "queue",
+  "drill_model": "filter-to-list",
+  "drill_description": "Click an exception reason or aging bucket to filter the review queue to those payments.",
+  "reading_order": [
+   "kpi_review",
+   "queue",
+   "by_reason",
+   "by_aging"
+  ],
+  "fingerprint": "eb230e5d7698"
+ },
+ "chosen_by": "auto (recommended)",
+ "template": "Template examples/cash_close_review/input/close.twb (Owned by the user (built for their own cash-reconciliation-engine project).); working copy close__design-A.twb, sha256 370a817d1165843f (template sha256 d1e1ccc320c77f2f, unchanged). 34 lines differ from the template.",
+ "working_copy": "work/jobs/20261124-235909-fcea/tableau/close__design-A.twb",
+ "auto_generation": "dashboard layout rebuilt in the working copy; headless checks PASSED",
+ "layout_build": {
+  "template": "examples/cash_close_review/input/close.twb",
+  "template_sha256": "d1e1ccc320c77f2f",
+  "working_copy": "work/jobs/20261124-235909-fcea/tableau/close__design-A.twb",
+  "placed": [
+   {
+    "view": "kpi_review",
+    "sheet": "KPI review",
+    "zone_id": "5",
+    "px": [
+     8,
+     60,
+     1184,
+     50
+    ],
+    "promoted_container": false
+   },
+   {
+    "view": "queue",
+    "sheet": "Action_Table",
+    "zone_id": "40",
+    "px": [
+     8,
+     118,
+     744,
+     698
+    ],
+    "promoted_container": true
+   },
+   {
+    "view": "by_reason",
+    "sheet": "Exception queue by reason",
+    "zone_id": "9",
+    "px": [
+     768,
+     118,
+     424,
+     362
+    ],
+    "promoted_container": false
+   },
+   {
+    "view": "by_aging",
+    "sheet": "Unmatched cash aging",
+    "zone_id": "10",
+    "px": [
+     768,
+     488,
+     424,
+     328
+    ],
+    "promoted_container": false
+   }
+  ],
+  "removed": [
+   {
+    "id": "200",
+    "name": null,
+    "type": "bitmap"
+   },
+   {
+    "id": "3",
+    "name": "KPI rate",
+    "type": "sheet"
+   },
+   {
+    "id": "120",
+    "name": "Spark rate",
+    "type": "sheet"
+   },
+   {
+    "id": "4",
+    "name": "KPI payments",
+    "type": "sheet"
+   },
+   {
+    "id": "121",
+    "name": "Spark cash",
+    "type": "sheet"
+   },
+   {
+    "id": "122",
+    "name": "Spark review",
+    "type": "sheet"
+   },
+   {
+    "id": "6",
+    "name": "KPI cash",
+    "type": "sheet"
+   },
+   {
+    "id": "123",
+    "name": "Spark review cash",
+    "type": "sheet"
+   },
+   {
+    "id": "131",
+    "name": "Status panel",
+    "type": "sheet"
+   },
+   {
+    "id": "153",
+    "name": "Open items bars",
+    "type": "sheet"
+   },
+   {
+    "id": "152",
+    "name": "Tier bars",
+    "type": "sheet"
+   },
+   {
+    "id": "43",
+    "name": null,
+    "type": "dashboard-object"
+   }
+  ],
+  "patches": [
+   "textscan connection directory '.' -> 'examples/cash_close_review/input'",
+   "viewpoint 'KPI rate' removed from dashboard window",
+   "viewpoint 'KPI payments' removed from dashboard window",
+   "viewpoint 'KPI cash' removed from dashboard window",
+   "viewpoint 'Spark rate' removed from dashboard window",
+   "viewpoint 'Spark cash' removed from dashboard window",
+   "viewpoint 'Spark review' removed from dashboard window",
+   "viewpoint 'Spark review cash' removed from dashboard window",
+   "viewpoint 'Status panel' removed from dashboard window",
+   "viewpoint 'Tier spark' removed from dashboard window",
+   "viewpoint 'Tier bars' removed from dashboard window",
+   "viewpoint 'Open items bars' removed from dashboard window",
+   "datasource: added calculated field 'Severity' = CASE [severity] WHEN \"critical\" THEN \"1 critical\" WHEN \"serious\" THEN \"2 serious\" WHEN \"warning\" THEN \"3 warning\" ELSE \"4 none\" END",
+   "Action_Table: status shown as 'Review'/'Unmatched', id as last 6 characters (full id kept on Detail for the review-app link); table font 9 -> 10 pt",
+   "Action_Table: rows start with Severity (ranked critical, serious, warning); 4 row levels sorted by MAX(age_days) desc, i.e. the group holding the oldest item first",
+   "queue header text: 'Sorted by severity, then oldest first'",
+   "action 'Filter from Tier bars' removed: source sheet 'Tier bars' is no longer on the dashboard",
+   "action 'Filter from Exception queue by reason': filters only ['Action_Table']",
+   "action 'Filter from Unmatched cash aging': filters only ['Action_Table']"
+  ],
+  "unplaced": [],
+  "checks": {
+   "well_formed_xml": true,
+   "zone_ids_unique": true,
+   "zones_reference_existing_sheets": true,
+   "no_hidden_zones": true,
+   "in_bounds": true,
+   "no_overlaps": true,
+   "floating_zones": 0,
+   "canvas_px": [
+    1280,
+    860
+   ]
+  },
+  "diff_lines_changed": 34,
+  "sha256": "370a817d1165843f"
+ },
+ "dashboard_size_px": [
+  1280,
+  860
+ ],
+ "sheet_mapping": [
+  {
+   "view": "kpi_review",
+   "title": "Today's work",
+   "order": 1,
+   "sheet": "KPI review",
+   "action": "reuse sheet, adjust as listed",
+   "template_mark": "Text",
+   "chart": "Text (BANs: one measure per sheet or Measure Names on Columns)",
+   "fields": {
+    "metrics": "cash_usd, auto_match_rate, review_items, review_usd"
+   },
+   "zone_px": [
+    0,
+    56,
+    1200,
+    58
+   ],
+   "zone_change": "(756, 146, 154, 62) -> (0, 56, 1200, 58)",
+   "dominant": false
+  },
+  {
+   "view": "queue",
+   "title": "Review queue (severity, then oldest)",
+   "order": 2,
+   "sheet": "Action_Table",
+   "action": "reuse sheet, adjust as listed",
+   "template_mark": "Text",
+   "chart": "Text table, sorted by severity rank then age desc",
+   "fields": {
+    "rows": "severity, status, exception, customer, ref",
+    "columns": "age_days, amount"
+   },
+   "zone_px": [
+    0,
+    114,
+    760,
+    706
+   ],
+   "zone_change": "(224, 172, 1032, 668) -> (0, 114, 760, 706)",
+   "dominant": true
+  },
+  {
+   "view": "by_reason",
+   "title": "Cash awaiting review by exception reason",
+   "order": 3,
+   "sheet": "Exception queue by reason",
+   "action": "reuse sheet, adjust as listed",
+   "template_mark": "Bar",
+   "chart": "Bar, horizontal, sorted descending, value labels on",
+   "fields": {
+    "rows": "exception",
+    "columns": "SUM(amount) [review rows]"
+   },
+   "zone_px": [
+    760,
+    114,
+    440,
+    370
+   ],
+   "zone_change": "(650, 286, 276, 232) -> (760, 114, 440, 370)",
+   "dominant": false
+  },
+  {
+   "view": "by_aging",
+   "title": "Cash awaiting review by age",
+   "order": 4,
+   "sheet": "Unmatched cash aging",
+   "action": "reuse sheet, adjust as listed",
+   "template_mark": "Bar",
+   "chart": "Bar, vertical, aging buckets in canonical order",
+   "fields": {
+    "columns": "aging",
+    "rows": "SUM(amount) [review rows]"
+   },
+   "zone_px": [
+    760,
+    484,
+    440,
+    336
+   ],
+   "zone_change": "(962, 286, 284, 232) -> (760, 484, 440, 336)",
+   "dominant": false
+  }
+ ],
+ "remove_from_dashboard": [
+  "KPI rate",
+  "Spark rate",
+  "KPI payments",
+  "Spark cash",
+  "Spark review",
+  "KPI cash",
+  "Spark review cash",
+  "Status panel",
+  "Open items bars",
+  "Tier bars"
+ ],
+ "actions": [
+  {
+   "type": "Filter action",
+   "source": "Exception queue by reason",
+   "target": "Action_Table",
+   "run_on": "Select",
+   "clearing": "Show all values",
+   "fields": [
+    "exception"
+   ],
+   "purpose": "Select reason -> queue shows only it"
+  },
+  {
+   "type": "Filter action",
+   "source": "Unmatched cash aging",
+   "target": "Action_Table",
+   "run_on": "Select",
+   "clearing": "Show all values",
+   "fields": [
+    "aging"
+   ],
+   "purpose": "Select bucket -> queue shows only it"
+  },
+  {
+   "type": "Tooltip",
+   "source": "Action_Table",
+   "fields": [
+    "id",
+    "customer",
+    "source"
+   ],
+   "purpose": "Payment detail on hover"
+  }
+ ],
+ "dropped_interactions": [
+  "Open the ERP invoice for a payment: not offered, data has no invoice_id field"
+ ],
+ "preserved_calculations": [
+  {
+   "caption": "Metric view",
+   "name": "[p_Metric_View]",
+   "formula": "\"Cash at stake (USD)\""
+  },
+  {
+   "caption": "Payments",
+   "name": "[Number of Records]",
+   "formula": "1"
+  },
+  {
+   "caption": "Auto-matched",
+   "name": "[Calc_auto]",
+   "formula": "SUM(IIF([status]=\"Auto-matched\",1,0))"
+  },
+  {
+   "caption": "Auto-match rate",
+   "name": "[Calc_rate]",
+   "formula": "[Calc_auto] / SUM([Number of Records])"
+  },
+  {
+   "caption": "To review",
+   "name": "[Calc_review]",
+   "formula": "SUM([Number of Records]) - [Calc_auto]"
+  },
+  {
+   "caption": "Cash to review",
+   "name": "[Calc_review_usd]",
+   "formula": "SUM(IIF(NOT [status]=\"Auto-matched\",[amount_usd],0))"
+  },
+  {
+   "caption": "Share of all payments",
+   "name": "[Calc_share]",
+   "formula": "SUM([Number of Records]) / MIN({FIXED : SUM([Number of Records])})"
+  },
+  {
+   "caption": "Selected metric",
+   "name": "[Calc_metric]",
+   "formula": "IF [Parameters].[p_Metric_View] = \"Payment count (#)\" THEN SUM([Number of Records]) ELSE SUM([amount_usd]) END"
+  },
+  {
+   "caption": "Metric prefix",
+   "name": "[Calc_prefix]",
+   "formula": "IF [Parameters].[p_Metric_View] = \"Payment count (#)\" THEN \"\" ELSE \"$\" END"
+  },
+  {
+   "caption": "SLA note",
+   "name": "[Calc_sla_note]",
+   "formula": "IF [age_days] > 7 THEN \"   Past 7d SLA\" ELSE \"\" END"
+  },
+  {
+   "caption": "Gap to target (pp)",
+   "name": "[Calc_gap_pp]",
+   "formula": "ROUND(([Calc_rate] - 0.85) * 100, 0)"
+  },
+  {
+   "caption": "Target auto-match rate",
+   "name": "[Calc_target]",
+   "formula": "MIN(0.85)"
+  },
+  {
+   "caption": "No-select source",
+   "name": "[Calc_true]",
+   "formula": "TRUE"
+  },
+  {
+   "caption": "No-select target",
+   "name": "[Calc_false]",
+   "formula": "FALSE"
+  },
+  {
+   "caption": "Customer / payer",
+   "name": "[Calc_payer]",
+   "formula": "IF ISNULL([customer]) OR [customer] = \"\" THEN \"Unknown payer\" ELSE [customer] END"
+  },
+  {
+   "caption": "Close state",
+   "name": "[Calc_close_state]",
+   "formula": "IF [Calc_review] > 0 THEN \"Blocked\" ELSE \"Ready\" END"
+  },
+  {
+   "caption": "Close status",
+   "name": "[Calc_close_label]",
+   "formula": "IF [Calc_review] > 0 THEN \"\u25cf  Close blocked \u00b7 \" + STR([Calc_review]) + \" items \u00b7 $\" + STR(ROUND([Calc_review_usd] / 1000, 1)) + \"k to clear\" ELSE \"\u25cf  Ready to close\" END"
+  },
+  {
+   "caption": "Cumulative cash",
+   "name": "[Calc_wf_end]",
+   "formula": "RUNNING_SUM(SUM([amount_usd]))"
+  },
+  {
+   "caption": "Cash received (month)",
+   "name": "[Calc_wf_total]",
+   "formula": "MIN({FIXED : SUM([amount_usd])})"
+  },
+  {
+   "caption": "Step",
+   "name": "[Calc_wf_size]",
+   "formula": "-SUM([amount_usd])"
+  },
+  {
+   "caption": "Age (days)",
+   "name": "[Calc_age]",
+   "formula": "MIN([age_days])"
+  },
+  {
+   "caption": "Column 1",
+   "name": "[Calc_z1]",
+   "formula": "MIN(0.0)"
+  },
+  {
+   "caption": "Column 2",
+   "name": "[Calc_z2]",
+   "formula": "MIN(0.0)"
+  },
+  {
+   "caption": "Column 3",
+   "name": "[Calc_z3]",
+   "formula": "MIN(0.0)"
+  },
+  {
+   "caption": "Column 4",
+   "name": "[Calc_z4]",
+   "formula": "MIN(0.0)"
+  },
+  {
+   "caption": "Column 5",
+   "name": "[Calc_z5]",
+   "formula": "MIN(0.0)"
+  },
+  {
+   "caption": "Column 6",
+   "name": "[Calc_z6]",
+   "formula": "MIN(0.0)"
+  },
+  {
+   "caption": "Column 7",
+   "name": "[Calc_z7]",
+   "formula": "MIN(0.0)"
+  },
+  {
+   "caption": "Column 8",
+   "name": "[Calc_z8]",
+   "formula": "MIN(0.0)"
+  },
+  {
+   "caption": "Column 9",
+   "name": "[Calc_z9]",
+   "formula": "MIN(0.0)"
+  },
+  {
+   "caption": "Column 10",
+   "name": "[Calc_z10]",
+   "formula": "MIN(0.0)"
+  },
+  {
+   "caption": "Column 11",
+   "name": "[Calc_z11]",
+   "formula": "MIN(0.0)"
+  },
+  {
+   "caption": "Rest of payments",
+   "name": "[Calc_rest]",
+   "formula": "1 - [Calc_share]"
+  },
+  {
+   "caption": "Share of cash at stake",
+   "name": "[Calc_reason_share]",
+   "formula": "SUM([amount_usd]) / MIN({FIXED : SUM(IIF([status]<>\"Auto-matched\",[amount_usd],0))})"
+  },
+  {
+   "caption": "Cash (K)",
+   "name": "[Calc_cash_k_row]",
+   "formula": "\"$\" + STR(ROUND(SUM([amount_usd]) / 1000, 1)) + \"K\""
+  },
+  {
+   "caption": "Status label",
+   "name": "[Calc_status_label]",
+   "formula": "IF [status] = \"Matched, needs review\" THEN \"Needs review\" ELSE [status] END"
+  },
+  {
+   "caption": "Tier label",
+   "name": "[Calc_tier_label]",
+   "formula": "STR(SUM([Number of Records])) + IIF(SUM([Number of Records]) = 1, \" payment  \u00b7  $\", \" payments  \u00b7  $\") + STR(ROUND(SUM([amount_usd]) / 1000, 1)) + \"K\""
+  },
+  {
+   "caption": "Age tag",
+   "name": "[Calc_age_tag]",
+   "formula": "\"\u00b7 \" + STR(MAX([age_days])) + \" d\""
+  },
+  {
+   "caption": "SLA flag",
+   "name": "[Calc_sla_flag]",
+   "formula": "IF MAX([age_days]) > 7 THEN \" !\" ELSE \"\" END"
+  },
+  {
+   "caption": "SLA days",
+   "name": "[Calc_sla7]",
+   "formula": "MIN(7)"
+  },
+  {
+   "caption": "Share of cash awaiting review",
+   "name": "[Calc_k_share_review]",
+   "formula": "MIN({FIXED : SUM(IIF([status]<>\"Auto-matched\",[amount_usd],0))}) / MIN({FIXED : SUM([amount_usd])})"
+  },
+  {
+   "caption": "Auto-match rate (whole close)",
+   "name": "[Calc_k_rate]",
+   "formula": "MIN({FIXED : SUM(IIF([status]=\"Auto-matched\",1,0))}) / MIN({FIXED : SUM([Number of Records])})"
+  },
+  {
+   "caption": "Gap to target (whole close)",
+   "name": "[Calc_k_gap]",
+   "formula": "ROUND(([Calc_k_rate] - 0.85) * 100, 0)"
+  },
+  {
+   "caption": "Payments (whole close)",
+   "name": "[Calc_k_n]",
+   "formula": "MIN({FIXED : SUM([Number of Records])})"
+  },
+  {
+   "caption": "To review (whole close)",
+   "name": "[Calc_k_review]",
+   "formula": "MIN({FIXED : SUM(IIF([status]<>\"Auto-matched\",1,0))})"
+  },
+  {
+   "caption": "Cash to review (whole close)",
+   "name": "[Calc_k_review_usd]",
+   "formula": "MIN({FIXED : SUM(IIF([status]<>\"Auto-matched\",[amount_usd],0))})"
+  },
+  {
+   "caption": "Cash received (K)",
+   "name": "[Calc_cash_k]",
+   "formula": "\"$\" + STR(INT(ROUND(MIN({FIXED : SUM([amount_usd])}) / 1000, 0))) + \"K\""
+  },
+  {
+   "caption": "Unmatched payments",
+   "name": "[Calc_n_unm]",
+   "formula": "MIN({FIXED : SUM(IIF([status]=\"Unmatched\",1,0))})"
+  },
+  {
+   "caption": "Needs-review payments",
+   "name": "[Calc_n_rev]",
+   "formula": "MIN({FIXED : SUM(IIF([status]=\"Matched, needs review\",1,0))})"
+  },
+  {
+   "caption": "Unmatched cash (K)",
+   "name": "[Calc_usd_unm_k]",
+   "formula": "\"$\" + STR(ROUND(MIN({FIXED : SUM(IIF([status]=\"Unmatched\",[amount_usd],0))}) / 1000, 1)) + \"K\""
+  },
+  {
+   "caption": "Needs-review cash (K)",
+   "name": "[Calc_usd_rev_k]",
+   "formula": "\"$\" + STR(ROUND(MIN({FIXED : SUM(IIF([status]=\"Matched, needs review\",[amount_usd],0))}) / 1000, 1)) + \"K\""
+  },
+  {
+   "caption": "Status",
+   "name": "[Calc_status_short]",
+   "formula": "IF [status] = \"Matched, needs review\" THEN \"Review\" ELSE [status] END"
+  },
+  {
+   "caption": "Ref",
+   "name": "[Calc_ref]",
+   "formula": "\"\u2026\" + RIGHT([source_id], 6)"
+  },
+  {
+   "caption": "SLA tag",
+   "name": "[Calc_sla_tag]",
+   "formula": "IF [age_days] > 7 THEN \" \u00b7 Past 7d SLA\" ELSE \"\" END"
+  },
+  {
+   "caption": "Rank by amount",
+   "name": "[Calc_rank]",
+   "formula": "RANK_UNIQUE(SUM([amount_usd]))"
+  },
+  {
+   "caption": "Open item",
+   "name": "[Calc_item]",
+   "formula": "[exception_reason] + \" \u00b7 \" + LEFT(IIF(ISNULL([customer]) OR [customer] = \"\", \"unknown payer\", [customer]), 16) + \" \u00b7 \u2026\" + RIGHT([source_id], 4)"
+  }
+ ],
+ "tableau_rendering": "UNVERIFIED",
+ "created_at": 1795582749.943282
+}

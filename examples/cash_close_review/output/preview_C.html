@@ -1,0 +1,96 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>C · Matching diagnostics</title>
+<style>
+:root{color-scheme:light;--bg:#f4f3ef;--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;
+--rule:#e4e2dc;--series:#2a78d6;--seriesSoft:#cde2fb;--good:#0ca30c;--warning:#fab219;--serious:#ec835a;
+--critical:#d03b3b;--accent:#2a78d6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#111110;
+--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#8f8e86;--rule:#2e2e2b;--series:#3987e5;
+--seriesSoft:#1c3a5e;--accent:#3987e5}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#111110;--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;
+--muted:#8f8e86;--rule:#2e2e2b;--series:#3987e5;--seriesSoft:#1c3a5e;--accent:#3987e5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);
+font:13px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+.wrap{max-width:1232px;margin:0 auto;padding:16px}
+.label{display:inline-block;font:600 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.04em;
+padding:5px 8px;border-radius:4px;border:1px solid var(--rule);background:var(--surface);color:var(--ink2);margin-right:6px}
+.label.warn{border-color:var(--critical);color:var(--critical)}
+.canvas{position:relative;width:100%;aspect-ratio:1200/820;background:var(--surface);border:1px solid var(--rule);
+border-radius:6px;margin-top:10px;overflow:hidden}
+.zone{position:absolute;padding:10px 14px;overflow:auto;border-top:1px solid var(--rule)}
+.zone.first{border-top:0}
+.zone h3{margin:0 0 6px;font-size:12px;font-weight:600;color:var(--ink2);text-transform:none}
+.zone .ord{font:600 10px ui-monospace,monospace;color:var(--muted);margin-right:6px}
+.hdr{position:absolute;left:0;top:0;width:100%;height:6.83%;padding:10px 14px;display:flex;
+align-items:baseline;gap:12px;border-bottom:1px solid var(--rule)}
+.hdr h1{font-size:17px;margin:0}.hdr .q{color:var(--ink2)}
+.kpis{display:flex;gap:28px;align-items:flex-end;height:100%}
+.kpi .v{font-size:24px;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.1}
+.kpi .l{color:var(--ink2);font-size:12px}.kpi .p{color:var(--muted);font-size:10px}
+.kpi.small .v{font-size:17px}
+.kpis.strip{align-items:center;flex-wrap:wrap;gap:22px}.tiers{font-size:12px;color:var(--ink2)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th{font-weight:600;color:var(--ink2);text-align:left;border-bottom:1px solid var(--rule);padding:4px 6px;
+position:sticky;top:0;background:var(--surface)}
+td{padding:3px 6px;border-bottom:1px solid var(--rule)}td.n,th.n{text-align:right}
+tr.hidden{display:none}tr.hl td{background:var(--seriesSoft)}tr.dim td{opacity:.35}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:12px}
+.dot{width:9px;height:9px;border-radius:2px;display:inline-block}
+svg text{fill:var(--ink2);font-size:11px}svg .val{fill:var(--ink);font-weight:600}
+.bar{cursor:pointer}.bar:hover rect.m{opacity:.8}.bar.sel rect.m{stroke:var(--ink);stroke-width:2}
+.cell{cursor:pointer}.cell.sel rect{stroke:var(--ink);stroke-width:2.5}
+.headline{font-size:17px;line-height:1.35;max-width:1050px}.headline b{font-weight:650}
+.note{color:var(--muted);font-size:11px}
+.filterbar{font-size:11px;color:var(--ink2);margin-bottom:4px;min-height:14px}
+.filterbar button{font:inherit;border:1px solid var(--rule);background:var(--surface);color:var(--ink);
+border-radius:4px;padding:1px 6px;cursor:pointer}
+.legend{display:flex;gap:14px;margin:4px 0 8px;flex-wrap:wrap}
+.meta{margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:12px}
+.card h2{font-size:13px;margin:0 0 6px}.card ul{margin:0;padding-left:18px}
+a{color:var(--accent)}
+td.ref{font:12px ui-monospace,Menlo,monospace;color:var(--ink2)}
+#ctx td{padding:2px 6px}
+.tip{position:fixed;pointer-events:none;z-index:10;background:var(--ink);color:var(--surface);padding:6px 9px;
+border-radius:5px;font-size:12px;line-height:1.4;white-space:pre-line;max-width:300px;opacity:0}
+@media (max-width:760px){.canvas{aspect-ratio:auto;height:auto}.zone,.hdr{position:static;width:auto!important;
+height:auto!important}}
+</style></head><body><div class="wrap">
+<div><span class="label">HTML PREVIEW</span><span class="label warn">TABLEAU RENDERING: UNVERIFIED</span><span class="label">Design C</span><span class="label">Northwind Outfitters - November 2026 cash reconciliation</span></div>
+<div class="canvas" data-design="C"><div class="hdr"><h1>Matching diagnostics</h1><span class="q">Where do the matching rules succeed, and where do they leave manual work?</span></div>
+<section class="zone first" data-view="matrix" data-kind="heatmap" style="left:0.000%;top:6.829%;width:63.333%;height:51.220%"><h3><span class="ord">1</span>Payments by match tier and status</h3><svg viewBox="0 0 700 326" width="100%" role="img"><text x="250.0" y="16" text-anchor="middle">✓ Auto-matched</text><text x="430.0" y="16" text-anchor="middle">! Matched, needs review</text><text x="610.0" y="16" text-anchor="middle">× Unmatched</text><text x="150" y="67.0" text-anchor="end">Not matched</text><g data-tier="Not matched" data-status="Auto-matched"><title>Not matched × Auto-matched&#10;No payments</title><rect x="162" y="28" width="176" height="70" rx="4" fill="var(--bg)"/></g><g data-tier="Not matched" data-status="Matched, needs review"><title>Not matched × Matched, needs review&#10;No payments</title><rect x="342" y="28" width="176" height="70" rx="4" fill="var(--bg)"/></g><g class="cell" data-tier="Not matched" data-status="Unmatched"><title>Not matched × Unmatched&#10;9 payments · $18,716.54&#10;Click to highlight its reasons</title><rect x="522" y="28" width="176" height="70" rx="4" fill="#6da7ec"/><text x="610.0" y="61.0" text-anchor="middle" style="fill:#0b0b0b;font-size:20px;font-weight:650">9</text><text x="610.0" y="79.0" text-anchor="middle" style="fill:#0b0b0b">$18,716.54</text></g><text x="150" y="141.0" text-anchor="end">Tier 1 · Exact</text><g class="cell" data-tier="Tier 1 · Exact" data-status="Auto-matched"><title>Tier 1 · Exact × Auto-matched&#10;32 payments · $108,908.85&#10;Click to highlight its reasons</title><rect x="162" y="102" width="176" height="70" rx="4" fill="#0d366b"/><text x="250.0" y="135.0" text-anchor="middle" style="fill:#ffffff;font-size:20px;font-weight:650">32</text><text x="250.0" y="153.0" text-anchor="middle" style="fill:#ffffff">$108,908.85</text></g><g class="cell" data-tier="Tier 1 · Exact" data-status="Matched, needs review"><title>Tier 1 · Exact × Matched, needs review&#10;5 payments · $16,448.71&#10;Click to highlight its reasons</title><rect x="342" y="102" width="176" height="70" rx="4" fill="#6da7ec"/><text x="430.0" y="135.0" text-anchor="middle" style="fill:#0b0b0b;font-size:20px;font-weight:650">5</text><text x="430.0" y="153.0" text-anchor="middle" style="fill:#0b0b0b">$16,448.71</text></g><g data-tier="Tier 1 · Exact" data-status="Unmatched"><title>Tier 1 · Exact × Unmatched&#10;No payments</title><rect x="522" y="102" width="176" height="70" rx="4" fill="var(--bg)"/></g><text x="150" y="215.0" text-anchor="end">Tier 2 · Fuzzy</text><g class="cell" data-tier="Tier 2 · Fuzzy" data-status="Auto-matched"><title>Tier 2 · Fuzzy × Auto-matched&#10;11 payments · $51,188.56&#10;Click to highlight its reasons</title><rect x="162" y="176" width="176" height="70" rx="4" fill="#3987e5"/><text x="250.0" y="209.0" text-anchor="middle" style="fill:#0b0b0b;font-size:20px;font-weight:650">11</text><text x="250.0" y="227.0" text-anchor="middle" style="fill:#0b0b0b">$51,188.56</text></g><g data-tier="Tier 2 · Fuzzy" data-status="Matched, needs review"><title>Tier 2 · Fuzzy × Matched, needs review&#10;No payments</title><rect x="342" y="176" width="176" height="70" rx="4" fill="var(--bg)"/></g><g data-tier="Tier 2 · Fuzzy" data-status="Unmatched"><title>Tier 2 · Fuzzy × Unmatched&#10;No payments</title><rect x="522" y="176" width="176" height="70" rx="4" fill="var(--bg)"/></g><text x="150" y="289.0" text-anchor="end">Tier 3 · One-to-many</text><g class="cell" data-tier="Tier 3 · One-to-many" data-status="Auto-matched"><title>Tier 3 · One-to-many × Auto-matched&#10;1 payment · $15,161.32&#10;Click to highlight its reasons</title><rect x="162" y="250" width="176" height="70" rx="4" fill="#9ec5f4"/><text x="250.0" y="283.0" text-anchor="middle" style="fill:#0b0b0b;font-size:20px;font-weight:650">1</text><text x="250.0" y="301.0" text-anchor="middle" style="fill:#0b0b0b">$15,161.32</text></g><g data-tier="Tier 3 · One-to-many" data-status="Matched, needs review"><title>Tier 3 · One-to-many × Matched, needs review&#10;No payments</title><rect x="342" y="250" width="176" height="70" rx="4" fill="var(--bg)"/></g><g data-tier="Tier 3 · One-to-many" data-status="Unmatched"><title>Tier 3 · One-to-many × Unmatched&#10;No payments</title><rect x="522" y="250" width="176" height="70" rx="4" fill="var(--bg)"/></g></svg><p class="note">Colour = number of payments (light → dark). Click a cell to highlight its reasons below.</p></section><section class="zone first" data-view="tier_rate" data-kind="ranked_bars" style="left:63.333%;top:6.829%;width:36.667%;height:51.220%"><h3><span class="ord">2</span>Auto-matched share per tier</h3><svg viewBox="0 0 420 84" width="100%" role="img"><g class="bar"><title>Not matched
+0 of 9 payments auto-matched (0%)
+9 left for review</title><rect x="0" y="0" width="420" height="21" fill="transparent"/><text x="142" y="11" text-anchor="end">Not matched</text><rect class="m" x="150" y="0" width="2.0" height="15" rx="3" fill="var(--series)"/><text class="val" x="158.0" y="11">0/9 auto</text></g><g class="bar"><title>Tier 1 · Exact
+32 of 37 payments auto-matched (86%)
+5 left for review</title><rect x="0" y="21" width="420" height="21" fill="transparent"/><text x="142" y="32" text-anchor="end">Tier 1 · Exact</text><rect class="m" x="150" y="21" width="155.7" height="15" rx="3" fill="var(--series)"/><text class="val" x="311.7" y="32">32/37 auto</text></g><g class="bar"><title>Tier 2 · Fuzzy
+11 of 11 payments auto-matched (100%)
+0 left for review</title><rect x="0" y="42" width="420" height="21" fill="transparent"/><text x="142" y="53" text-anchor="end">Tier 2 · Fuzzy</text><rect class="m" x="150" y="42" width="180.0" height="15" rx="3" fill="var(--series)"/><text class="val" x="336.0" y="53">11/11 auto</text></g><g class="bar"><title>Tier 3 · One-to-many
+1 of 1 payments auto-matched (100%)
+0 left for review</title><rect x="0" y="63" width="420" height="21" fill="transparent"/><text x="142" y="74" text-anchor="end">Tier 3 · One-to-many</text><rect class="m" x="150" y="63" width="180.0" height="15" rx="3" fill="var(--series)"/><text class="val" x="336.0" y="74">1/1 auto</text></g></svg><p class="note">Overall: <span class="num" data-metric="auto_matched" data-value="44" title="Auto-matched payments&#10;Recomputed from 58 item rows&#10;Matches the pipeline summary (auto_matched_items)">44</span> of <span class="num" data-metric="cash_items" data-value="58" title="Payments in period&#10;Recomputed from 58 item rows&#10;Matches the pipeline summary (cash_items)">58</span> auto-matched (<span class="num" data-metric="auto_match_rate" data-value="0.7586" title="Auto-match rate&#10;Recomputed from 58 item rows&#10;Matches the pipeline summary (auto_match_rate)">75.9%</span>).</p></section><section class="zone" data-view="exc_by_tier" data-kind="context_table" style="left:0.000%;top:58.049%;width:100.000%;height:41.951%"><h3><span class="ord">3</span>Exceptions by reason and tier (context)</h3><table id="ctx"><thead><tr><th>Exception reason</th><th class="n">Not matched</th><th class="n">Tier 1 · Exact</th><th class="n">Tier 2 · Fuzzy</th><th class="n">Tier 3 · One-to-many</th></tr></thead><tbody><tr data-combos="Not matched|Unmatched"><td>Unidentified deposit</td><td class="n">3</td><td class="n"></td><td class="n"></td><td class="n"></td></tr><tr data-combos="Not matched|Unmatched"><td>Short payment</td><td class="n">2</td><td class="n"></td><td class="n"></td><td class="n"></td></tr><tr data-combos="Not matched|Unmatched"><td>Reference conflict</td><td class="n">1</td><td class="n"></td><td class="n"></td><td class="n"></td></tr><tr data-combos="Not matched|Unmatched"><td>Ambiguous</td><td class="n">1</td><td class="n"></td><td class="n"></td><td class="n"></td></tr><tr data-combos="Not matched|Unmatched"><td>Overpayment</td><td class="n">1</td><td class="n"></td><td class="n"></td><td class="n"></td></tr><tr data-combos="Not matched|Unmatched"><td>Low confidence</td><td class="n">1</td><td class="n"></td><td class="n"></td><td class="n"></td></tr><tr data-combos="Tier 1 · Exact|Matched, needs review"><td>Partial payment</td><td class="n"></td><td class="n">1</td><td class="n"></td><td class="n"></td></tr><tr data-combos="Tier 1 · Exact|Matched, needs review"><td>Refunded</td><td class="n"></td><td class="n">1</td><td class="n"></td><td class="n"></td></tr><tr data-combos="Tier 1 · Exact|Matched, needs review"><td>Partially refunded</td><td class="n"></td><td class="n">1</td><td class="n"></td><td class="n"></td></tr><tr data-combos="Tier 1 · Exact|Matched, needs review"><td>Disputed</td><td class="n"></td><td class="n">1</td><td class="n"></td><td class="n"></td></tr><tr data-combos="Tier 1 · Exact|Matched, needs review"><td>Duplicate payment</td><td class="n"></td><td class="n">1</td><td class="n"></td><td class="n"></td></tr></tbody></table><p class="note"><span class="num" data-metric="open_exceptions" data-value="14" title="Open exceptions&#10;Recomputed from 58 item rows&#10;Matches the pipeline summary (open_exceptions)">14</span> open exceptions in total.</p></section></div>
+<div class="meta">
+<div class="card"><h2>Structure</h2><ul><li>Serves: Rules owner / systems analyst</li><li>Notice first: The tier x status matrix: dark cells show where payments pile up</li>
+<li>Dominant view: Payments by match tier and status (heatmap)</li>
+<li>Drill model: cell-highlight-context - Click a tier x status cell to highlight the exception reasons behind it in the context table.</li><li>Trade-off: Explains the engine well, but does not say which single payment to fix next.</li>
+<li class="note">Canvas 1200×820 px (template size). Numbers in the zone titles give the reading order.</li></ul></div>
+<div class="card"><h2>Interactions offered</h2><ul><li>highlight: Select cell -&gt; highlight its exception reasons</li><li>tooltip: Count and cash per cell</li></ul></div>
+<div class="card"><h2>Reference patterns</h2><ul><li><a href="https://playfairdata.com/practical-tableau-3-ways-to-add-alerts-to-your-dashboards/">Alert-style dashboard - YoY indicator by Region x Sub-Category (Practical Tableau, 3 Ways to Add Alerts)</a> - Ryan Sleeper (Playfair Data)<br><span class="note">why: pattern tags: diagnostics, heatmap, matrix; same audience type (diagnostic)</span></li><li><a href="https://www.bigbookofdashboards.com/dashboards.html">Ranking by Now, Comparing with Then (Big Book of Dashboards, ch. 6)</a> - Steve Wexler, Jeffrey Shaffer, Andy Cotgreave (book authors; chapter designer credit unverified)<br><span class="note">why: pattern tags: diagnostics, ranked-bars; same audience type (diagnostic)</span></li></ul></div>
+<div class='card'><h2>Brief asks the data cannot answer</h2><ul><li>drill from a payment into its ERP invoice: <b>no field for invoice_id in the data</b></li></ul></div>
+</div></div>
+<script type="application/json" id="tdb-metrics">{"design": "C", "fingerprint": "7e42bc10832c", "dataset_fingerprint": "4a408e2c06d73f56", "metrics": {"auto_match_rate": 0.7586, "auto_matched": 44, "cash_items": 58, "cash_usd": 210423.98, "open_ar_usd": 234775.85, "open_exceptions": 14, "review_items": 14, "review_usd": 35165.25, "unapplied_cash_usd": 23746.94}, "checks": {"matrix:count": 58, "matrix:sum_amount": 210423.98, "exc_by_tier:count": 14}}</script>
+<script>
+(()=>{let cur=null;document.querySelectorAll('.cell').forEach(g=>g.addEventListener('click',()=>{
+const key=g.dataset.tier+'|'+g.dataset.status;cur=cur===key?null:key;
+document.querySelectorAll('.cell').forEach(c=>c.classList.toggle('sel',cur===c.dataset.tier+'|'+c.dataset.status));
+document.querySelectorAll('#ctx tbody tr').forEach(tr=>{const hit=cur&&tr.dataset.combos.split(';').includes(cur);
+tr.classList.toggle('hl',!!hit);tr.classList.toggle('dim',!!cur&&!hit)})}))})();
+</script>
+<script>
+(()=>{const tip=document.createElement('div');tip.className='tip';tip.setAttribute('role','tooltip');document.body.appendChild(tip);
+document.querySelectorAll('svg title').forEach(t=>{const p=t.parentNode;if(p.tagName!=='svg'){p.dataset.tip=t.textContent;t.remove()}});
+document.querySelectorAll('[title]').forEach(e=>{e.dataset.tip=e.getAttribute('title');e.removeAttribute('title')});
+document.addEventListener('pointermove',e=>{const el=e.target.closest&&e.target.closest('[data-tip]');
+if(!el){tip.style.opacity=0;return}tip.textContent=el.dataset.tip;tip.style.opacity=1;
+const r=tip.getBoundingClientRect();let x=e.clientX+14,y=e.clientY+14;
+if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;
+tip.style.left=x+'px';tip.style.top=y+'px'});document.addEventListener('pointerleave',()=>tip.style.opacity=0)})();
+</script></body></html>

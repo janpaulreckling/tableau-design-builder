@@ -1,0 +1,134 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>A · Review queue first</title>
+<style>
+:root{color-scheme:light;--bg:#f4f3ef;--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;
+--rule:#e4e2dc;--series:#2a78d6;--seriesSoft:#cde2fb;--good:#0ca30c;--warning:#fab219;--serious:#ec835a;
+--critical:#d03b3b;--accent:#2a78d6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#111110;
+--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#8f8e86;--rule:#2e2e2b;--series:#3987e5;
+--seriesSoft:#1c3a5e;--accent:#3987e5}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#111110;--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;
+--muted:#8f8e86;--rule:#2e2e2b;--series:#3987e5;--seriesSoft:#1c3a5e;--accent:#3987e5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);
+font:13px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+.wrap{max-width:1232px;margin:0 auto;padding:16px}
+.label{display:inline-block;font:600 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.04em;
+padding:5px 8px;border-radius:4px;border:1px solid var(--rule);background:var(--surface);color:var(--ink2);margin-right:6px}
+.label.warn{border-color:var(--critical);color:var(--critical)}
+.canvas{position:relative;width:100%;aspect-ratio:1200/820;background:var(--surface);border:1px solid var(--rule);
+border-radius:6px;margin-top:10px;overflow:hidden}
+.zone{position:absolute;padding:10px 14px;overflow:auto;border-top:1px solid var(--rule)}
+.zone.first{border-top:0}
+.zone h3{margin:0 0 6px;font-size:12px;font-weight:600;color:var(--ink2);text-transform:none}
+.zone .ord{font:600 10px ui-monospace,monospace;color:var(--muted);margin-right:6px}
+.hdr{position:absolute;left:0;top:0;width:100%;height:6.83%;padding:10px 14px;display:flex;
+align-items:baseline;gap:12px;border-bottom:1px solid var(--rule)}
+.hdr h1{font-size:17px;margin:0}.hdr .q{color:var(--ink2)}
+.kpis{display:flex;gap:28px;align-items:flex-end;height:100%}
+.kpi .v{font-size:24px;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.1}
+.kpi .l{color:var(--ink2);font-size:12px}.kpi .p{color:var(--muted);font-size:10px}
+.kpi.small .v{font-size:17px}
+.kpis.strip{align-items:center;flex-wrap:wrap;gap:22px}.tiers{font-size:12px;color:var(--ink2)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th{font-weight:600;color:var(--ink2);text-align:left;border-bottom:1px solid var(--rule);padding:4px 6px;
+position:sticky;top:0;background:var(--surface)}
+td{padding:3px 6px;border-bottom:1px solid var(--rule)}td.n,th.n{text-align:right}
+tr.hidden{display:none}tr.hl td{background:var(--seriesSoft)}tr.dim td{opacity:.35}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:12px}
+.dot{width:9px;height:9px;border-radius:2px;display:inline-block}
+svg text{fill:var(--ink2);font-size:11px}svg .val{fill:var(--ink);font-weight:600}
+.bar{cursor:pointer}.bar:hover rect.m{opacity:.8}.bar.sel rect.m{stroke:var(--ink);stroke-width:2}
+.cell{cursor:pointer}.cell.sel rect{stroke:var(--ink);stroke-width:2.5}
+.headline{font-size:17px;line-height:1.35;max-width:1050px}.headline b{font-weight:650}
+.note{color:var(--muted);font-size:11px}
+.filterbar{font-size:11px;color:var(--ink2);margin-bottom:4px;min-height:14px}
+.filterbar button{font:inherit;border:1px solid var(--rule);background:var(--surface);color:var(--ink);
+border-radius:4px;padding:1px 6px;cursor:pointer}
+.legend{display:flex;gap:14px;margin:4px 0 8px;flex-wrap:wrap}
+.meta{margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:12px}
+.card h2{font-size:13px;margin:0 0 6px}.card ul{margin:0;padding-left:18px}
+a{color:var(--accent)}
+td.ref{font:12px ui-monospace,Menlo,monospace;color:var(--ink2)}
+#ctx td{padding:2px 6px}
+.tip{position:fixed;pointer-events:none;z-index:10;background:var(--ink);color:var(--surface);padding:6px 9px;
+border-radius:5px;font-size:12px;line-height:1.4;white-space:pre-line;max-width:300px;opacity:0}
+@media (max-width:760px){.canvas{aspect-ratio:auto;height:auto}.zone,.hdr{position:static;width:auto!important;
+height:auto!important}}
+</style></head><body><div class="wrap">
+<div><span class="label">HTML PREVIEW</span><span class="label warn">TABLEAU RENDERING: UNVERIFIED</span><span class="label">Design A (recommended)</span><span class="label">Northwind Outfitters - November 2026 cash reconciliation</span></div>
+<div class="canvas" data-design="A"><div class="hdr"><h1>Review queue first</h1><span class="q">Which payments do I review first, and why are they stuck?</span></div>
+<section class="zone first" data-view="kpi_review" data-kind="kpi_band" style="left:0.000%;top:6.829%;width:100.000%;height:7.073%"><h3><span class="ord">1</span>Today&#x27;s work</h3><div class="kpis"><div class="kpi"><div class="v"><span class="num" data-metric="cash_usd" data-value="210423.98" title="Cash received&#10;Recomputed from 58 item rows&#10;Matches the pipeline summary (cash_usd)">$210,423.98</span></div><div class="l">Cash received</div><div class="p">recomputed from items</div></div><div class="kpi"><div class="v"><span class="num" data-metric="auto_match_rate" data-value="0.7586" title="Auto-match rate&#10;Recomputed from 58 item rows&#10;Matches the pipeline summary (auto_match_rate)">75.9%</span></div><div class="l">Auto-match rate</div><div class="p">recomputed from items</div></div><div class="kpi"><div class="v"><span class="num" data-metric="review_items" data-value="14" title="Payments awaiting review&#10;Recomputed from 58 item rows">14</span></div><div class="l">Payments awaiting review</div><div class="p">recomputed from items</div></div><div class="kpi"><div class="v"><span class="num" data-metric="review_usd" data-value="35165.25" title="Cash awaiting review&#10;Recomputed from 58 item rows&#10;Matches the pipeline summary (cash_needing_review_usd)">$35,165.25</span></div><div class="l">Cash awaiting review</div><div class="p">recomputed from items</div></div></div></section><section class="zone" data-view="queue" data-kind="action_table" style="left:0.000%;top:13.902%;width:63.333%;height:86.098%"><h3><span class="ord">2</span>Review queue (severity, then oldest)</h3><div class="filterbar" id="fb"></div><table id="queue"><thead><tr><th>Severity</th><th>Status</th><th>Reason</th><th>Customer</th><th>Ref</th><th class="n">Age</th><th class="n">Amount</th></tr></thead><tbody><tr data-exception="Disputed" data-aging="0-3 days" title="stripe_charge · ch_3UcgOYE31RpOvsZx0w8z2Fbr&#10;Cash date 2026-11-17 · 0-3 days"><td><span class="chip"><span class="dot" style="background:var(--critical)"></span>critical</span></td><td><span class="chip"><span class="dot" style="background:var(--warning)"></span>! Review</span></td><td>Disputed</td><td>Chesapeake Kayak Outfitters</td><td class="ref">…8z2Fbr</td><td class="n">0d</td><td class="n">$3,350.70</td></tr><tr data-exception="Unidentified deposit" data-aging="4-7 days" title="bank_receipt · Z1qLdBgBdBcNLDxbZRjjIMoAk4ePbQHewKA3j&#10;Cash date 2026-11-11 · 4-7 days"><td><span class="chip"><span class="dot" style="background:var(--serious)"></span>serious</span></td><td><span class="chip"><span class="dot" style="background:var(--serious)"></span>× Unmatched</span></td><td>Unidentified deposit</td><td>Unknown payer</td><td class="ref">…ewKA3j</td><td class="n">6d</td><td class="n">$1,250.00</td></tr><tr data-exception="Short payment" data-aging="4-7 days" title="bank_receipt · nk5PBApABAi6Mdrk7endCvwwPMNDj9fAoeZJB&#10;Cash date 2026-11-12 · 4-7 days"><td><span class="chip"><span class="dot" style="background:var(--serious)"></span>serious</span></td><td><span class="chip"><span class="dot" style="background:var(--serious)"></span>× Unmatched</span></td><td>Short payment</td><td>Unknown payer</td><td class="ref">…AoeZJB</td><td class="n">5d</td><td class="n">$1,318.84</td></tr><tr data-exception="Overpayment" data-aging="0-3 days" title="bank_receipt · 6ZgPovmvovIP7dZ5zWNNFLro76vbj3C8qBwBn&#10;Cash date 2026-11-14 · 0-3 days"><td><span class="chip"><span class="dot" style="background:var(--serious)"></span>serious</span></td><td><span class="chip"><span class="dot" style="background:var(--serious)"></span>× Unmatched</span></td><td>Overpayment</td><td>Unknown payer</td><td class="ref">…8qBwBn</td><td class="n">3d</td><td class="n">$903.20</td></tr><tr data-exception="Unidentified deposit" data-aging="0-3 days" title="bank_receipt · VeWQlq1qlqujzRoXkQERHZkgJaNx8Et9BjbKw&#10;Cash date 2026-11-15 · 0-3 days"><td><span class="chip"><span class="dot" style="background:var(--serious)"></span>serious</span></td><td><span class="chip"><span class="dot" style="background:var(--serious)"></span>× Unmatched</span></td><td>Unidentified deposit</td><td>Unknown payer</td><td class="ref">…9BjbKw</td><td class="n">2d</td><td class="n">$2,198.70</td></tr><tr data-exception="Unidentified deposit" data-aging="0-3 days" title="bank_receipt · 5QoNL5x5L5clj4WLrNxxfMpJnNWQKdi516R3Z&#10;Cash date 2026-11-15 · 0-3 days"><td><span class="chip"><span class="dot" style="background:var(--serious)"></span>serious</span></td><td><span class="chip"><span class="dot" style="background:var(--serious)"></span>× Unmatched</span></td><td>Unidentified deposit</td><td>Unknown payer</td><td class="ref">…516R3Z</td><td class="n">2d</td><td class="n">$496.00</td></tr><tr data-exception="Short payment" data-aging="0-3 days" title="bank_receipt · 37KaQJBJQJhrpK6xq7vvFBZ64mz3LRFZLDoaR&#10;Cash date 2026-11-17 · 0-3 days"><td><span class="chip"><span class="dot" style="background:var(--serious)"></span>serious</span></td><td><span class="chip"><span class="dot" style="background:var(--serious)"></span>× Unmatched</span></td><td>Short payment</td><td>Unknown payer</td><td class="ref">…ZLDoaR</td><td class="n">0d</td><td class="n">$7,737.00</td></tr><tr data-exception="Duplicate payment" data-aging="0-3 days" title="stripe_charge · ch_3UcgOcE31RpOvsZx0FmcxiM5&#10;Cash date 2026-11-17 · 0-3 days"><td><span class="chip"><span class="dot" style="background:var(--serious)"></span>serious</span></td><td><span class="chip"><span class="dot" style="background:var(--warning)"></span>! Review</span></td><td>Duplicate payment</td><td>Desert Sky Expeditions</td><td class="ref">…mcxiM5</td><td class="n">0d</td><td class="n">$1,679.70</td></tr><tr data-exception="Reference conflict" data-aging="8-14 days" title="bank_receipt · 1klxPWyWPWi81yjDN4byHZjaMpgnqGipPXKxl&#10;Cash date 2026-11-04 · 8-14 days"><td><span class="chip"><span class="dot" style="background:var(--warning)"></span>warning</span></td><td><span class="chip"><span class="dot" style="background:var(--serious)"></span>× Unmatched</span></td><td>Reference conflict</td><td>Unknown payer</td><td class="ref">…pPXKxl</td><td class="n">13d</td><td class="n">$2,082.08</td></tr><tr data-exception="Ambiguous" data-aging="8-14 days" title="bank_receipt · M37xEPwPEPCB1vgLXbevtGxmkq8oBRhLRplE8&#10;Cash date 2026-11-04 · 8-14 days"><td><span class="chip"><span class="dot" style="background:var(--warning)"></span>warning</span></td><td><span class="chip"><span class="dot" style="background:var(--serious)"></span>× Unmatched</span></td><td>Ambiguous</td><td>Unknown payer</td><td class="ref">…LRplE8</td><td class="n">13d</td><td class="n">$1,578.72</td></tr><tr data-exception="Low confidence" data-aging="0-3 days" title="bank_receipt · 6ZgPovmvovIP7dZ5zWNdUq7kMzlx3ZC8PK9yZ&#10;Cash date 2026-11-14 · 0-3 days"><td><span class="chip"><span class="dot" style="background:var(--warning)"></span>warning</span></td><td><span class="chip"><span class="dot" style="background:var(--serious)"></span>× Unmatched</span></td><td>Low confidence</td><td>Unknown payer</td><td class="ref">…8PK9yZ</td><td class="n">3d</td><td class="n">$1,152.00</td></tr><tr data-exception="Refunded" data-aging="0-3 days" title="stripe_charge · ch_3UcgOSE31RpOvsZx0lYzNOWQ&#10;Cash date 2026-11-17 · 0-3 days"><td><span class="chip"><span class="dot" style="background:var(--warning)"></span>warning</span></td><td><span class="chip"><span class="dot" style="background:var(--warning)"></span>! Review</span></td><td>Refunded</td><td>Great Lakes Adventure Gear</td><td class="ref">…YzNOWQ</td><td class="n">0d</td><td class="n">$7,129.08</td></tr><tr data-exception="Partially refunded" data-aging="0-3 days" title="stripe_charge · ch_3UcgOVE31RpOvsZx1FBoARrs&#10;Cash date 2026-11-17 · 0-3 days"><td><span class="chip"><span class="dot" style="background:var(--warning)"></span>warning</span></td><td><span class="chip"><span class="dot" style="background:var(--warning)"></span>! Review</span></td><td>Partially refunded</td><td>Sierra Summit Sports</td><td class="ref">…BoARrs</td><td class="n">0d</td><td class="n">$3,531.88</td></tr><tr data-exception="Partial payment" data-aging="0-3 days" title="stripe_charge · ch_3UcgOQE31RpOvsZx13CqUl6a&#10;Cash date 2026-11-17 · 0-3 days"><td><span class="chip"><span class="dot" style="background:var(--warning)"></span>warning</span></td><td><span class="chip"><span class="dot" style="background:var(--warning)"></span>! Review</span></td><td>Partial payment</td><td>Blue Ridge Outfitters</td><td class="ref">…CqUl6a</td><td class="n">0d</td><td class="n">$757.35</td></tr></tbody></table></section><section class="zone" data-view="by_reason" data-kind="ranked_bars" style="left:63.333%;top:13.902%;width:36.667%;height:45.122%"><h3><span class="ord">3</span>Cash awaiting review by exception reason</h3><svg viewBox="0 0 470 231" width="100%" role="img"><g class="bar" data-role="exception" data-value="Short payment"><title>Short payment
+$9,055.84 awaiting review
+2 payments
+Click to filter the queue</title><rect x="0" y="0" width="470" height="21" fill="transparent"/><text x="142" y="11" text-anchor="end">Short payment</text><rect class="m" x="150" y="0" width="230.0" height="15" rx="3" fill="var(--series)"/><text class="val" x="386.0" y="11">$9,055.84 (2)</text></g><g class="bar" data-role="exception" data-value="Refunded"><title>Refunded
+$7,129.08 awaiting review
+1 payment
+Click to filter the queue</title><rect x="0" y="21" width="470" height="21" fill="transparent"/><text x="142" y="32" text-anchor="end">Refunded</text><rect class="m" x="150" y="21" width="181.1" height="15" rx="3" fill="var(--series)"/><text class="val" x="337.1" y="32">$7,129.08 (1)</text></g><g class="bar" data-role="exception" data-value="Unidentified deposit"><title>Unidentified deposit
+$3,944.70 awaiting review
+3 payments
+Click to filter the queue</title><rect x="0" y="42" width="470" height="21" fill="transparent"/><text x="142" y="53" text-anchor="end">Unidentified deposit</text><rect class="m" x="150" y="42" width="100.2" height="15" rx="3" fill="var(--series)"/><text class="val" x="256.2" y="53">$3,944.70 (3)</text></g><g class="bar" data-role="exception" data-value="Partially refunded"><title>Partially refunded
+$3,531.88 awaiting review
+1 payment
+Click to filter the queue</title><rect x="0" y="63" width="470" height="21" fill="transparent"/><text x="142" y="74" text-anchor="end">Partially refunded</text><rect class="m" x="150" y="63" width="89.7" height="15" rx="3" fill="var(--series)"/><text class="val" x="245.7" y="74">$3,531.88 (1)</text></g><g class="bar" data-role="exception" data-value="Disputed"><title>Disputed
+$3,350.70 awaiting review
+1 payment
+Click to filter the queue</title><rect x="0" y="84" width="470" height="21" fill="transparent"/><text x="142" y="95" text-anchor="end">Disputed</text><rect class="m" x="150" y="84" width="85.1" height="15" rx="3" fill="var(--series)"/><text class="val" x="241.1" y="95">$3,350.70 (1)</text></g><g class="bar" data-role="exception" data-value="Reference conflict"><title>Reference conflict
+$2,082.08 awaiting review
+1 payment
+Click to filter the queue</title><rect x="0" y="105" width="470" height="21" fill="transparent"/><text x="142" y="116" text-anchor="end">Reference conflict</text><rect class="m" x="150" y="105" width="52.9" height="15" rx="3" fill="var(--series)"/><text class="val" x="208.9" y="116">$2,082.08 (1)</text></g><g class="bar" data-role="exception" data-value="Duplicate payment"><title>Duplicate payment
+$1,679.70 awaiting review
+1 payment
+Click to filter the queue</title><rect x="0" y="126" width="470" height="21" fill="transparent"/><text x="142" y="137" text-anchor="end">Duplicate payment</text><rect class="m" x="150" y="126" width="42.7" height="15" rx="3" fill="var(--series)"/><text class="val" x="198.7" y="137">$1,679.70 (1)</text></g><g class="bar" data-role="exception" data-value="Ambiguous"><title>Ambiguous
+$1,578.72 awaiting review
+1 payment
+Click to filter the queue</title><rect x="0" y="147" width="470" height="21" fill="transparent"/><text x="142" y="158" text-anchor="end">Ambiguous</text><rect class="m" x="150" y="147" width="40.1" height="15" rx="3" fill="var(--series)"/><text class="val" x="196.1" y="158">$1,578.72 (1)</text></g><g class="bar" data-role="exception" data-value="Low confidence"><title>Low confidence
+$1,152.00 awaiting review
+1 payment
+Click to filter the queue</title><rect x="0" y="168" width="470" height="21" fill="transparent"/><text x="142" y="179" text-anchor="end">Low confidence</text><rect class="m" x="150" y="168" width="29.3" height="15" rx="3" fill="var(--series)"/><text class="val" x="185.3" y="179">$1,152.00 (1)</text></g><g class="bar" data-role="exception" data-value="Overpayment"><title>Overpayment
+$903.20 awaiting review
+1 payment
+Click to filter the queue</title><rect x="0" y="189" width="470" height="21" fill="transparent"/><text x="142" y="200" text-anchor="end">Overpayment</text><rect class="m" x="150" y="189" width="22.9" height="15" rx="3" fill="var(--series)"/><text class="val" x="178.9" y="200">$903.20 (1)</text></g><g class="bar" data-role="exception" data-value="Partial payment"><title>Partial payment
+$757.35 awaiting review
+1 payment
+Click to filter the queue</title><rect x="0" y="210" width="470" height="21" fill="transparent"/><text x="142" y="221" text-anchor="end">Partial payment</text><rect class="m" x="150" y="210" width="19.2" height="15" rx="3" fill="var(--series)"/><text class="val" x="175.2" y="221">$757.35 (1)</text></g></svg></section><section class="zone" data-view="by_aging" data-kind="column_bars" style="left:63.333%;top:59.024%;width:36.667%;height:40.976%"><h3><span class="ord">4</span>Cash awaiting review by age</h3><svg viewBox="0 0 470 190" width="100%" role="img"><line x1="0" x2="470" y1="168" y2="168" stroke="var(--rule)"/><g class="bar" data-role="aging" data-value="0-3 days"><title>Waiting 0-3 days
+$28,935.61 awaiting review
+10 payments
+Click to filter the queue</title><rect x="0.0" y="0" width="156.66666666666666" height="190" fill="transparent"/><rect class="m" x="43.3" y="22.0" width="70.0" height="146.0" rx="3" fill="var(--series)"/><text class="val" x="78.3" y="17.0" text-anchor="middle">$28,935.61 (10)</text><text x="78.3" y="184" text-anchor="middle">0-3 days</text></g><g class="bar" data-role="aging" data-value="4-7 days"><title>Waiting 4-7 days
+$2,568.84 awaiting review
+2 payments
+Click to filter the queue</title><rect x="156.66666666666666" y="0" width="156.66666666666666" height="190" fill="transparent"/><rect class="m" x="200.0" y="155.0" width="70.0" height="13.0" rx="3" fill="var(--series)"/><text class="val" x="235.0" y="150.0" text-anchor="middle">$2,568.84 (2)</text><text x="235.0" y="184" text-anchor="middle">4-7 days</text></g><g class="bar" data-role="aging" data-value="8-14 days"><title>Waiting 8-14 days
+$3,660.80 awaiting review
+2 payments
+Click to filter the queue</title><rect x="313.3333333333333" y="0" width="156.66666666666666" height="190" fill="transparent"/><rect class="m" x="356.7" y="149.5" width="70.0" height="18.5" rx="3" fill="var(--series)"/><text class="val" x="391.7" y="144.5" text-anchor="middle">$3,660.80 (2)</text><text x="391.7" y="184" text-anchor="middle">8-14 days</text></g></svg></section></div>
+<div class="meta">
+<div class="card"><h2>Structure</h2><ul><li>Serves: Cash application / review analyst</li><li>Notice first: The ranked list of payments awaiting review, worst severity and oldest first</li>
+<li>Dominant view: Review queue (severity, then oldest) (action_table)</li>
+<li>Drill model: filter-to-list - Click an exception reason or aging bucket to filter the review queue to those payments.</li><li>Trade-off: Fast triage; overall matching performance shrinks to one number in the headline.</li>
+<li class="note">Canvas 1200×820 px (template size). Numbers in the zone titles give the reading order.</li></ul></div>
+<div class="card"><h2>Interactions offered</h2><ul><li>filter: Select reason -&gt; queue shows only it</li><li>filter: Select bucket -&gt; queue shows only it</li><li>tooltip: Payment detail on hover</li></ul><h2>Not offered (data missing)</h2><ul><li>Open the ERP invoice for a payment: not offered, data has no invoice_id field</li></ul></div>
+<div class="card"><h2>Reference patterns</h2><ul><li><a href="https://www.bigbookofdashboards.com/dashboards.html">Sales and Rank for Top 20 Products (Big Book of Dashboards, ch. 22)</a> - Steve Wexler, Jeffrey Shaffer, Andy Cotgreave (book authors; chapter designer credit unverified)<br><span class="note">why: pattern tags: action-queue, analyst, drill-down, ranked-bars, table-first; same audience type (operator); brief words: queue</span></li><li><a href="https://www.bigbookofdashboards.com/dashboards.html">Complaints Dashboard (Big Book of Dashboards, ch. 20)</a> - Steve Wexler, Jeffrey Shaffer, Andy Cotgreave (book authors; chapter designer credit unverified)<br><span class="note">why: pattern tags: action-queue, aging, drill-down, exception-list, operations; same audience type (operator)</span></li></ul></div>
+<div class='card'><h2>Brief asks the data cannot answer</h2><ul><li>drill from a payment into its ERP invoice: <b>no field for invoice_id in the data</b></li></ul></div>
+</div></div>
+<script type="application/json" id="tdb-metrics">{"design": "A", "fingerprint": "eb230e5d7698", "dataset_fingerprint": "4a408e2c06d73f56", "metrics": {"auto_match_rate": 0.7586, "auto_matched": 44, "cash_items": 58, "cash_usd": 210423.98, "open_ar_usd": 234775.85, "open_exceptions": 14, "review_items": 14, "review_usd": 35165.25, "unapplied_cash_usd": 23746.94}, "checks": {"queue:sum_amount": 35165.25, "by_reason:sum_amount": 35165.25, "by_aging:sum_amount": 35165.25}}</script>
+<script>
+(()=>{const sel={};const fb=document.getElementById('fb');
+function apply(){document.querySelectorAll('#queue tbody tr').forEach(tr=>{let ok=true;
+for(const[k,v]of Object.entries(sel)){if(tr.dataset[k]!==v)ok=false}tr.classList.toggle('hidden',!ok)});
+document.querySelectorAll('.bar[data-role]').forEach(g=>g.classList.toggle('sel',sel[g.dataset.role]===g.dataset.value));
+const parts=Object.entries(sel).map(([k,v])=>k+' = '+v);
+fb.innerHTML=parts.length?'Filtered: '+parts.join(', ')+' <button id="clr">clear</button>':'Click a reason or age bar to filter this queue.';
+const b=document.getElementById('clr');if(b)b.onclick=()=>{for(const k in sel)delete sel[k];apply()}}
+document.querySelectorAll('.bar[data-role]').forEach(g=>g.addEventListener('click',()=>{const k=g.dataset.role;
+sel[k]=sel[k]===g.dataset.value?undefined:g.dataset.value;if(!sel[k])delete sel[k];apply()}));apply()})();
+</script>
+<script>
+(()=>{const tip=document.createElement('div');tip.className='tip';tip.setAttribute('role','tooltip');document.body.appendChild(tip);
+document.querySelectorAll('svg title').forEach(t=>{const p=t.parentNode;if(p.tagName!=='svg'){p.dataset.tip=t.textContent;t.remove()}});
+document.querySelectorAll('[title]').forEach(e=>{e.dataset.tip=e.getAttribute('title');e.removeAttribute('title')});
+document.addEventListener('pointermove',e=>{const el=e.target.closest&&e.target.closest('[data-tip]');
+if(!el){tip.style.opacity=0;return}tip.textContent=el.dataset.tip;tip.style.opacity=1;
+const r=tip.getBoundingClientRect();let x=e.clientX+14,y=e.clientY+14;
+if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;
+tip.style.left=x+'px';tip.style.top=y+'px'});document.addEventListener('pointerleave',()=>tip.style.opacity=0)})();
+</script></body></html>

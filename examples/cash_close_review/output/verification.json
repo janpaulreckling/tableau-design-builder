@@ -1,0 +1,32 @@
+{
+ "ok": true,
+ "problems": [],
+ "metrics": {
+  "auto_match_rate": 0.7586,
+  "auto_matched": 44,
+  "cash_items": 58,
+  "cash_usd": 210423.98,
+  "open_ar_usd": 234775.85,
+  "open_exceptions": 14,
+  "review_items": 14,
+  "review_usd": 35165.25,
+  "unapplied_cash_usd": 23746.94
+ },
+ "checks": {
+  "A": {
+   "queue:sum_amount": 35165.25,
+   "by_reason:sum_amount": 35165.25,
+   "by_aging:sum_amount": 35165.25
+  },
+  "B": {
+   "status_split:sum_amount": 210423.98,
+   "status_split:count": 58,
+   "top_open:top5_amount": 23947.36
+  },
+  "C": {
+   "matrix:count": 58,
+   "matrix:sum_amount": 210423.98,
+   "exc_by_tier:count": 14
+  }
+ }
+}

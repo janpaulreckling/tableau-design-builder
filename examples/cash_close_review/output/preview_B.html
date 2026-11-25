@@ -1,0 +1,81 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>B · Close status brief</title>
+<style>
+:root{color-scheme:light;--bg:#f4f3ef;--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;
+--rule:#e4e2dc;--series:#2a78d6;--seriesSoft:#cde2fb;--good:#0ca30c;--warning:#fab219;--serious:#ec835a;
+--critical:#d03b3b;--accent:#2a78d6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#111110;
+--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#8f8e86;--rule:#2e2e2b;--series:#3987e5;
+--seriesSoft:#1c3a5e;--accent:#3987e5}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#111110;--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;
+--muted:#8f8e86;--rule:#2e2e2b;--series:#3987e5;--seriesSoft:#1c3a5e;--accent:#3987e5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);
+font:13px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+.wrap{max-width:1232px;margin:0 auto;padding:16px}
+.label{display:inline-block;font:600 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.04em;
+padding:5px 8px;border-radius:4px;border:1px solid var(--rule);background:var(--surface);color:var(--ink2);margin-right:6px}
+.label.warn{border-color:var(--critical);color:var(--critical)}
+.canvas{position:relative;width:100%;aspect-ratio:1200/820;background:var(--surface);border:1px solid var(--rule);
+border-radius:6px;margin-top:10px;overflow:hidden}
+.zone{position:absolute;padding:10px 14px;overflow:auto;border-top:1px solid var(--rule)}
+.zone.first{border-top:0}
+.zone h3{margin:0 0 6px;font-size:12px;font-weight:600;color:var(--ink2);text-transform:none}
+.zone .ord{font:600 10px ui-monospace,monospace;color:var(--muted);margin-right:6px}
+.hdr{position:absolute;left:0;top:0;width:100%;height:6.83%;padding:10px 14px;display:flex;
+align-items:baseline;gap:12px;border-bottom:1px solid var(--rule)}
+.hdr h1{font-size:17px;margin:0}.hdr .q{color:var(--ink2)}
+.kpis{display:flex;gap:28px;align-items:flex-end;height:100%}
+.kpi .v{font-size:24px;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.1}
+.kpi .l{color:var(--ink2);font-size:12px}.kpi .p{color:var(--muted);font-size:10px}
+.kpi.small .v{font-size:17px}
+.kpis.strip{align-items:center;flex-wrap:wrap;gap:22px}.tiers{font-size:12px;color:var(--ink2)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th{font-weight:600;color:var(--ink2);text-align:left;border-bottom:1px solid var(--rule);padding:4px 6px;
+position:sticky;top:0;background:var(--surface)}
+td{padding:3px 6px;border-bottom:1px solid var(--rule)}td.n,th.n{text-align:right}
+tr.hidden{display:none}tr.hl td{background:var(--seriesSoft)}tr.dim td{opacity:.35}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:12px}
+.dot{width:9px;height:9px;border-radius:2px;display:inline-block}
+svg text{fill:var(--ink2);font-size:11px}svg .val{fill:var(--ink);font-weight:600}
+.bar{cursor:pointer}.bar:hover rect.m{opacity:.8}.bar.sel rect.m{stroke:var(--ink);stroke-width:2}
+.cell{cursor:pointer}.cell.sel rect{stroke:var(--ink);stroke-width:2.5}
+.headline{font-size:17px;line-height:1.35;max-width:1050px}.headline b{font-weight:650}
+.note{color:var(--muted);font-size:11px}
+.filterbar{font-size:11px;color:var(--ink2);margin-bottom:4px;min-height:14px}
+.filterbar button{font:inherit;border:1px solid var(--rule);background:var(--surface);color:var(--ink);
+border-radius:4px;padding:1px 6px;cursor:pointer}
+.legend{display:flex;gap:14px;margin:4px 0 8px;flex-wrap:wrap}
+.meta{margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:12px}
+.card h2{font-size:13px;margin:0 0 6px}.card ul{margin:0;padding-left:18px}
+a{color:var(--accent)}
+td.ref{font:12px ui-monospace,Menlo,monospace;color:var(--ink2)}
+#ctx td{padding:2px 6px}
+.tip{position:fixed;pointer-events:none;z-index:10;background:var(--ink);color:var(--surface);padding:6px 9px;
+border-radius:5px;font-size:12px;line-height:1.4;white-space:pre-line;max-width:300px;opacity:0}
+@media (max-width:760px){.canvas{aspect-ratio:auto;height:auto}.zone,.hdr{position:static;width:auto!important;
+height:auto!important}}
+</style></head><body><div class="wrap">
+<div><span class="label">HTML PREVIEW</span><span class="label warn">TABLEAU RENDERING: UNVERIFIED</span><span class="label">Design B</span><span class="label">Northwind Outfitters - November 2026 cash reconciliation</span></div>
+<div class="canvas" data-design="B"><div class="hdr"><h1>Close status brief</h1><span class="q">Can we sign off the close, and what is still open?</span></div>
+<section class="zone first" data-view="headline" data-kind="headline" style="left:0.000%;top:6.829%;width:100.000%;height:10.244%"><h3><span class="ord">1</span>Close verdict</h3><div class="headline"><b>Not ready to sign off:</b> <span class="num" data-metric="auto_matched" data-value="44" title="Auto-matched payments&#10;Recomputed from 58 item rows&#10;Matches the pipeline summary (auto_matched_items)">44</span> of <span class="num" data-metric="cash_items" data-value="58" title="Payments in period&#10;Recomputed from 58 item rows&#10;Matches the pipeline summary (cash_items)">58</span> payments (83% of cash) matched automatically; <span class="num" data-metric="review_usd" data-value="35165.25" title="Cash awaiting review&#10;Recomputed from 58 item rows&#10;Matches the pipeline summary (cash_needing_review_usd)">$35,165.25</span> across <span class="num" data-metric="review_items" data-value="14" title="Payments awaiting review&#10;Recomputed from 58 item rows">14</span> payments still needs a decision.</div></section><section class="zone" data-view="kpi_close" data-kind="kpi_band" style="left:0.000%;top:17.073%;width:100.000%;height:11.707%"><h3><span class="ord">2</span>Close KPIs</h3><div class="kpis"><div class="kpi"><div class="v"><span class="num" data-metric="cash_usd" data-value="210423.98" title="Cash received&#10;Recomputed from 58 item rows&#10;Matches the pipeline summary (cash_usd)">$210,423.98</span></div><div class="l">Cash received</div><div class="p">recomputed from items</div></div><div class="kpi"><div class="v"><span class="num" data-metric="auto_match_rate" data-value="0.7586" title="Auto-match rate&#10;Recomputed from 58 item rows&#10;Matches the pipeline summary (auto_match_rate)">75.9%</span></div><div class="l">Auto-match rate</div><div class="p">recomputed from items</div></div><div class="kpi"><div class="v"><span class="num" data-metric="review_usd" data-value="35165.25" title="Cash awaiting review&#10;Recomputed from 58 item rows&#10;Matches the pipeline summary (cash_needing_review_usd)">$35,165.25</span></div><div class="l">Cash awaiting review</div><div class="p">recomputed from items</div></div><div class="kpi"><div class="v"><span class="num" data-metric="open_ar_usd" data-value="234775.85" title="Open AR&#10;Reported by the pipeline summary&#10;Not re-derivable from item rows">$234,775.85</span></div><div class="l">Open AR</div><div class="p">reported by pipeline</div></div><div class="kpi"><div class="v"><span class="num" data-metric="unapplied_cash_usd" data-value="23746.94" title="Unapplied cash&#10;Reported by the pipeline summary&#10;Not re-derivable from item rows">$23,746.94</span></div><div class="l">Unapplied cash</div><div class="p">reported by pipeline</div></div></div></section><section class="zone" data-view="status_split" data-kind="part_to_whole" style="left:0.000%;top:28.780%;width:100.000%;height:26.098%"><h3><span class="ord">3</span>Where the cash stands</h3><div class="legend"><span class="chip"><span class="dot" style="background:var(--good)"></span>✓ Auto-matched</span><span class="chip"><span class="dot" style="background:var(--warning)"></span>! Matched, needs review</span><span class="chip"><span class="dot" style="background:var(--serious)"></span>× Unmatched</span></div><svg viewBox="0 0 1150 120" width="100%" role="img"><text x="0" y="8">Share of cash</text><g><title>Auto-matched&#10;44 payments · $175,258.73&#10;83.3% of cash</title><rect x="0.0" y="14" width="952.5" height="34" rx="3" fill="var(--good)"/><text class="val" x="8.0" y="36" style="fill:#0b0b0b">83% · $175,258.73</text></g><g><title>Matched, needs review&#10;5 payments · $16,448.71&#10;7.8% of cash</title><rect x="954.5" y="14" width="87.6" height="34" rx="3" fill="var(--warning)"/><text class="val" x="962.5" y="36" style="fill:#0b0b0b">8%</text></g><g><title>Unmatched&#10;9 payments · $18,716.54&#10;8.9% of cash</title><rect x="1044.1" y="14" width="99.9" height="34" rx="3" fill="var(--serious)"/><text class="val" x="1052.1" y="36" style="fill:#0b0b0b">9%</text></g><text x="0" y="64">Share of payments</text><g><title>Auto-matched&#10;44 payments · $175,258.73&#10;75.9% of payments</title><rect x="0.0" y="70" width="867.4" height="34" rx="3" fill="var(--good)"/><text class="val" x="8.0" y="92" style="fill:#0b0b0b">76% · 44</text></g><g><title>Matched, needs review&#10;5 payments · $16,448.71&#10;8.6% of payments</title><rect x="869.4" y="70" width="96.8" height="34" rx="3" fill="var(--warning)"/><text class="val" x="877.4" y="92" style="fill:#0b0b0b">9% · 5</text></g><g><title>Unmatched&#10;9 payments · $18,716.54&#10;15.5% of payments</title><rect x="968.2" y="70" width="175.8" height="34" rx="3" fill="var(--serious)"/><text class="val" x="976.2" y="92" style="fill:#0b0b0b">16% · 9</text></g></svg></section><section class="zone" data-view="top_open" data-kind="top_n_table" style="left:0.000%;top:54.878%;width:100.000%;height:35.366%"><h3><span class="ord">4</span>Five largest open items</h3><p class="note">These five items are 68% of the <span class="num" data-metric="review_usd" data-value="35165.25" title="Cash awaiting review&#10;Recomputed from 58 item rows&#10;Matches the pipeline summary (cash_needing_review_usd)">$35,165.25</span> awaiting review.</p><table><thead><tr><th>Customer</th><th>Status</th><th>Reason</th><th class="n">Amount</th><th class="n">Age</th></tr></thead><tbody><tr><td>(no payer name)</td><td><span class="chip"><span class="dot" style="background:var(--serious)"></span>× Unmatched</span></td><td>Short payment</td><td class="n">$7,737.00</td><td class="n">0d</td></tr><tr><td>Great Lakes Adventure Gear</td><td><span class="chip"><span class="dot" style="background:var(--warning)"></span>! Matched, needs review</span></td><td>Refunded</td><td class="n">$7,129.08</td><td class="n">0d</td></tr><tr><td>Sierra Summit Sports</td><td><span class="chip"><span class="dot" style="background:var(--warning)"></span>! Matched, needs review</span></td><td>Partially refunded</td><td class="n">$3,531.88</td><td class="n">0d</td></tr><tr><td>Chesapeake Kayak Outfitters</td><td><span class="chip"><span class="dot" style="background:var(--warning)"></span>! Matched, needs review</span></td><td>Disputed</td><td class="n">$3,350.70</td><td class="n">0d</td></tr><tr><td>(no payer name)</td><td><span class="chip"><span class="dot" style="background:var(--serious)"></span>× Unmatched</span></td><td>Unidentified deposit</td><td class="n">$2,198.70</td><td class="n">2d</td></tr></tbody></table></section><section class="zone" data-view="footnote" data-kind="footnote" style="left:0.000%;top:90.244%;width:100.000%;height:9.756%"><h3><span class="ord">5</span>Definitions &amp; provenance</h3><p class="note">Recomputed from 58 item rows and reconciled to the pipeline summary: payments, cash, auto-match, review cash, exceptions. Reported by the pipeline (not re-derivable): Open AR, Unapplied cash. Not shown (data missing): 1 brief ask(s), see below.</p></section></div>
+<div class="meta">
+<div class="card"><h2>Structure</h2><ul><li>Serves: Controller / CFO</li><li>Notice first: A one-sentence close verdict over the share of cash by status</li>
+<li>Dominant view: Where the cash stands (part_to_whole)</li>
+<li>Drill model: static-summary - No filtering: a fixed top-5 list and hover tooltips; the page reads the same for everyone.</li><li>Trade-off: Readable in two minutes, but an analyst cannot work the queue from it.</li>
+<li class="note">Canvas 1200×820 px (template size). Numbers in the zone titles give the reading order.</li></ul></div>
+<div class="card"><h2>Interactions offered</h2><ul><li>tooltip: Count and cash per status</li><li>tooltip: Reason and age on hover</li></ul></div>
+<div class="card"><h2>Reference patterns</h2><ul><li><a href="https://www.bigbookofdashboards.com/dashboards.html">Executive Summary: Are We on Pace to Reach Our Goals? (Big Book of Dashboards, ch. 7)</a> - Steve Wexler, Jeffrey Shaffer, Andy Cotgreave (book authors; chapter designer credit unverified)<br><span class="note">why: pattern tags: bullet-chart, executive, kpi-band, period-comparison, status-distribution, summary; same audience type (executive)</span></li><li><a href="https://www.flerlagetwins.com/2026/09/2-methods-for-creating-kpi-cards-that.html">Superstore KPI Dashboard (2 Methods for Creating KPI Cards)</a> - Kevin Flerlage (original); rebuild screenshot by Klaus Schulte (PowerKPIs)<br><span class="note">why: pattern tags: executive, kpi-band, period-comparison, summary; same audience type (executive)</span></li></ul></div>
+<div class='card'><h2>Brief asks the data cannot answer</h2><ul><li>drill from a payment into its ERP invoice: <b>no field for invoice_id in the data</b></li></ul></div>
+</div></div>
+<script type="application/json" id="tdb-metrics">{"design": "B", "fingerprint": "b1841aeeca98", "dataset_fingerprint": "4a408e2c06d73f56", "metrics": {"auto_match_rate": 0.7586, "auto_matched": 44, "cash_items": 58, "cash_usd": 210423.98, "open_ar_usd": 234775.85, "open_exceptions": 14, "review_items": 14, "review_usd": 35165.25, "unapplied_cash_usd": 23746.94}, "checks": {"status_split:sum_amount": 210423.98, "status_split:count": 58, "top_open:top5_amount": 23947.36}}</script>
+<script>
+(()=>{const tip=document.createElement('div');tip.className='tip';tip.setAttribute('role','tooltip');document.body.appendChild(tip);
+document.querySelectorAll('svg title').forEach(t=>{const p=t.parentNode;if(p.tagName!=='svg'){p.dataset.tip=t.textContent;t.remove()}});
+document.querySelectorAll('[title]').forEach(e=>{e.dataset.tip=e.getAttribute('title');e.removeAttribute('title')});
+document.addEventListener('pointermove',e=>{const el=e.target.closest&&e.target.closest('[data-tip]');
+if(!el){tip.style.opacity=0;return}tip.textContent=el.dataset.tip;tip.style.opacity=1;
+const r=tip.getBoundingClientRect();let x=e.clientX+14,y=e.clientY+14;
+if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;
+tip.style.left=x+'px';tip.style.top=y+'px'});document.addEventListener('pointerleave',()=>tip.style.opacity=0)})();
+</script></body></html>
