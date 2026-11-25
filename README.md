@@ -9,6 +9,55 @@ builder stops nudging the same layout.
 Demo: the November close of the sibling project `~/vibecode/cash-reconciliation-engine`
 (58 payments, $210,423.98).
 
+**See input vs. output without installing anything:** [`examples/`](examples/README.md) holds the brief,
+the CSVs, the three HTML previews and the generated `.twb` from one real run.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph IN["1 · Input"]
+        direction TB
+        B["Dashboard brief<br/>briefs/*.yaml"]
+        D["CSV export<br/>cash items + close totals"]
+        C["Data contract<br/>datasets/*.yaml"]
+        T["Owned Tableau template<br/>close.twb"]
+    end
+
+    subgraph PROC["2 · Processing"]
+        direction TB
+        P1["Read the brief<br/>audience + capability check"]
+        P2["Load data, derive KPIs<br/>from the item rows"]
+        P3["Generate 3 designs<br/>A queue · B status · C diagnostics"]
+        P4["Recommend one<br/>or the user picks"]
+        P1 --> P2 --> P3 --> P4
+    end
+
+    subgraph QA["3 · QA Check"]
+        direction TB
+        Q1["KPIs reconcile to<br/>control totals, to the cent"]
+        Q2["Every chart total ties<br/>across all previews"]
+        Q3["Designs structurally distinct<br/>no recoloured clones"]
+        Q4["Headless .twb checks<br/>XML, zones, overlaps, bounds"]
+        Q1 --> Q2 --> Q3 --> Q4
+    end
+
+    subgraph OUT["4 · Tableau Output"]
+        direction TB
+        O1["compare.html<br/>+ 3 HTML previews"]
+        O2["Working copy .twb<br/>dashboard layout rebuilt"]
+        O3["handoff.md<br/>sheet map, actions, checklist"]
+        O1 --> O2 --> O3
+    end
+
+    IN --> PROC --> QA -->|pass| OUT
+    QA -.->|reconciliation or<br/>distinctness fails| X["Job stops<br/>no output written"]
+```
+
+A failed reconciliation or distinctness check stops the job before any preview is written. The
+headless `.twb` checks are reported as PASSED or FAILED at the top of `handoff.md`. If the real export is missing,
+the run falls back to a synthetic fixture and every page is labelled **DEMO FIXTURE**.
+
 ## Quickstart
 
 ```bash
