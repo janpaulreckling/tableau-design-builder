@@ -13,3 +13,6 @@ work/
 *.pem
 *.key
 credentials*.json
+
+# Tableau autosave/recovery files
+*.twbr
