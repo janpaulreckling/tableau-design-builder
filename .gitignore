@@ -5,3 +5,11 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 work/
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials*.json
