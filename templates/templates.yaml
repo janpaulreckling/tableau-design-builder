@@ -1,0 +1,24 @@
+# Template library: curated .twb blueprints, one per business use case.
+# Matching reads the header of the dataset's item CSV. A template qualifies only when every
+# `required` column is present; among qualifying templates the one covering more `optional`
+# columns wins. `expected_values` are checked too: a column whose values never match the ones
+# the template's calculations compare against produces a warning, because the charts would be empty.
+# `known_values` lists the values the template styles; a value outside that list produces a warning.
+templates:
+  finance_close:
+    file: finance_close.twb
+    use_case: Month-end cash reconciliation close (finance operations)
+    audience: Controller, cash application team
+    dashboard: Close dashboard
+    data_file: cash_items.csv
+    kpis: [auto-match rate vs 85% target, cash received, items awaiting review, cash awaiting review]
+    required: [source_id, amount_usd, customer, status, match_tier, exception_reason, age_days, aging_bucket]
+    optional: [source, cash_date, exception_code, severity, as_of_date]
+    expected_values:
+      status: [Auto-matched, "Matched, needs review", Unmatched]
+    known_values:  # values the template colours and orders; anything else gets Tableau's default palette
+      aging_bucket: [0-3 days, 4-7 days, 8-14 days, 15-30 days, 30+ days, 15+ days]
+    design:
+      layout: KPI cards across the top, one full-width chart, two detail charts below (F-pattern)
+      palette: muted slate; burnt orange #D9531E is the only accent and marks what needs action
+      source: recipes/close_v9.py (close_v9 layout, recoloured; regenerate with that recipe)

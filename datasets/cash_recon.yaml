@@ -37,7 +37,6 @@ metrics:
   open_exceptions:   {label: Open exceptions,     unit: count, derive: count_exceptions,       reconcile_with: open_exceptions}
   open_ar_usd:       {label: Open AR,             unit: usd,   source_reported: open_ar_usd}
   unapplied_cash_usd: {label: Unapplied cash,     unit: usd,   source_reported: unapplied_cash_usd}
-tableau_template:
-  path: ~/vibecode/cash-reconciliation-engine/bi/close.twb
-  permission: "Owned by the user (built for their own cash-reconciliation-engine project)."
-  dashboard: Close dashboard
+# The Tableau workbook comes from the template library (templates/templates.yaml), matched on the
+# items CSV header. A `tableau_template: {path, dashboard, permission}` block here would pin a
+# specific workbook instead (the tests use that to pin fixtures/close_v8.twb).

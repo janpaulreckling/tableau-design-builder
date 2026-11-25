@@ -4,6 +4,11 @@ Base: close.twb at commit 5781632 of cash-reconciliation-engine (it still has th
 'Match rate by tier', the viz-in-tooltip sheet and the open-items panel). Read via `git show`;
 the recon repo is never written. Output: work/v9/close_v9.twb (data path made absolute).
 
+Also writes templates/finance_close.twb, the reusable blueprint for the template library: same layout,
+recoloured to a muted slate palette with one accent (burnt orange = needs action), dataset-specific
+text (client, month, counts) made generic, and the text connection pointed at '.' so the workbook
+reads its CSV from whatever folder it is copied into.
+
 Run: uv run python recipes/close_v9.py
 """
 
@@ -34,6 +39,29 @@ C_AUTO, C_REVIEW, C_UNM = "#1D4ED8", "#64748B", "#D95F02"
 C_AGE = {"0-3 days": "#CCA0FD", "4-7 days": "#B07BE6", "8-14 days": "#915DC5", "15+ days": "#5F3487"}
 C_SLA = "#DC2626"  # "Past 7d SLA" tag text: a status warning, independent of the aging ramp
 REVIEW_STATUSES = ["Matched, needs review", "Unmatched"]
+
+# Template palette: muted slate, one accent. Colour only marks what needs action.
+TEMPLATE_OUT = ROOT / "templates" / "finance_close.twb"
+ACCENT = "#D9531E"
+SLATE = "#334155"
+TEMPLATE_RECOLOR = {C_AUTO: SLATE, C_UNM: ACCENT, C_SLA: ACCENT, "#B91C1C": ACCENT, "#15803D": SLATE}
+# Every aging bucket a dataset may carry, in reading order: the contract's aging_order
+# (datasets/cash_recon.yaml) plus v9's legacy "15+ days". A bucket missing here would be drawn in
+# Tableau's default palette and sorted alphabetically, so the list is written out in full.
+# Past the 7-day SLA = accent; inside the SLA = two grays.
+TEMPLATE_AGE = {"0-3 days": "#CBD5E1", "4-7 days": "#94A3B8", "8-14 days": ACCENT, "15-30 days": ACCENT,
+                "30+ days": ACCENT, "15+ days": ACCENT}
+TEMPLATE_TEXT = [  # (v9 text, generic text): every pair must hit, so a recipe change cannot slip through
+    ("Cash Reconciliation · November 2026 Close", "Cash Reconciliation · Period Close"),
+    ("Northwind Outfitters · Stripe &amp; bank receipts vs. ERP invoices · as of Nov 17, 2026 · Click any bar to filter",
+     "Card payments &amp; bank receipts vs. ERP invoices · Click any bar to filter"),
+    ("Share of all 58 November payments by match tier and outcome", "Share of all payments in the period by match tier and outcome"),
+    ("Open items · 14 payments waiting for review", "Open items · payments waiting for review"),
+    ("View 14 Open Items", "View Open Items"),
+    ("of all November payments", "of all payments in the period"),  # tooltips inherited from the base
+    (", November 2026 close", ", period close"),
+    ("Where November&apos;s cash went", "Where the period&apos;s cash went"),  # 'Cash waterfall' sheet title
+]
 Q = "&quot;"
 KPI_SHEETS = "KPI rate,KPI rate bar,KPI payments,KPI review,KPI cash"
 
@@ -365,6 +393,40 @@ def main() -> None:
     for k, v in report.items():
         print(f"{k:34} {v}")
     print(f"written {OUT}")
+
+    tpl = to_template(text)
+    TEMPLATE_OUT.parent.mkdir(parents=True, exist_ok=True)
+    TEMPLATE_OUT.write_text(tpl, encoding="utf-8")
+    # no_hidden_zones is informational here: the open-items panel is hidden on purpose behind the
+    # "View Open Items" toggle button (zone 43), exactly as in v9.
+    info = ("floating_zones", "canvas_px", "actions_all_fields_left", "calcs_added", "no_hidden_zones")
+    bad = {k: v for k, v in checks(tpl).items() if v is not True and k not in info}
+    if bad:
+        raise SystemExit(f"template checks failed: {bad}")
+    print(f"written {TEMPLATE_OUT}")
+
+
+def to_template(text: str) -> str:
+    """v9 -> reusable blueprint: one accent colour, generic text, relative data path."""
+    for old, new in TEMPLATE_TEXT:
+        if old not in text:
+            raise SystemExit(f"template text not found in v9: {old!r}")
+        text = text.replace(old, new)
+    for old, new in TEMPLATE_RECOLOR.items():
+        text = re.sub(re.escape(old), new, text, flags=re.I)
+    # aging: rewrite each colour encoding and the manual sort with the full bucket list
+    maps = "".join(f"<map to='{col}'><bucket>{Q}{b}{Q}</bucket></map>" for b, col in TEMPLATE_AGE.items())
+    text, n_enc = re.subn(r"(<encoding attr='color' field='[^']*none:aging_bucket:nk\]' type='palette'>).*?(</encoding>)",
+                          lambda m: m.group(1) + maps + m.group(2), text, flags=re.S)
+    order = "".join(f"<bucket>{Q}{b}{Q}</bucket>" for b in TEMPLATE_AGE)
+    text, n_sort = re.subn(r"(<sort class='manual' column='[^']*none:aging_bucket:nk\]' direction='ASC'><dictionary>).*?(</dictionary>)",
+                           lambda m: m.group(1) + order + m.group(2), text, flags=re.S)
+    if n_enc == 0 or n_sort == 0:
+        raise SystemExit(f"template: aging encodings={n_enc} sorts={n_sort}; expected both")
+    text, n = re.subn(r"(<connection class='textscan' directory=')[^']*(')", r"\1.\2", text)
+    if n == 0:
+        raise SystemExit("template: no text-file connection found")
+    return text
 
 
 def checks(text: str) -> dict[str, object]:

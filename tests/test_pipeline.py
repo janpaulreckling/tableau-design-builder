@@ -35,8 +35,8 @@ def v8_dataset(tmp_path: Path) -> Path:
     template in cash-reconciliation-engine moves on (v9 is a different layout), so these tests
     pin the v8 copy instead of following it.
     """
-    cfg = D.load_config(DATASET)
-    text = DATASET.read_text().replace(cfg["tableau_template"]["path"], str(ROOT / "fixtures" / "close_v8.twb"))
+    text = DATASET.read_text() + (f"tableau_template:\n  path: {ROOT / 'fixtures' / 'close_v8.twb'}\n"
+                                  "  permission: test fixture\n  dashboard: Close dashboard\n")
     text = text.replace("fallback_source: fixtures/demo_cash", f"fallback_source: {ROOT / 'fixtures' / 'demo_cash'}")
     p = tmp_path / "datasets" / "cash_recon_v8.yaml"
     p.parent.mkdir(parents=True, exist_ok=True)
@@ -215,20 +215,19 @@ def test_background_job_completes_detached() -> None:
     assert (d / "compare.html").exists() and (d / "job.log").exists()
 
 
-def test_auto_mode_builds_handoff_and_never_touches_template() -> None:
-    tpl = paths.resolve(D.load_config(DATASET)["tableau_template"]["path"])
-    if not tpl.exists():
-        pytest.skip("owned template not present on this machine")
+def test_auto_mode_delivers_matched_template_and_never_touches_it() -> None:
+    tpl = ROOT / "templates" / "finance_close.twb"
     before = hashlib.sha256(tpl.read_bytes()).hexdigest()
     d = run_job("cash_recon_executive.yaml", mode="auto")
     st = jobs.read_status(d)
-    assert st["state"] == "handoff_ready" and st["chosen"] == "B"
+    assert st["state"] == "handoff_ready" and st["chosen"] == "template"
     assert st["tableau_rendering"] == "UNVERIFIED"
-    md = (d / "tableau" / "handoff.md").read_text()
-    assert "UNVERIFIED" in md and "Sheet mapping" in md and "Preserved calculations" in md
+    an = json.loads((d / "analysis.json").read_text())
+    assert an["template"]["name"] == "finance_close" and an["template"]["chosen_by"] == "auto"
     hj = json.loads((d / "tableau" / "handoff.json").read_text())
+    assert hj["validation"]["ok"], hj["validation_summary"]
     assert Path(hj["working_copy"]).exists() and Path(hj["working_copy"]) != tpl
-    assert len(hj["preserved_calculations"]) > 0
+    assert "UNVERIFIED" in (d / "tableau" / "handoff.md").read_text()
     assert hashlib.sha256(tpl.read_bytes()).hexdigest() == before
 
 

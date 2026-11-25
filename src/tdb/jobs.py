@@ -26,6 +26,7 @@ from . import brief as B
 from . import data as D
 from . import designs as G
 from . import paths, references, render
+from . import templates as TL
 
 STEPS = ["references", "data", "designs", "previews", "verify"]
 
@@ -71,13 +72,15 @@ def log(d: Path, msg: str) -> None:
 
 
 def submit(brief_path: Path, dataset_path: Path, mode: str = "compare", force_fixture: bool = False,
-           foreground: bool = False) -> str:
+           foreground: bool = False, template: str | None = None) -> str:
+    if template and template not in TL.load_manifest():
+        raise SystemExit(f"unknown template '{template}'; available: {', '.join(sorted(TL.load_manifest()))}")
     job_id = new_job_id()
     d = paths.jobs_dir() / job_id
     d.mkdir(parents=True)
     shutil.copy(brief_path, d / "brief.yaml")  # the brief travels with the job; data stays in place
     req = {"brief": str(brief_path.resolve()), "dataset": str(dataset_path.resolve()), "mode": mode,
-           "force_fixture": force_fixture}
+           "force_fixture": force_fixture, "template": template}
     (d / "request.json").write_text(json.dumps(req, indent=1))
     write_status(d, job_id=job_id, state="queued", mode=mode, step=None, submitted_at=time.time())
     if foreground:
@@ -158,6 +161,16 @@ def run(d: Path) -> None:
         log(d, f"data: {len(vd.items)} items from {vd.source_dir} fixture={vd.is_fixture} issues={vd.issues}")
         analysis = asdict(ba) | {"data_source": str(vd.source_dir), "is_fixture": vd.is_fixture,
                                  "dataset_fingerprint": vd.fingerprint}
+        # template match: which blueprint fits the detected CSV columns (or the --template override)
+        items_csv = vd.source_dir / D.load_config(Path(req["dataset"]))["tables"]["items"]
+        try:
+            tm = TL.match(items_csv, req.get("template"))
+        except TL.TemplateError as exc:
+            analysis["template"] = {"error": str(exc)}
+            (d / "analysis.json").write_text(json.dumps(analysis, indent=1, default=str))
+            raise RuntimeError(f"template match failed: {exc}") from exc
+        analysis["template"] = tm.to_dict()
+        log(d, f"template: {tm.name} ({tm.chosen_by}) warnings={tm.warnings}")
         (d / "analysis.json").write_text(json.dumps(analysis, indent=1, default=str))
         _check_cancel(d)
 
@@ -204,13 +217,13 @@ def run(d: Path) -> None:
         chosen = None
         if req["mode"] == "auto":
             from . import handoff
-            handoff.build(d, rec.key, auto=True)
-            chosen, state = rec.key, "handoff_ready"
+            handoff.build_native(d)  # the matched template's own layout is the deliverable
+            chosen, state = "template", "handoff_ready"
         write_status(d, state=state, step=None, finished_at=time.time(), timings=timings,
                      recommended=rec.key, chosen=chosen, recommendation=rec.sentence)
         log(d, f"done state={state} total={timings['total']:.3f}s")
-        sent = notify("Tableau Design Builder",
-               f"Job {d.name}: {'handoff for ' + rec.key if chosen else 'previews ready, recommended ' + rec.key}")
+        what = f"workbook from template {analysis['template']['name']}" if chosen else f"previews ready, recommended {rec.key}"
+        sent = notify("Tableau Design Builder", f"Job {d.name}: {what}")
         log(d, f"cmux notification sent={sent}")
     except Cancelled:
         write_status(d, state="cancelled", finished_at=time.time())

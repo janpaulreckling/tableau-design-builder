@@ -6,10 +6,11 @@ For each example it runs one auto-mode job in this process (same code path as `t
 then copies:
   input/   the brief and the CSVs the job actually read
   output/  the three HTML previews, compare page, design/analysis/verification JSON,
-           and tableau/ = the generated .twb, its handoff spec, and the CSV(s) it opens
+           and tableau/ = the workbook built from the matched template, its handoff, and the CSV(s) it opens
 Machine-specific absolute paths are rewritten to repo-relative ones, and the workbook's
 text connection points at '.' (the CSVs sit next to it), so the folder opens on any machine.
-Fails if the job fell back to the synthetic demo fixture or a headless workbook check failed.
+Fails if the job fell back to the synthetic demo fixture or the shipped workbook fails validation
+(src/tdb/twb_validate.py, including the portable-path check).
 """
 
 from __future__ import annotations
@@ -21,7 +22,7 @@ import sys
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-from tdb import jobs, paths
+from tdb import jobs, paths, twb_validate
 
 ROOT = paths.ROOT
 DATASET = ROOT / "datasets" / "cash_recon.yaml"
@@ -48,7 +49,6 @@ def build(name: str, brief: Path) -> Path:
     if analysis["is_fixture"]:
         sys.exit(f"{name}: job used the synthetic demo fixture; the real export is missing")
     data_dir = Path(analysis["data_source"])
-    handoff = json.loads((job / "tableau" / "handoff.json").read_text())
 
     dest = ROOT / "examples" / name
     shutil.rmtree(dest, ignore_errors=True)
@@ -78,11 +78,10 @@ def build(name: str, brief: Path) -> Path:
     for f in sorted({c.get("filename", "") for c in root.iter("connection") if c.get("class") == "textscan"}):
         shutil.copy(data_dir / f, dest / "output" / "tableau" / f)  # the CSVs the workbook opens sit next to it
 
-    checks = handoff.get("layout_build", {}).get("checks") or {}
-    failed = [k for k, v in checks.items() if v is False]
-    if not checks or failed:
-        sys.exit(f"{name}: headless workbook checks failed: {failed}")
-    print(f"{name}: design {status['chosen']} -> {dest.relative_to(ROOT)} (job {job_id})")
+    result = twb_validate.validate(dest / "output" / "tableau" / twb_src.name, portable=True)
+    if not result["ok"]:
+        sys.exit(f"{name}: shipped workbook fails validation: {twb_validate.summary(result)}")
+    print(f"{name}: template {analysis['template']['name']} -> {dest.relative_to(ROOT)} (job {job_id})")
     return dest
 
 

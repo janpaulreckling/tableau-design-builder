@@ -1,25 +1,28 @@
-"""Tableau handoff for the chosen design only.
+"""Tableau handoff.
 
-Copies the owned template to a separate working copy (the original is never touched),
-parses it, and writes a precise handoff: sheet mapping, chart types, zone geometry,
-interaction rules, preserved calculations, and what changes vs the template.
+`build_native` (auto mode) delivers the matched template's own layout: a copy of the blueprint
+from /templates with its data connection pointed at the dataset, plus validation and a checklist.
 
-Automatic .twb rewriting is NOT attempted: zone XML edits are fragile and could not be
-verified headlessly. The working copy is therefore an unmodified copy, and Tableau
-rendering stays UNVERIFIED until someone opens it (`tdb inspect-tableau`).
+`build` (`tdb choose A|B|C`) rebuilds one design's layout inside a copy of the template and writes
+a precise spec: sheet mapping, chart types, zone geometry, interaction rules, preserved calculations.
+A rebuild re-zones the dashboard, so a styled template loses part of its card styling.
+
+Templates are never written; every output is a separate working copy. Tableau rendering stays
+UNVERIFIED until someone opens it (`tdb inspect-tableau`).
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
+import re
 import shutil
 import time
 from pathlib import Path
 from typing import Any
 
 from . import data as D
-from . import paths, twb_build, workbook
+from . import paths, twb_build, twb_validate, workbook
 
 MARK_FOR_KIND = {
     "kpi_band": "Text (BANs: one measure per sheet or Measure Names on Columns)",
@@ -40,12 +43,82 @@ def _sha(p: Path) -> str:
     return hashlib.sha256(p.read_bytes()).hexdigest()[:16]
 
 
+def _template_cfg(job: Path, cfg: dict[str, Any]) -> dict[str, Any]:
+    """An explicit `tableau_template` in the dataset contract wins (used to pin a fixture in tests);
+    otherwise the template matched for this job."""
+    pinned: dict[str, Any] = cfg.get("tableau_template") or {}
+    if pinned.get("path"):
+        return pinned
+    tm = json.loads((job / "analysis.json").read_text()).get("template") or {}
+    if not tm.get("path"):
+        return {}
+    return {"path": tm["path"], "dashboard": tm["dashboard"], "name": tm["name"],
+            "permission": f"template library: {tm['name']} ({tm.get('use_case', '')})"}
+
+
+def _point_at_data(text: str, data_dir: Path) -> str:
+    return re.sub(r"(<connection class='textscan' directory=')[^']*(')",
+                  lambda m: m.group(1) + str(data_dir).replace("&", "&amp;").replace("'", "&apos;") + m.group(2), text)
+
+
+def build_native(job: Path) -> dict[str, Any]:
+    """Auto mode: the matched template's own layout, pointed at this job's data, validated."""
+    analysis = json.loads((job / "analysis.json").read_text())
+    tm = analysis["template"]
+    src = Path(tm["path"])
+    data_dir = Path(analysis["data_source"])
+    out_dir = job / "tableau"
+    out_dir.mkdir(exist_ok=True)
+    working_copy = out_dir / f"{src.stem}.twb"
+    working_copy.write_text(_point_at_data(src.read_text(encoding="utf-8"), data_dir), encoding="utf-8")
+    check = twb_validate.validate(working_copy, csv_dir=data_dir)
+    result: dict[str, Any] = {
+        "label": "TABLEAU WORKBOOK - template layout, rendering UNVERIFIED",
+        "template": {k: tm[k] for k in ("name", "use_case", "chosen_by", "reasons", "warnings")},
+        "template_sha256": _sha(src), "working_copy": str(working_copy), "data_dir": str(data_dir),
+        "validation": check, "validation_summary": twb_validate.summary(check),
+        "design_previews": "compare.html (designs A/B/C); `tdb choose <job> A|B|C` rebuilds one inside this template",
+        "dropped_interactions": [], "tableau_rendering": "UNVERIFIED", "created_at": time.time(),
+    }
+    (out_dir / "handoff.json").write_text(json.dumps(result, indent=1))
+    (out_dir / "handoff.md").write_text(_native_markdown(result))
+    from .jobs import log, write_status
+    write_status(job, state="handoff_ready", chosen="template", handoff=str(out_dir / "handoff.md"),
+                 working_copy=str(working_copy), tableau_rendering="UNVERIFIED")
+    log(job, f"native template workbook {working_copy.name}: {result['validation_summary']}")
+    return result
+
+
+def _native_markdown(r: dict[str, Any]) -> str:
+    t = r["template"]
+    lines = [f"# {r['label']}", "",
+             f"**Template `{t['name']}`** - {t['use_case']} (chosen: {t['chosen_by']}).", "",
+             "> The template's own layout, with its data connection pointed at this dataset.",
+             "> Nothing has been rendered in Tableau. Status: **UNVERIFIED** until the workbook is",
+             "> opened and checked (`tdb inspect-tableau <job>`). Nothing is published.", "",
+             "## Why this template", ""] + [f"- {x}" for x in t["reasons"]]
+    if t["warnings"]:
+        lines += ["", "Warnings:"] + [f"- {w}" for w in t["warnings"]]
+    lines += ["", "## Headless validation", "", f"Result: **{r['validation_summary']}**", ""]
+    lines += [f"- {k}: {v}" for k, v in r["validation"]["checks"].items()]
+    notes = {"no_hidden_zones": "hidden pop-up panels are shown by a toggle button on the dashboard",
+             "floating_zones": "floating objects on the dashboard", "canvas_px": "fixed dashboard size"}
+    lines += [f"- {k} (info): {v} - {notes.get(k, '')}" for k, v in r["validation"]["info"].items()]
+    lines += ["", "## Other layouts", "", f"- {r['design_previews']}", "",
+              "## Runtime verification checklist (Tableau Desktop)", "",
+              "- [ ] Workbook opens without data-source errors (no prompt to locate the CSV)",
+              "- [ ] KPI cards equal the verified metrics in verification.json",
+              "- [ ] Clicking a bar filters the other charts; clearing restores all rows",
+              "- [ ] Then run `tdb mark-verified <job> --notes \"...\"`", ""]
+    return "\n".join(lines)
+
+
 def build(job: Path, key: str, auto: bool = False) -> dict[str, Any]:
     spec = json.loads((job / "designs.json").read_text())
     design = next(x for x in spec["designs"] if x["key"] == key)
     req = json.loads((job / "request.json").read_text())
     cfg = D.load_config(Path(req["dataset"]))
-    tpl_cfg = cfg.get("tableau_template") or {}
+    tpl_cfg = _template_cfg(job, cfg)
     out_dir = job / "tableau"
     out_dir.mkdir(exist_ok=True)
 

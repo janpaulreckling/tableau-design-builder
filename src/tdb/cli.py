@@ -24,6 +24,12 @@ def _print_status(d: Path) -> None:
         print(f"cache     references hits={st['cache']['hits']} misses={st['cache']['misses']}")
     if st.get("timings"):
         print("timings   " + "  ".join(f"{k}={v:.3f}s" for k, v in st["timings"].items()))
+    an = d / "analysis.json"
+    tm = (json.loads(an.read_text()).get("template") or {}) if an.exists() else {}
+    if tm.get("name"):
+        print(f"template  {tm['name']} ({tm['chosen_by']}): {'; '.join(tm['reasons'])}")
+        for w in tm.get("warnings", []):
+            print(f"warning   {w}")
     if st.get("recommended"):
         print(f"recommend {st['recommendation']}")
     if st.get("chosen"):
@@ -37,13 +43,15 @@ def _print_status(d: Path) -> None:
 
 
 def cmd_run(a: argparse.Namespace) -> None:
-    job_id = jobs.submit(Path(a.brief), Path(a.dataset), a.mode, a.fixture, a.foreground)
+    job_id = jobs.submit(Path(a.brief), Path(a.dataset), a.mode, a.fixture, a.foreground, a.template)
     print(job_id)
     if a.wait or a.foreground:
         d = jobs.job_dir(job_id)
         while jobs.read_status(d)["state"] in ("queued", "running"):
             time.sleep(0.2)
         _print_status(d)
+        if jobs.read_status(d)["state"] == "failed":
+            raise SystemExit(1)
     else:
         print(f"running in background. status: tdb status {job_id} | cancel: tdb cancel {job_id}", file=sys.stderr)
 
@@ -149,6 +157,7 @@ def main(argv: list[str] | None = None) -> None:
     r.add_argument("--dataset", default=str(DEFAULT_DATASET))
     r.add_argument("--mode", choices=["compare", "auto"], default="compare")
     r.add_argument("--fixture", action="store_true", help="force the labelled demo fixture")
+    r.add_argument("--template", help="use this template from templates/templates.yaml instead of auto-matching")
     r.add_argument("--wait", action="store_true", help="poll until done (job still runs detached)")
     r.add_argument("--foreground", action="store_true", help="run in this process (debugging)")
     r.set_defaults(func=cmd_run)
