@@ -12,6 +12,22 @@ Demo: the November close of the sibling project `~/vibecode/cash-reconciliation-
 **See input vs. output without installing anything:** [`examples/`](examples/README.md) holds the brief,
 the CSVs, the three HTML previews and the generated `.twb` from one real run.
 
+## Time saved
+
+Benchmark: the analyst review dashboard in [`examples/cash_close_review`](examples/README.md)
+(Design A: KPI strip, review queue, exceptions by reason, cash aging, 2 filter actions and a detail tooltip).
+
+| | By hand in Tableau | With this tool |
+|---|---|---|
+| Build the dashboard | **~3 hours** (practitioner estimate) | **< 1 second** (measured: 0.08–0.16 s wall-clock over 3 runs) |
+| What that time covers | Sketch layout options, place and size every zone, write the severity sort, scope filter actions, tie the totals back to the close report | All of it: 3 design options, recommendation, layout rebuilt in a copy of the template, metrics reconciled to the cent |
+| Still manual | — | Open the workbook in Tableau and check it (`tdb inspect-tableau`, then `tdb mark-verified`) |
+
+The tool removes the setup work, not the review: rendering is marked UNVERIFIED until a person has
+opened the workbook. Views with no matching sheet in the template, such as three of five in
+Design B, are listed in `handoff.md` as new sheets to build by hand. That remaining work is not
+counted above.
+
 ## Architecture
 
 ```mermaid
