@@ -18,6 +18,8 @@ from xml.etree import ElementTree as ET
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import close_v9 as V  # noqa: E402
 
+from tdb import twb_build  # noqa: E402  (close_v9 put src/ on sys.path)
+
 OUT = V.ROOT / "work" / "cockpit" / "close_cockpit.twb"
 W, H = 1280, 860
 U = 100000
@@ -25,9 +27,12 @@ SIDEBAR, SIDE_INK, SIDE_MUTED, SIDE_ACTIVE = "#2B3440", "#FFFFFF", "#AAB4C3", "#
 INK, MUTED, BORDER, CANVAS = "#0F172A", "#64748B", "#E5E7EB", "#F4F6F9"
 GREEN, RED, SPARK = "#16A34A", "#DC2626", "#CBD5E1"
 # unified palette (user spec): auto-matched / tier bars dark slate navy, needs review slate blue-gray,
-# unmatched burnt orange, SLA breach crimson; aging runs amber -> orange -> crimson
+# unmatched burnt orange, SLA breach crimson. Aging is a one-hue violet ramp, light -> dark: orange,
+# red and green collapse onto one olive axis for red-green colour blindness, so a warm aging ramp
+# looked like Unmatched / Blocked / Ready. Every step keeps OKLab distance >= 8.9 (x100) to the
+# status colours under normal, protan, deutan and tritan vision; steps differ by >= 9.9.
 C_AUTO, C_REVIEW, C_UNM = "#2B3A4A", "#5C6F82", "#D9531E"
-C_AGE = {"0-3 days": "#F59E0B", "4-7 days": "#EA580C", "8-14 days": "#DC2626"}
+C_AGE = {"0-3 days": "#CCA0FD", "4-7 days": "#B07BE6", "8-14 days": "#915DC5", "15+ days": "#5F3487"}
 DS = "federated.cash"
 Q = "&quot;"
 REVIEW_STATUSES = ["Matched, needs review", "Unmatched"]
@@ -484,7 +489,7 @@ def build_dashboard(book: Book) -> None:
     panel_xml = re.sub(r"^<zone [^>]*>", f'<zone {u(x0, ky, cw, H - 20 - ky)} hidden-by-user="true" id="40" '
                        f'param="vert" type-v2="layout-flow">', panel_xml, count=1)
     pe = ET.fromstring(panel_xml)
-    V.twb_build._layout_children(pe, (W, H))
+    twb_build._layout_children(pe, (W, H))
     for z in pe.iter("zone"):
         if z is not pe:
             z.set("hidden-by-user", "true")
@@ -549,7 +554,7 @@ def build_dashboard_bg(book: Book) -> None:
     panel_xml = re.sub(r"^<zone [^>]*>", f'<zone {u(px0, py0, W - 24 - px0, H - 20 - py0)} hidden-by-user="true" id="40" '
                        f'param="vert" type-v2="layout-flow">', panel_xml, count=1)
     pe = ET.fromstring(panel_xml)
-    V.twb_build._layout_children(pe, (W, H))
+    twb_build._layout_children(pe, (W, H))
     for z in pe.iter("zone"):
         if z is not pe:
             z.set("hidden-by-user", "true")
@@ -646,7 +651,7 @@ def main() -> None:
     OUT.write_text(book.text, encoding="utf-8")
     ET.fromstring(book.text.encode())
     ws = set(re.findall(r"<worksheet name='([^']*)'", book.text))
-    checks = V.twb_build.validate(book.text, V.DASH, (W, H), ws)
+    checks = twb_build.validate(book.text, V.DASH, (W, H), ws)
     print("cockpit:", {k: v for k, v in checks.items()})
     print(f"written {OUT}")
 

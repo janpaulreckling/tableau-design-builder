@@ -28,7 +28,12 @@ U = 100000
 
 INK, MUTED, BORDER, CANVAS = "#0F172A", "#64748B", "#E5E7EB", "#F4F6F9"
 C_AUTO, C_REVIEW, C_UNM = "#1D4ED8", "#64748B", "#D95F02"
-C_AGE = {"0-3 days": "#FDBA74", "4-7 days": "#EA580C", "8-14 days": "#DC2626"}
+# Aging: one-hue violet ramp, same as the cockpit. Warm steps read as Unmatched / Blocked under
+# red-green colour blindness; violet keeps OKLab distance >= 13.8 (x100) to every status colour
+# for normal vision and >= 6.3 under CVD, where the bucket labels on the axis carry the rest.
+C_AGE = {"0-3 days": "#CCA0FD", "4-7 days": "#B07BE6", "8-14 days": "#915DC5", "15+ days": "#5F3487"}
+C_SLA = "#DC2626"  # "Past 7d SLA" tag text: a status warning, independent of the aging ramp
+REVIEW_STATUSES = ["Matched, needs review", "Unmatched"]
 Q = "&quot;"
 KPI_SHEETS = "KPI rate,KPI rate bar,KPI payments,KPI review,KPI cash"
 
@@ -232,13 +237,21 @@ def main() -> None:
         ws, "Exception queue · cash at stake by reason (USD)", "Unmatched and needs-review payments, largest first"))
 
     def aging(ws: str) -> str:
-        ws = set_title(ws, "Unmatched cash by age (USD)",
+        # Same scope as the queue it filters: both review statuses. With only 'Unmatched', a click on
+        # '0-3 days' (5 payments) listed 10 in the open-items table.
+        members = "".join(f"<groupfilter function='member' level='[none:status:nk]' member='{Q}{m}{Q}' />"
+                          for m in REVIEW_STATUSES)
+        ws, n = re.subn(r"(<filter class='categorical' column='\[federated\.cash\]\.\[none:status:nk\]'>"
+                        r"<groupfilter function='union'[^>]*>).*?(</groupfilter></filter>)",
+                        lambda m: m.group(1) + members + m.group(2), ws, count=1, flags=re.S)
+        assert n == 1, "aging sheet has no status filter"
+        ws = set_title(ws, "Cash awaiting review by age (USD)",
                        "SLA scale: 0–3 days · 4–7 days · 8–14 days = past the 7-day SLA")
         ws = add_deps(ws, coldef(CALC["Calc_sla_tag"]) + colinst(CALC["Calc_sla_tag"]))
         ws = ws.replace("<text column='[federated.cash].[none:Calc_sla_note:nk]' />",
                         "<text column='[federated.cash].[none:Calc_sla_tag:nk]' />")
         return set_label(ws, run(f"{ref('none:Calc_prefix:nk')}{ref('usr:Calc_metric:qk')}", 10, INK)
-                         + run(ref("none:Calc_sla_tag:nk"), 10, C_AGE["8-14 days"], "Tableau Semibold"))
+                         + run(ref("none:Calc_sla_tag:nk"), 10, C_SLA, "Tableau Semibold"))
     text = edit_sheet(text, "Unmatched cash aging", aging)
 
     # ---- dashboard zones (fresh layout)
