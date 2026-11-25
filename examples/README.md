@@ -25,34 +25,36 @@ contains no real customers.
 
 | File | What it is |
 |---|---|
-| `output/compare.html` | Side-by-side comparison of three structurally different designs, with the recommendation. **Start here** (open in any browser). |
-| `output/preview_A.html`, `_B`, `_C` | One self-contained HTML preview per design: A *Review queue first*, B *Close status brief*, C *Matching diagnostics* |
-| `output/tableau/close__design-A.twb` | **The generated Tableau workbook** for the recommended design. It opens in Tableau Desktop 2026.2+ and reads `cash_items.csv` from the same folder. |
-| `output/tableau/handoff.md` | Build spec for the workbook: sheet mapping, zone geometry, filter actions, what was dropped and why, and a runtime checklist |
-| `output/analysis.json` | How the brief was read: audience profile with the keyword cues behind it, and fields the data lacks |
+| `output/tableau/finance_close.twb` | **The generated Tableau workbook.** Built from the `finance_close` template and reads `cash_items.csv` from the same folder. Opens in Tableau Desktop 2026.2+. |
+| `output/tableau/handoff.md` | Why this template was chosen, the headless validation result, and a runtime checklist |
+| `output/compare.html` | Three alternative layouts side by side (A *Review queue first*, B *Close status brief*, C *Matching diagnostics*), with the one that best fits the brief's audience. Open in any browser. |
+| `output/preview_A.html`, `_B`, `_C` | One self-contained HTML preview per alternative layout |
+| `output/analysis.json` | How the brief was read (audience profile and the keyword cues behind it) and the template match with its reasons |
 | `output/verification.json` | Reconciliation: every metric recomputed from the rows and tied to the pipeline's control totals |
-| `output/designs.json` | The three designs as structure: question, reading order, dominant view, drill model, zones |
+| `output/designs.json` | The three alternative layouts as structure: question, reading order, dominant view, drill model, zones |
 
 ### What the tool decided, and why
 
-- **Audience:** classified as *operator*, based on cues in the brief such as "analyst", "cash application",
-  "queue" and "triage". Design A, the review queue, is therefore recommended and built.
+- **Template:** `finance_close`, picked automatically because the CSV has all 8 columns the template
+  needs (amount, status, match tier, exception reason, age, ...) and all 5 optional ones.
+- **Layout:** four KPI cards across the top (auto-match rate vs. an 85% target, cash received, items
+  and cash awaiting review), match rate by tier across the full width, then the exception queue
+  and unmatched-cash aging side by side. Clicking a bar filters the other charts; a button opens
+  the list of open items.
+- **Colour:** slate and gray, with burnt orange as the only accent. It marks only what needs action:
+  unmatched cash and items past the 7-day SLA.
 - **Numbers reconcile:** 58 payments, $210,423.98 cash, 75.9% auto-match rate, 14 payments and $35,165.25
-  awaiting review. Every chart total in A ties to $35,165.25, and `verification.json` reports `"ok": true`.
-- **Dashboard layout:** four views placed on existing sheets: the review KPI strip, the payment queue
-  (sorted by severity, then age), exceptions by reason, and unmatched-cash aging. Clicking a reason or
-  an aging bucket filters the queue.
+  awaiting review. `verification.json` reports `"ok": true`.
 - **Request refused rather than faked:** the brief asked to drill from a payment into its ERP invoice.
-  The data has no `invoice_id`, so that action is listed as dropped in `handoff.md`, not built.
+  The data has no `invoice_id`, so the alternative layouts list that action as dropped.
 
 ### Checks behind this example
 
-- Headless workbook checks pass: well-formed XML, unique zone IDs, every zone points to a real
-  sheet, no overlaps, all zones inside the 1280 x 860 canvas.
-- Every column has a valid Tableau datatype (`string`, `integer`, `real`, `date`, `boolean`), and every
-  field maps to a header in `cash_items.csv`.
-- In this run, `handoff.md` says rendering is UNVERIFIED because nothing renders in the background. The same
-  Design A build was opened and clicked through in Tableau Desktop 2026.2 on 2026-11-19 (see the main README).
-
-Note: `handoff.md` records the data-path patch the tool made for local use. The copy in this folder
-points to `.` instead, so it works wherever the repo is cloned.
+- `src/tdb/twb_validate.py` passes on the shipped workbook: well-formed XML, valid Tableau datatypes,
+  every used field present in `cash_items.csv`, balanced formulas, dashboard zones unique and inside
+  the 1280 x 860 canvas with no overlaps, and no machine-specific paths.
+- `handoff.md` says UNVERIFIED because nothing renders in the background. The workbook was then opened in
+  Tableau Desktop 2026.2 on 2026-11-25: no prompt to locate the CSV; KPI cards show 76% auto-matched,
+  $210K from 58 payments, 14 items (9 unmatched, 5 needs review) and $35,165 awaiting review; colours
+  are slate with orange only on Unmatched; clicking "Short payment" filters the tier and aging charts
+  (KPI cards stay on the full close by design), and clicking again restores the start state.

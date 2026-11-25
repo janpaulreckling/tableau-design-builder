@@ -1,32 +1,49 @@
 # Tableau Design Builder
 
-A local tool that turns a dashboard brief plus verified data into **three structurally
-different dashboard designs**, previews them as HTML, recommends one, and writes a Tableau
-handoff for the design you pick. It makes the structural decision (what question leads,
-which view dominates, how drill-down works) *before* anyone touches the workbook, so the
-builder stops nudging the same layout.
+A local tool that turns a CSV export plus a plain-language dashboard brief into a **ready-to-open
+Tableau workbook**. It matches the data to a curated, executive-grade layout from its template library,
+points the workbook at the data, reconciles every KPI to the source's control totals, and validates the
+`.twb` before handing it over. Three alternative layouts are previewed as HTML, so the structural
+decision (which question leads, which view dominates, how drill-down works) is made before anyone
+touches the workbook.
 
 Demo: the November close of the sibling project `~/vibecode/cash-reconciliation-engine`
 (58 payments, $210,423.98).
 
 **See input vs. output without installing anything:** [`examples/`](examples/README.md) holds the brief,
-the CSVs, the three HTML previews and the generated `.twb` from one real run.
+the CSVs, the HTML previews and the generated `.twb` from one real run.
 
 ## Time saved
 
-Benchmark: the analyst review dashboard in [`examples/cash_close_review`](examples/README.md)
-(Design A: KPI strip, review queue, exceptions by reason, cash aging, 2 filter actions and a detail tooltip).
+Benchmark: the cash-close dashboard in [`examples/cash_close_review`](examples/README.md)
+(`finance_close` template: four KPI cards, match rate by tier, exception queue, unmatched-cash aging,
+cross-filtering between the charts, and a pop-up list of open items).
 
 | | By hand in Tableau | With this tool |
 |---|---|---|
-| Build the dashboard | **~3 hours** (practitioner estimate) | **< 1 second** (measured: 0.08–0.16 s wall-clock over 3 runs) |
-| What that time covers | Sketch layout options, place and size every zone, write the severity sort, scope filter actions, tie the totals back to the close report | All of it: 3 design options, recommendation, layout rebuilt in a copy of the template, metrics reconciled to the cent |
+| Build the dashboard | **~3 hours** (practitioner estimate) | **< 1 second** (measured: 0.08 s wall-clock, 3 runs) |
+| What that time covers | Choose a layout, place and style every card, wire the filter actions, point the workbook at the data, tie the totals back to the close report | All of it: template matched to the data, workbook pointed at the CSV and validated, metrics reconciled to the cent, 3 alternative layouts previewed |
 | Still manual | — | Open the workbook in Tableau and check it (`tdb inspect-tableau`, then `tdb mark-verified`) |
 
 The tool removes the setup work, not the review: rendering is marked UNVERIFIED until a person has
-opened the workbook. Views with no matching sheet in the template, such as three of five in
-Design B, are listed in `handoff.md` as new sheets to build by hand. That remaining work is not
-counted above.
+opened the workbook.
+
+## UI/UX design principles
+
+Every template in `templates/` follows the same executive-dashboard rules:
+
+- **KPI cards first.** The 3-5 numbers a manager acts on sit in a row across the top, each with
+  its context (target, gap, or what is waiting).
+- **F-pattern reading order.** The eye goes left to right across the KPIs, then down: one
+  full-width overview chart, then two detail charts side by side.
+- **One accent colour.** Slate and gray carry the data; a single accent (burnt orange in
+  `finance_close`) marks only what needs action. Nothing is coloured for decoration.
+- **IBCS-inspired labelling.** Titles say what the chart answers, subtitles say the unit and what
+  a click does, and values are labelled directly on the bars instead of read off an axis.
+- **Consistent spacing.** A fixed canvas (1280 x 860), equal gaps between white cards, and no
+  overlapping zones (checked by the validator).
+- **Accessible colour.** The accent differs from the grays in lightness, not only hue, so it stays
+  readable with colour-vision deficiency.
 
 ## Architecture
 
@@ -34,45 +51,51 @@ counted above.
 flowchart LR
     subgraph IN["1 · Input"]
         direction TB
+        D["CSV export<br/>items + control totals"]
         B["Dashboard brief<br/>briefs/*.yaml"]
-        D["CSV export<br/>cash items + close totals"]
         C["Data contract<br/>datasets/*.yaml"]
-        T["Owned Tableau template<br/>close.twb"]
     end
 
     subgraph PROC["2 · Processing"]
         direction TB
-        P1["Read the brief<br/>audience + capability check"]
-        P2["Load data, derive KPIs<br/>from the item rows"]
-        P3["Generate 3 designs<br/>A queue · B status · C diagnostics"]
-        P4["Recommend one<br/>or the user picks"]
-        P1 --> P2 --> P3 --> P4
+        P1["Load data, derive KPIs<br/>from the item rows"]
+        P2["Read the brief<br/>audience + capability check"]
+        P1 --> P2
     end
 
-    subgraph QA["3 · QA Check"]
+    subgraph TM["3 · Template Match"]
+        direction TB
+        T1["Detect CSV columns"]
+        T2["Pick the blueprint whose<br/>required columns are all present"]
+        T3["templates/finance_close.twb<br/>or --template NAME"]
+        T1 --> T2 --> T3
+    end
+
+    subgraph QA["4 · QA Check"]
         direction TB
         Q1["KPIs reconcile to<br/>control totals, to the cent"]
         Q2["Every chart total ties<br/>across all previews"]
-        Q3["Designs structurally distinct<br/>no recoloured clones"]
-        Q4["Headless .twb checks<br/>XML, zones, overlaps, bounds"]
-        Q1 --> Q2 --> Q3 --> Q4
+        Q3["Workbook validation<br/>XML, datatypes, fields, formulas, zones"]
+        Q1 --> Q2 --> Q3
     end
 
-    subgraph OUT["4 · Tableau Output"]
+    subgraph OUT["5 · Tableau Output"]
         direction TB
-        O1["compare.html<br/>+ 3 HTML previews"]
-        O2["Working copy .twb<br/>dashboard layout rebuilt"]
-        O3["handoff.md<br/>sheet map, actions, checklist"]
+        O1["Ready-to-open .twb<br/>template layout, pointed at the data"]
+        O2["handoff.md<br/>why this template, checks, checklist"]
+        O3["compare.html<br/>+ 3 HTML previews"]
         O1 --> O2 --> O3
     end
 
-    IN --> PROC --> QA -->|pass| OUT
-    QA -.->|reconciliation or<br/>distinctness fails| X["Job stops<br/>no output written"]
+    IN --> PROC --> TM --> QA -->|pass| OUT
+    TM -.->|no template fits| X["Job fails<br/>names the missing columns"]
+    QA -.->|numbers do not tie| X2["Job fails<br/>no workbook built"]
 ```
 
-A failed reconciliation or distinctness check stops the job before any preview is written. The
-headless `.twb` checks are reported as PASSED or FAILED at the top of `handoff.md`. If the real export is missing,
-the run falls back to a synthetic fixture and every page is labelled **DEMO FIXTURE**.
+The job fails before any workbook is built when no template has all its required columns (the error
+names them) or when the numbers do not reconcile. The workbook validation result is reported as PASSED
+or FAILED at the top of `handoff.md`. If the real export is missing, the run falls back to a synthetic
+fixture and every page is labelled **DEMO FIXTURE**.
 
 ## Quickstart
 
@@ -85,14 +108,15 @@ uv run tdb choose <job>                                        # numbered prompt
 uv run tdb choose <job> B                                      # or pick directly -> Tableau handoff
 uv run tdb inspect-tableau <job>                               # EXPLICIT: open the working copy in Tableau
 uv run tdb mark-verified <job> --notes "checked zones + actions"
-uv run tdb run briefs/cash_recon_executive.yaml --mode auto    # auto: pick the best fit, build handoff
+uv run tdb run briefs/cash_recon_executive.yaml --mode auto    # auto: match a template, build the workbook
+uv run tdb run <brief> --mode auto --template finance_close    # force a template (still checks its columns)
 uv run tdb cancel <job> ; uv run tdb log <job> ; uv run tdb jobs
 uv run tdb ref list | add --url URL --meta notes.yaml | add --screenshot x.png | add --workbook mine.twb
 ```
 
 Everything a job produces is in `work/jobs/<id>/`: `compare.html`, `preview_A|B|C.html`,
-`analysis.json`, `designs.json`, `verification.json` and `job.log`. After you choose a
-design, it also holds `tableau/handoff.md|json` and a working copy of the template.
+`analysis.json` (including the template match), `designs.json`, `verification.json` and `job.log`.
+In auto mode, or after you choose a design, it also holds `tableau/handoff.md|json` and the workbook.
 
 ## How it works
 
@@ -101,12 +125,23 @@ design, it also holds `tableau/handoff.md|json` and a working copy of the templa
 | References | `library/references.yaml` holds annotated, attributable examples. Each records source, creator, audience, decision, focal point, layout, charts, colour semantics, interaction, why it is useful, where it fits poorly, reuse terms, and whether it was actually inspected. Processed notes are cached in `work/cache/references/`, keyed by the entry's content, its file bytes and the extractor version. For each design, the best-matching inspected references are retrieved with the reasons they were chosen. |
 | Data | `datasets/cash_recon.yaml` is the data contract: it maps roles to columns and defines the metrics. Data is read in place, never copied or uploaded. Metrics are recomputed from the item rows and reconciled to the pipeline summary to the cent; anything that cannot be re-derived is labelled *source-reported*. If the export is missing, a synthetic fixture is used and every page says **DEMO FIXTURE**. |
 | Brief | The audience profile (operator, executive or diagnostic) comes from keyword cues, and the cues are shown. Each requested capability is checked against the data. Requests the data cannot support are flagged, and the matching interactions are dropped rather than faked. Examples: *trend vs prior month* with only one period, or *drill to ERP invoice* without an invoice ID. |
+| Template match | `templates/templates.yaml` lists each blueprint's required and optional CSV columns. The items CSV header decides: a template qualifies only when all its required columns are present, and ties go to the one covering more optional columns. `--template NAME` overrides the ranking but still checks the columns. If no template fits, the job fails and names the missing columns. Values the template's calculations compare against (e.g. the status labels) are checked too, with a warning when a chart would come out empty. |
 | Designs | A *Review queue first*, B *Close status brief*, C *Matching diagnostics*. A design is pure structure: question, reading order, dominant view, drill model, and zones in px on the template's 1200x820 canvas. A gate requires every pair to differ in question or reading order, **and** in dominant view, **and** in drill model. A structural fingerprint that excludes colour rejects recoloured clones. |
 | Previews | Self-contained HTML (inline CSS/SVG/JS, no external requests). Every number carries `data-metric`. The job fails if a metric differs across previews or a chart total does not tie to its metric. |
-| Handoff | Copies the owned template to a separate working copy; tests hash the original before and after. Rebuilds the chosen design's dashboard layout in that copy (see below) and writes the sheet mapping (reuse or new), chart types, zone geometry and moves, dashboard actions, dropped interactions, preserved calculations, and a runtime checklist. Tableau rendering stays **UNVERIFIED** until `mark-verified`, and nothing is published. |
+| Workbook | Auto mode copies the matched template, points its text connection at the dataset and runs `src/tdb/twb_validate.py` (XML, datatypes, fields present in the CSV, balanced formulas, zone ids, bounds and overlaps). The template file is never written; tests hash it before and after. |
+| Handoff | `tdb choose A\|B\|C` instead rebuilds that design's dashboard layout inside a copy of the template (see below). A rebuild re-zones the dashboard, so a styled template loses part of its card styling. The handoff writes the sheet mapping (reuse or new), chart types, zone geometry and moves, dashboard actions, dropped interactions, preserved calculations, and a runtime checklist. Tableau rendering stays **UNVERIFIED** until `mark-verified`, and nothing is published. |
 | Background | `tdb run` starts a detached headless worker (its own session, no TTY, stdin closed) and returns immediately. The worker never calls `open`, osascript or Tableau. When it finishes, it sends a short `cmux notify` if cmux is installed. |
 
-## Layout build into the working copy (`src/tdb/twb_build.py`)
+## Template library (`templates/`)
+
+| Template | Use case | Built from |
+|---|---|---|
+| `finance_close.twb` | Month-end cash reconciliation close | `recipes/close_v9.py`: the close_v9 card layout, recoloured to one accent and with dataset-specific text made generic. The recipe reads its base workbook from the sibling repo at a pinned commit; the committed `.twb` works without it. |
+
+Planned next: `finance_variance` (budget vs. actual), `operations_efficiency`, `product_growth`,
+each with its own sample dataset.
+
+## Layout build into the working copy (`src/tdb/twb_build.py`, `tdb choose` only)
 
 The builder edits only these parts of the copy. Every other byte stays identical to the
 template.
@@ -155,6 +190,8 @@ background jobs, and checks focus with read-only probes (`lsappinfo front`, `cmu
 - the recommendation for each audience, and flagged requests
 - cache reuse and fixture labelling
 - cancel, detached completion, and template immutability
+- template matching, the `--template` override and its exit codes, the single-accent palette,
+  and the workbook validator against deliberately broken copies (`tests/test_templates.py`)
 
 ## Limits
 
@@ -164,6 +201,8 @@ background jobs, and checks focus with read-only probes (`lsappinfo front`, `cmu
   roles and its own design set.
 - The layout build reuses existing sheets only; it never creates worksheets. It is tuned
   to one template family (text-file connection `federated.cash`, a status column).
+- The template library holds one blueprint so far (`finance_close`). Matching compares exact column
+  names; a CSV that uses other names for the same fields needs renaming or its own template.
 - Tableau runtime behaviour is checked by opening the copy (`tdb inspect-tableau`), never
   in the background. Headless checks cannot prove rendering.
 - The reference library stores notes, not images. Seed entries record exactly what was
