@@ -1,0 +1,601 @@
+order_id,order_date,product,category,region,revenue_usd,cost_usd,units
+SO-10001,2025-09-01,Hydro 1L Bottle,Gear,North America,55.72,24.31,2
+SO-10002,2025-09-01,Hydro 1L Bottle,Gear,North America,26.57,10.74,1
+SO-10003,2025-09-05,Hydro 1L Bottle,Gear,LATAM,57.13,23.96,2
+SO-10004,2025-09-08,Trail Day Pack 20L,Packs,LATAM,87.03,46.48,1
+SO-10005,2025-09-10,Trek Fleece Midlayer,Apparel,EMEA,244.84,131.17,2
+SO-10006,2025-09-11,Hydro 1L Bottle,Gear,EMEA,26.67,10.23,1
+SO-10007,2025-09-12,Peak Trekking Poles,Gear,North America,73.22,39.31,1
+SO-10008,2025-09-13,Pocket Stove Kit,Gear,North America,122.89,65.49,2
+SO-10009,2025-09-16,Peak Trekking Poles,Gear,North America,223.80,118.83,3
+SO-10010,2025-09-17,Trail Day Pack 20L,Packs,APAC,324.37,174.85,4
+SO-10011,2025-09-18,Lumen Headlamp,Gear,North America,46.54,18.22,1
+SO-10012,2025-09-20,Alpine 2P Tent,Shelter,EMEA,760.26,496.46,2
+SO-10013,2025-09-20,Basecamp 4P Tent,Shelter,APAC,1757.17,1165.50,3
+SO-10014,2025-09-20,Lumen Headlamp,Gear,EMEA,44.63,16.99,1
+SO-10015,2025-09-21,Ridge Shell Jacket,Apparel,North America,1195.50,614.68,5
+SO-10016,2025-09-21,Trail Day Pack 20L,Packs,EMEA,175.50,101.69,2
+SO-10017,2025-09-22,Alpine 2P Tent,Shelter,LATAM,1225.60,730.90,3
+SO-10018,2025-09-23,Lumen Headlamp,Gear,APAC,47.58,19.94,1
+SO-10019,2025-09-24,Ridge Shell Jacket,Apparel,APAC,243.50,120.11,1
+SO-10020,2025-09-25,Merino Base Layer,Apparel,EMEA,273.35,117.13,3
+SO-10021,2025-09-26,Hydro 1L Bottle,Gear,LATAM,56.87,23.15,2
+SO-10022,2025-09-28,Merino Base Layer,Apparel,North America,98.82,43.06,1
+SO-10023,2025-09-29,Summit 45L Backpack,Packs,North America,178.39,97.56,1
+SO-10024,2025-10-04,Merino Base Layer,Apparel,North America,96.74,44.79,1
+SO-10025,2025-10-05,Alpine 2P Tent,Shelter,APAC,393.16,235.67,1
+SO-10026,2025-10-06,Lumen Headlamp,Gear,North America,88.50,35.66,2
+SO-10027,2025-10-06,Peak Trekking Poles,Gear,North America,71.38,36.00,1
+SO-10028,2025-10-06,Trek Fleece Midlayer,Apparel,EMEA,257.71,137.97,2
+SO-10029,2025-10-07,Peak Trekking Poles,Gear,North America,72.45,35.73,1
+SO-10030,2025-10-08,Trail Day Pack 20L,Packs,EMEA,168.02,99.75,2
+SO-10031,2025-10-09,Lumen Headlamp,Gear,EMEA,144.17,58.91,3
+SO-10032,2025-10-10,Alpine 2P Tent,Shelter,North America,1654.67,1033.41,4
+SO-10033,2025-10-10,Summit 45L Backpack,Packs,North America,172.62,96.50,1
+SO-10034,2025-10-14,Alpine 2P Tent,Shelter,North America,839.98,502.02,2
+SO-10035,2025-10-17,Hydro 1L Bottle,Gear,North America,27.83,11.28,1
+SO-10036,2025-10-17,Trail Day Pack 20L,Packs,North America,87.96,52.03,1
+SO-10037,2025-10-18,Hydro 1L Bottle,Gear,APAC,130.01,48.45,5
+SO-10038,2025-10-19,Dreamer -5C Sleeping Bag,Shelter,North America,216.60,125.07,1
+SO-10039,2025-10-19,Merino Base Layer,Apparel,APAC,95.01,43.73,1
+SO-10040,2025-10-20,Ridge Shell Jacket,Apparel,EMEA,462.22,235.71,2
+SO-10041,2025-10-21,Dreamer -5C Sleeping Bag,Shelter,North America,205.40,124.52,1
+SO-10042,2025-10-22,Dreamer -5C Sleeping Bag,Shelter,North America,593.96,369.10,3
+SO-10043,2025-10-23,Lumen Headlamp,Gear,North America,45.22,18.62,1
+SO-10044,2025-10-24,Hydro 1L Bottle,Gear,APAC,28.98,11.14,1
+SO-10045,2025-10-25,Merino Base Layer,Apparel,EMEA,392.56,161.39,4
+SO-10046,2025-10-25,Trail Day Pack 20L,Packs,LATAM,78.47,43.91,1
+SO-10047,2025-10-28,Trail Day Pack 20L,Packs,North America,79.90,42.93,1
+SO-10048,2025-10-30,Pocket Stove Kit,Gear,North America,61.54,32.86,1
+SO-10049,2025-10-31,Hydro 1L Bottle,Gear,EMEA,80.66,29.55,3
+SO-10050,2025-11-01,Ridge Shell Jacket,Apparel,APAC,258.37,121.95,1
+SO-10051,2025-11-03,Ridge Shell Jacket,Apparel,LATAM,1002.23,467.87,4
+SO-10052,2025-11-03,Trail Day Pack 20L,Packs,LATAM,170.88,89.24,2
+SO-10053,2025-11-04,Merino Base Layer,Apparel,North America,95.70,41.97,1
+SO-10054,2025-11-04,Trail Day Pack 20L,Packs,LATAM,87.75,51.50,1
+SO-10055,2025-11-05,Hydro 1L Bottle,Gear,North America,28.57,11.98,1
+SO-10056,2025-11-05,Peak Trekking Poles,Gear,North America,224.83,109.92,3
+SO-10057,2025-11-05,Ridge Shell Jacket,Apparel,North America,763.31,373.48,3
+SO-10058,2025-11-06,Summit 45L Backpack,Packs,EMEA,188.19,105.21,1
+SO-10059,2025-11-07,Hydro 1L Bottle,Gear,North America,85.88,31.52,3
+SO-10060,2025-11-07,Summit 45L Backpack,Packs,EMEA,167.52,88.32,1
+SO-10061,2025-11-08,Dreamer -5C Sleeping Bag,Shelter,EMEA,211.61,130.36,1
+SO-10062,2025-11-09,Merino Base Layer,Apparel,EMEA,436.54,196.35,5
+SO-10063,2025-11-09,Trek Fleece Midlayer,Apparel,North America,126.90,64.15,1
+SO-10064,2025-11-12,Hydro 1L Bottle,Gear,North America,103.96,44.23,4
+SO-10065,2025-11-13,Lumen Headlamp,Gear,North America,47.85,18.31,1
+SO-10066,2025-11-15,Alpine 2P Tent,Shelter,EMEA,1581.69,950.76,4
+SO-10067,2025-11-16,Hydro 1L Bottle,Gear,EMEA,28.92,11.91,1
+SO-10068,2025-11-16,Trek Fleece Midlayer,Apparel,EMEA,130.84,67.42,1
+SO-10069,2025-11-17,Summit 45L Backpack,Packs,North America,369.97,206.45,2
+SO-10070,2025-11-19,Trail Day Pack 20L,Packs,LATAM,171.61,89.69,2
+SO-10071,2025-11-20,Hydro 1L Bottle,Gear,EMEA,27.51,10.87,1
+SO-10072,2025-11-21,Peak Trekking Poles,Gear,North America,75.61,36.47,1
+SO-10073,2025-11-21,Trail Day Pack 20L,Packs,EMEA,170.52,98.75,2
+SO-10074,2025-11-23,Dreamer -5C Sleeping Bag,Shelter,APAC,217.49,126.11,1
+SO-10075,2025-11-23,Summit 45L Backpack,Packs,EMEA,926.39,511.45,5
+SO-10076,2025-11-24,Hydro 1L Bottle,Gear,North America,27.57,10.76,1
+SO-10077,2025-11-24,Summit 45L Backpack,Packs,North America,681.10,381.96,4
+SO-10078,2025-11-27,Hydro 1L Bottle,Gear,North America,86.23,34.35,3
+SO-10079,2025-11-28,Dreamer -5C Sleeping Bag,Shelter,North America,645.04,387.25,3
+SO-10080,2025-11-29,Hydro 1L Bottle,Gear,EMEA,78.30,32.56,3
+SO-10081,2025-11-29,Pocket Stove Kit,Gear,North America,66.26,36.85,1
+SO-10082,2025-11-29,Ridge Shell Jacket,Apparel,North America,487.07,238.02,2
+SO-10083,2025-12-01,Basecamp 4P Tent,Shelter,EMEA,1760.14,1064.21,3
+SO-10084,2025-12-01,Dreamer -5C Sleeping Bag,Shelter,LATAM,647.48,404.03,3
+SO-10085,2025-12-02,Trek Fleece Midlayer,Apparel,North America,249.30,117.61,2
+SO-10086,2025-12-04,Merino Base Layer,Apparel,North America,266.59,124.58,3
+SO-10087,2025-12-04,Peak Trekking Poles,Gear,APAC,77.20,42.72,1
+SO-10088,2025-12-05,Pocket Stove Kit,Gear,North America,66.26,38.71,1
+SO-10089,2025-12-05,Summit 45L Backpack,Packs,LATAM,364.93,184.63,2
+SO-10090,2025-12-06,Peak Trekking Poles,Gear,LATAM,157.99,82.84,2
+SO-10091,2025-12-08,Merino Base Layer,Apparel,North America,93.66,39.08,1
+SO-10092,2025-12-09,Ridge Shell Jacket,Apparel,EMEA,1181.54,544.33,5
+SO-10093,2025-12-09,Summit 45L Backpack,Packs,North America,366.95,189.09,2
+SO-10094,2025-12-10,Trail Day Pack 20L,Packs,North America,158.46,92.58,2
+SO-10095,2025-12-11,Dreamer -5C Sleeping Bag,Shelter,EMEA,207.41,116.44,1
+SO-10096,2025-12-11,Trail Day Pack 20L,Packs,North America,177.18,93.11,2
+SO-10097,2025-12-13,Dreamer -5C Sleeping Bag,Shelter,EMEA,402.79,240.04,2
+SO-10098,2025-12-13,Ridge Shell Jacket,Apparel,LATAM,963.40,483.74,4
+SO-10099,2025-12-14,Peak Trekking Poles,Gear,North America,154.82,81.52,2
+SO-10100,2025-12-15,Peak Trekking Poles,Gear,EMEA,140.55,69.67,2
+SO-10101,2025-12-16,Summit 45L Backpack,Packs,EMEA,352.24,179.73,2
+SO-10102,2025-12-19,Merino Base Layer,Apparel,North America,182.74,86.51,2
+SO-10103,2025-12-20,Lumen Headlamp,Gear,EMEA,45.83,18.22,1
+SO-10104,2025-12-20,Trek Fleece Midlayer,Apparel,EMEA,123.92,64.38,1
+SO-10105,2025-12-21,Alpine 2P Tent,Shelter,LATAM,385.73,245.29,1
+SO-10106,2025-12-22,Peak Trekking Poles,Gear,EMEA,74.16,39.06,1
+SO-10107,2025-12-24,Hydro 1L Bottle,Gear,North America,54.49,21.85,2
+SO-10108,2025-12-24,Ridge Shell Jacket,Apparel,North America,251.75,116.56,1
+SO-10109,2025-12-24,Ridge Shell Jacket,Apparel,North America,496.64,242.61,2
+SO-10110,2025-12-25,Hydro 1L Bottle,Gear,EMEA,77.75,30.94,3
+SO-10111,2025-12-28,Hydro 1L Bottle,Gear,EMEA,27.71,10.21,1
+SO-10112,2025-12-28,Peak Trekking Poles,Gear,North America,76.17,37.92,1
+SO-10113,2025-12-29,Lumen Headlamp,Gear,EMEA,45.62,20.54,1
+SO-10114,2025-12-29,Summit 45L Backpack,Packs,APAC,183.53,92.06,1
+SO-10115,2025-12-29,Trek Fleece Midlayer,Apparel,APAC,134.48,70.51,1
+SO-10116,2025-12-31,Lumen Headlamp,Gear,EMEA,46.45,18.91,1
+SO-10117,2025-12-31,Merino Base Layer,Apparel,North America,98.24,41.22,1
+SO-10118,2025-12-31,Summit 45L Backpack,Packs,North America,554.13,286.23,3
+SO-10119,2026-01-01,Dreamer -5C Sleeping Bag,Shelter,North America,207.29,122.90,1
+SO-10120,2026-01-02,Ridge Shell Jacket,Apparel,EMEA,1004.46,451.82,4
+SO-10121,2026-01-03,Lumen Headlamp,Gear,North America,136.38,53.53,3
+SO-10122,2026-01-03,Pocket Stove Kit,Gear,APAC,64.37,36.31,1
+SO-10123,2026-01-04,Dreamer -5C Sleeping Bag,Shelter,North America,629.47,346.93,3
+SO-10124,2026-01-05,Ridge Shell Jacket,Apparel,EMEA,236.00,116.96,1
+SO-10125,2026-01-06,Alpine 2P Tent,Shelter,EMEA,407.96,262.60,1
+SO-10126,2026-01-06,Merino Base Layer,Apparel,APAC,94.59,46.06,1
+SO-10127,2026-01-07,Dreamer -5C Sleeping Bag,Shelter,LATAM,432.90,253.79,2
+SO-10128,2026-01-07,Merino Base Layer,Apparel,North America,98.26,44.53,1
+SO-10129,2026-01-07,Ridge Shell Jacket,Apparel,APAC,239.11,108.87,1
+SO-10130,2026-01-08,Merino Base Layer,Apparel,North America,96.16,40.34,1
+SO-10131,2026-01-08,Ridge Shell Jacket,Apparel,North America,928.19,461.10,4
+SO-10132,2026-01-09,Hydro 1L Bottle,Gear,EMEA,57.37,20.96,2
+SO-10133,2026-01-10,Alpine 2P Tent,Shelter,LATAM,824.26,487.20,2
+SO-10134,2026-01-10,Ridge Shell Jacket,Apparel,EMEA,1005.22,454.55,4
+SO-10135,2026-01-11,Alpine 2P Tent,Shelter,North America,806.42,481.91,2
+SO-10136,2026-01-11,Basecamp 4P Tent,Shelter,APAC,648.29,397.96,1
+SO-10137,2026-01-11,Ridge Shell Jacket,Apparel,North America,231.42,116.66,1
+SO-10138,2026-01-12,Summit 45L Backpack,Packs,EMEA,547.41,300.59,3
+SO-10139,2026-01-12,Trail Day Pack 20L,Packs,North America,85.47,47.55,1
+SO-10140,2026-01-14,Hydro 1L Bottle,Gear,APAC,82.06,34.10,3
+SO-10141,2026-01-14,Peak Trekking Poles,Gear,North America,149.56,71.88,2
+SO-10142,2026-01-14,Ridge Shell Jacket,Apparel,North America,232.89,116.49,1
+SO-10143,2026-01-14,Ridge Shell Jacket,Apparel,EMEA,251.27,117.05,1
+SO-10144,2026-01-14,Trek Fleece Midlayer,Apparel,North America,127.93,68.95,1
+SO-10145,2026-01-18,Lumen Headlamp,Gear,EMEA,44.72,17.93,1
+SO-10146,2026-01-19,Lumen Headlamp,Gear,EMEA,46.74,21.11,1
+SO-10147,2026-01-19,Summit 45L Backpack,Packs,EMEA,170.12,85.91,1
+SO-10148,2026-01-21,Basecamp 4P Tent,Shelter,North America,605.12,366.27,1
+SO-10149,2026-01-22,Dreamer -5C Sleeping Bag,Shelter,North America,193.58,116.31,1
+SO-10150,2026-01-22,Merino Base Layer,Apparel,LATAM,95.49,45.03,1
+SO-10151,2026-01-24,Trail Day Pack 20L,Packs,EMEA,160.22,86.51,2
+SO-10152,2026-01-25,Merino Base Layer,Apparel,North America,93.33,44.54,1
+SO-10153,2026-01-25,Trail Day Pack 20L,Packs,North America,171.61,99.36,2
+SO-10154,2026-01-26,Trail Day Pack 20L,Packs,APAC,88.08,47.04,1
+SO-10155,2026-01-26,Trail Day Pack 20L,Packs,EMEA,258.64,144.22,3
+SO-10156,2026-01-27,Hydro 1L Bottle,Gear,North America,113.89,46.17,4
+SO-10157,2026-01-27,Lumen Headlamp,Gear,EMEA,46.69,19.41,1
+SO-10158,2026-01-27,Summit 45L Backpack,Packs,North America,186.26,104.21,1
+SO-10159,2026-01-30,Trail Day Pack 20L,Packs,North America,166.25,94.35,2
+SO-10160,2026-02-01,Alpine 2P Tent,Shelter,North America,759.40,472.89,2
+SO-10161,2026-02-03,Basecamp 4P Tent,Shelter,North America,614.10,395.27,1
+SO-10162,2026-02-04,Basecamp 4P Tent,Shelter,EMEA,639.36,401.74,1
+SO-10163,2026-02-04,Trail Day Pack 20L,Packs,APAC,336.99,200.62,4
+SO-10164,2026-02-05,Merino Base Layer,Apparel,APAC,274.15,118.99,3
+SO-10165,2026-02-06,Lumen Headlamp,Gear,LATAM,47.68,21.31,1
+SO-10166,2026-02-06,Ridge Shell Jacket,Apparel,North America,706.58,359.50,3
+SO-10167,2026-02-07,Merino Base Layer,Apparel,EMEA,360.19,167.97,4
+SO-10168,2026-02-07,Pocket Stove Kit,Gear,EMEA,121.56,69.18,2
+SO-10169,2026-02-08,Lumen Headlamp,Gear,APAC,86.59,36.79,2
+SO-10170,2026-02-08,Pocket Stove Kit,Gear,North America,63.85,36.60,1
+SO-10171,2026-02-09,Ridge Shell Jacket,Apparel,EMEA,233.79,104.48,1
+SO-10172,2026-02-09,Trail Day Pack 20L,Packs,EMEA,172.03,95.04,2
+SO-10173,2026-02-09,Trek Fleece Midlayer,Apparel,North America,127.10,59.46,1
+SO-10174,2026-02-10,Hydro 1L Bottle,Gear,APAC,28.22,11.19,1
+SO-10175,2026-02-10,Peak Trekking Poles,Gear,LATAM,140.11,75.19,2
+SO-10176,2026-02-11,Merino Base Layer,Apparel,North America,87.38,41.89,1
+SO-10177,2026-02-12,Summit 45L Backpack,Packs,APAC,169.33,97.12,1
+SO-10178,2026-02-14,Peak Trekking Poles,Gear,North America,77.04,39.36,1
+SO-10179,2026-02-14,Trail Day Pack 20L,Packs,North America,176.48,103.90,2
+SO-10180,2026-02-15,Lumen Headlamp,Gear,EMEA,44.70,17.31,1
+SO-10181,2026-02-15,Lumen Headlamp,Gear,LATAM,45.07,20.54,1
+SO-10182,2026-02-16,Alpine 2P Tent,Shelter,North America,396.38,255.52,1
+SO-10183,2026-02-16,Peak Trekking Poles,Gear,EMEA,146.96,81.94,2
+SO-10184,2026-02-16,Pocket Stove Kit,Gear,EMEA,182.26,103.06,3
+SO-10185,2026-02-17,Merino Base Layer,Apparel,EMEA,97.25,43.16,1
+SO-10186,2026-02-18,Lumen Headlamp,Gear,North America,179.53,69.93,4
+SO-10187,2026-02-19,Lumen Headlamp,Gear,EMEA,88.98,40.18,2
+SO-10188,2026-02-21,Dreamer -5C Sleeping Bag,Shelter,EMEA,196.09,116.62,1
+SO-10189,2026-02-21,Dreamer -5C Sleeping Bag,Shelter,APAC,422.70,261.75,2
+SO-10190,2026-02-21,Ridge Shell Jacket,Apparel,North America,496.73,239.04,2
+SO-10191,2026-02-21,Ridge Shell Jacket,Apparel,EMEA,246.85,112.45,1
+SO-10192,2026-02-21,Trail Day Pack 20L,Packs,North America,88.37,48.10,1
+SO-10193,2026-02-22,Peak Trekking Poles,Gear,EMEA,143.75,69.57,2
+SO-10194,2026-02-23,Hydro 1L Bottle,Gear,North America,51.27,20.31,2
+SO-10195,2026-02-23,Trail Day Pack 20L,Packs,APAC,168.68,95.59,2
+SO-10196,2026-02-24,Trail Day Pack 20L,Packs,North America,162.76,94.23,2
+SO-10197,2026-02-26,Peak Trekking Poles,Gear,North America,140.67,78.50,2
+SO-10198,2026-02-26,Ridge Shell Jacket,Apparel,EMEA,232.17,103.73,1
+SO-10199,2026-03-01,Hydro 1L Bottle,Gear,North America,55.58,24.29,2
+SO-10200,2026-03-04,Basecamp 4P Tent,Shelter,North America,1162.09,699.37,2
+SO-10201,2026-03-04,Trail Day Pack 20L,Packs,LATAM,81.49,47.26,1
+SO-10202,2026-03-05,Dreamer -5C Sleeping Bag,Shelter,APAC,195.70,107.93,1
+SO-10203,2026-03-09,Summit 45L Backpack,Packs,EMEA,187.34,95.35,1
+SO-10204,2026-03-10,Lumen Headlamp,Gear,North America,45.01,18.82,1
+SO-10205,2026-03-11,Lumen Headlamp,Gear,LATAM,91.84,37.96,2
+SO-10206,2026-03-11,Peak Trekking Poles,Gear,EMEA,144.82,76.83,2
+SO-10207,2026-03-11,Trek Fleece Midlayer,Apparel,North America,133.30,70.11,1
+SO-10208,2026-03-12,Dreamer -5C Sleeping Bag,Shelter,North America,198.14,123.29,1
+SO-10209,2026-03-12,Trek Fleece Midlayer,Apparel,North America,123.13,64.84,1
+SO-10210,2026-03-13,Trail Day Pack 20L,Packs,APAC,173.12,96.21,2
+SO-10211,2026-03-14,Lumen Headlamp,Gear,LATAM,48.87,19.81,1
+SO-10212,2026-03-14,Trek Fleece Midlayer,Apparel,LATAM,132.39,69.33,1
+SO-10213,2026-03-15,Hydro 1L Bottle,Gear,EMEA,82.75,31.59,3
+SO-10214,2026-03-16,Hydro 1L Bottle,Gear,North America,54.68,20.25,2
+SO-10215,2026-03-16,Merino Base Layer,Apparel,North America,90.61,40.64,1
+SO-10216,2026-03-16,Ridge Shell Jacket,Apparel,North America,496.03,228.34,2
+SO-10217,2026-03-16,Trail Day Pack 20L,Packs,North America,88.75,52.20,1
+SO-10218,2026-03-17,Lumen Headlamp,Gear,North America,86.41,34.06,2
+SO-10219,2026-03-17,Trail Day Pack 20L,Packs,APAC,160.91,89.38,2
+SO-10220,2026-03-18,Lumen Headlamp,Gear,North America,44.58,19.78,1
+SO-10221,2026-03-19,Pocket Stove Kit,Gear,APAC,65.21,34.59,1
+SO-10222,2026-03-20,Ridge Shell Jacket,Apparel,EMEA,502.45,244.40,2
+SO-10223,2026-03-21,Lumen Headlamp,Gear,EMEA,134.52,59.21,3
+SO-10224,2026-03-21,Summit 45L Backpack,Packs,EMEA,183.70,98.16,1
+SO-10225,2026-03-22,Peak Trekking Poles,Gear,North America,78.93,42.67,1
+SO-10226,2026-03-23,Dreamer -5C Sleeping Bag,Shelter,APAC,402.96,241.63,2
+SO-10227,2026-03-24,Merino Base Layer,Apparel,North America,282.27,118.56,3
+SO-10228,2026-03-24,Peak Trekking Poles,Gear,North America,70.65,38.39,1
+SO-10229,2026-03-26,Alpine 2P Tent,Shelter,North America,411.30,252.81,1
+SO-10230,2026-03-26,Peak Trekking Poles,Gear,APAC,76.66,36.82,1
+SO-10231,2026-03-26,Trail Day Pack 20L,Packs,North America,88.70,51.32,1
+SO-10232,2026-03-26,Trek Fleece Midlayer,Apparel,EMEA,124.66,59.40,1
+SO-10233,2026-03-27,Hydro 1L Bottle,Gear,North America,26.04,10.92,1
+SO-10234,2026-03-27,Trek Fleece Midlayer,Apparel,North America,247.42,123.64,2
+SO-10235,2026-03-29,Merino Base Layer,Apparel,APAC,90.22,37.89,1
+SO-10236,2026-03-30,Lumen Headlamp,Gear,North America,44.96,18.04,1
+SO-10237,2026-03-30,Peak Trekking Poles,Gear,APAC,306.87,162.79,4
+SO-10238,2026-03-31,Pocket Stove Kit,Gear,North America,125.68,72.11,2
+SO-10239,2026-04-01,Pocket Stove Kit,Gear,EMEA,67.58,39.78,1
+SO-10240,2026-04-01,Ridge Shell Jacket,Apparel,EMEA,463.30,219.16,2
+SO-10241,2026-04-01,Ridge Shell Jacket,Apparel,EMEA,248.36,125.44,1
+SO-10242,2026-04-02,Hydro 1L Bottle,Gear,North America,26.30,10.61,1
+SO-10243,2026-04-02,Merino Base Layer,Apparel,North America,273.85,124.74,3
+SO-10244,2026-04-02,Ridge Shell Jacket,Apparel,EMEA,768.29,357.71,3
+SO-10245,2026-04-02,Trek Fleece Midlayer,Apparel,North America,123.40,65.98,1
+SO-10246,2026-04-03,Dreamer -5C Sleeping Bag,Shelter,APAC,412.14,236.17,2
+SO-10247,2026-04-03,Ridge Shell Jacket,Apparel,APAC,229.61,105.03,1
+SO-10248,2026-04-04,Ridge Shell Jacket,Apparel,EMEA,1213.19,591.29,5
+SO-10249,2026-04-05,Alpine 2P Tent,Shelter,North America,823.58,521.27,2
+SO-10250,2026-04-06,Hydro 1L Bottle,Gear,North America,54.27,22.44,2
+SO-10251,2026-04-06,Merino Base Layer,Apparel,North America,94.75,41.55,1
+SO-10252,2026-04-06,Trek Fleece Midlayer,Apparel,EMEA,372.43,174.33,3
+SO-10253,2026-04-07,Peak Trekking Poles,Gear,North America,289.72,139.76,4
+SO-10254,2026-04-07,Trail Day Pack 20L,Packs,LATAM,420.04,238.98,5
+SO-10255,2026-04-09,Basecamp 4P Tent,Shelter,North America,580.00,392.17,1
+SO-10256,2026-04-09,Peak Trekking Poles,Gear,LATAM,143.72,73.07,2
+SO-10257,2026-04-09,Peak Trekking Poles,Gear,APAC,73.19,38.40,1
+SO-10258,2026-04-09,Ridge Shell Jacket,Apparel,APAC,255.67,118.43,1
+SO-10259,2026-04-10,Peak Trekking Poles,Gear,North America,73.45,36.42,1
+SO-10260,2026-04-11,Hydro 1L Bottle,Gear,EMEA,26.25,10.22,1
+SO-10261,2026-04-11,Merino Base Layer,Apparel,North America,92.09,38.89,1
+SO-10262,2026-04-11,Merino Base Layer,Apparel,North America,98.19,41.38,1
+SO-10263,2026-04-11,Summit 45L Backpack,Packs,EMEA,536.32,293.85,3
+SO-10264,2026-04-12,Alpine 2P Tent,Shelter,EMEA,417.39,258.85,1
+SO-10265,2026-04-12,Dreamer -5C Sleeping Bag,Shelter,North America,433.47,251.45,2
+SO-10266,2026-04-13,Dreamer -5C Sleeping Bag,Shelter,North America,216.40,124.05,1
+SO-10267,2026-04-13,Peak Trekking Poles,Gear,North America,76.65,36.91,1
+SO-10268,2026-04-13,Peak Trekking Poles,Gear,North America,77.84,43.06,1
+SO-10269,2026-04-14,Ridge Shell Jacket,Apparel,North America,245.34,108.51,1
+SO-10270,2026-04-15,Merino Base Layer,Apparel,North America,87.22,38.64,1
+SO-10271,2026-04-16,Lumen Headlamp,Gear,North America,91.07,35.82,2
+SO-10272,2026-04-16,Summit 45L Backpack,Packs,North America,336.05,170.25,2
+SO-10273,2026-04-18,Alpine 2P Tent,Shelter,North America,836.70,544.96,2
+SO-10274,2026-04-18,Hydro 1L Bottle,Gear,EMEA,57.32,22.44,2
+SO-10275,2026-04-18,Trail Day Pack 20L,Packs,APAC,157.15,89.11,2
+SO-10276,2026-04-20,Dreamer -5C Sleeping Bag,Shelter,North America,217.83,133.98,1
+SO-10277,2026-04-20,Hydro 1L Bottle,Gear,North America,102.43,44.75,4
+SO-10278,2026-04-20,Hydro 1L Bottle,Gear,LATAM,111.98,43.76,4
+SO-10279,2026-04-20,Summit 45L Backpack,Packs,APAC,372.29,190.83,2
+SO-10280,2026-04-21,Basecamp 4P Tent,Shelter,EMEA,637.63,386.79,1
+SO-10281,2026-04-21,Merino Base Layer,Apparel,APAC,189.40,81.54,2
+SO-10282,2026-04-21,Summit 45L Backpack,Packs,EMEA,171.76,93.27,1
+SO-10283,2026-04-22,Summit 45L Backpack,Packs,EMEA,169.88,97.35,1
+SO-10284,2026-04-23,Alpine 2P Tent,Shelter,APAC,425.68,263.82,1
+SO-10285,2026-04-23,Merino Base Layer,Apparel,North America,93.87,40.74,1
+SO-10286,2026-04-23,Trail Day Pack 20L,Packs,EMEA,87.85,46.47,1
+SO-10287,2026-04-24,Alpine 2P Tent,Shelter,APAC,380.38,233.84,1
+SO-10288,2026-04-24,Merino Base Layer,Apparel,APAC,280.31,123.77,3
+SO-10289,2026-04-24,Trek Fleece Midlayer,Apparel,North America,503.20,252.23,4
+SO-10290,2026-04-24,Trek Fleece Midlayer,Apparel,EMEA,134.98,70.14,1
+SO-10291,2026-04-25,Hydro 1L Bottle,Gear,North America,57.39,20.82,2
+SO-10292,2026-04-25,Trail Day Pack 20L,Packs,EMEA,85.31,48.94,1
+SO-10293,2026-04-26,Peak Trekking Poles,Gear,North America,76.25,39.15,1
+SO-10294,2026-04-26,Peak Trekking Poles,Gear,EMEA,78.08,37.56,1
+SO-10295,2026-04-27,Alpine 2P Tent,Shelter,North America,384.33,226.96,1
+SO-10296,2026-04-27,Trail Day Pack 20L,Packs,APAC,159.71,95.49,2
+SO-10297,2026-04-28,Dreamer -5C Sleeping Bag,Shelter,EMEA,387.07,238.00,2
+SO-10298,2026-04-29,Ridge Shell Jacket,Apparel,APAC,465.92,216.76,2
+SO-10299,2026-04-30,Lumen Headlamp,Gear,North America,47.80,19.20,1
+SO-10300,2026-04-30,Trail Day Pack 20L,Packs,EMEA,80.43,44.87,1
+SO-10301,2026-05-01,Merino Base Layer,Apparel,EMEA,263.00,115.60,3
+SO-10302,2026-05-03,Trail Day Pack 20L,Packs,EMEA,165.42,86.58,2
+SO-10303,2026-05-04,Lumen Headlamp,Gear,North America,45.24,20.52,1
+SO-10304,2026-05-04,Peak Trekking Poles,Gear,EMEA,73.92,37.15,1
+SO-10305,2026-05-05,Dreamer -5C Sleeping Bag,Shelter,North America,193.60,117.09,1
+SO-10306,2026-05-05,Trail Day Pack 20L,Packs,APAC,432.24,258.39,5
+SO-10307,2026-05-06,Hydro 1L Bottle,Gear,North America,27.59,10.99,1
+SO-10308,2026-05-07,Summit 45L Backpack,Packs,North America,187.44,107.37,1
+SO-10309,2026-05-08,Merino Base Layer,Apparel,North America,89.93,39.15,1
+SO-10310,2026-05-08,Pocket Stove Kit,Gear,North America,66.43,36.75,1
+SO-10311,2026-05-08,Ridge Shell Jacket,Apparel,North America,236.33,112.17,1
+SO-10312,2026-05-08,Trail Day Pack 20L,Packs,North America,84.39,46.94,1
+SO-10313,2026-05-09,Basecamp 4P Tent,Shelter,EMEA,1240.15,801.83,2
+SO-10314,2026-05-09,Summit 45L Backpack,Packs,North America,745.84,384.21,4
+SO-10315,2026-05-11,Hydro 1L Bottle,Gear,North America,28.23,10.33,1
+SO-10316,2026-05-11,Pocket Stove Kit,Gear,EMEA,65.40,33.61,1
+SO-10317,2026-05-15,Hydro 1L Bottle,Gear,APAC,25.93,11.34,1
+SO-10318,2026-05-17,Ridge Shell Jacket,Apparel,North America,767.36,341.21,3
+SO-10319,2026-05-17,Trek Fleece Midlayer,Apparel,North America,669.71,361.38,5
+SO-10320,2026-05-18,Hydro 1L Bottle,Gear,EMEA,27.28,11.21,1
+SO-10321,2026-05-19,Alpine 2P Tent,Shelter,EMEA,408.17,241.74,1
+SO-10322,2026-05-19,Trail Day Pack 20L,Packs,North America,83.93,47.41,1
+SO-10323,2026-05-20,Basecamp 4P Tent,Shelter,APAC,627.32,421.91,1
+SO-10324,2026-05-20,Summit 45L Backpack,Packs,APAC,186.23,102.63,1
+SO-10325,2026-05-21,Dreamer -5C Sleeping Bag,Shelter,APAC,422.51,239.35,2
+SO-10326,2026-05-21,Ridge Shell Jacket,Apparel,North America,973.53,448.81,4
+SO-10327,2026-05-22,Alpine 2P Tent,Shelter,LATAM,406.33,259.30,1
+SO-10328,2026-05-22,Alpine 2P Tent,Shelter,North America,854.88,534.99,2
+SO-10329,2026-05-22,Alpine 2P Tent,Shelter,APAC,381.30,248.84,1
+SO-10330,2026-05-24,Pocket Stove Kit,Gear,EMEA,62.43,33.80,1
+SO-10331,2026-05-25,Summit 45L Backpack,Packs,North America,343.09,174.49,2
+SO-10332,2026-05-25,Trail Day Pack 20L,Packs,North America,84.61,46.59,1
+SO-10333,2026-05-27,Alpine 2P Tent,Shelter,LATAM,405.91,261.62,1
+SO-10334,2026-05-27,Alpine 2P Tent,Shelter,North America,822.08,497.60,2
+SO-10335,2026-05-27,Basecamp 4P Tent,Shelter,North America,625.55,423.52,1
+SO-10336,2026-05-28,Merino Base Layer,Apparel,North America,98.63,43.64,1
+SO-10337,2026-05-28,Summit 45L Backpack,Packs,North America,175.08,92.94,1
+SO-10338,2026-05-29,Alpine 2P Tent,Shelter,North America,428.22,275.07,1
+SO-10339,2026-05-29,Alpine 2P Tent,Shelter,APAC,851.47,517.62,2
+SO-10340,2026-05-29,Basecamp 4P Tent,Shelter,North America,611.13,379.52,1
+SO-10341,2026-05-29,Peak Trekking Poles,Gear,APAC,140.27,77.10,2
+SO-10342,2026-05-30,Peak Trekking Poles,Gear,North America,78.25,43.66,1
+SO-10343,2026-05-31,Merino Base Layer,Apparel,APAC,175.62,77.12,2
+SO-10344,2026-06-02,Dreamer -5C Sleeping Bag,Shelter,North America,207.58,128.48,1
+SO-10345,2026-06-02,Lumen Headlamp,Gear,EMEA,48.09,20.36,1
+SO-10346,2026-06-02,Ridge Shell Jacket,Apparel,APAC,500.60,226.80,2
+SO-10347,2026-06-03,Lumen Headlamp,Gear,LATAM,46.49,20.11,1
+SO-10348,2026-06-03,Pocket Stove Kit,Gear,APAC,125.34,72.77,2
+SO-10349,2026-06-03,Trek Fleece Midlayer,Apparel,LATAM,369.42,171.58,3
+SO-10350,2026-06-04,Alpine 2P Tent,Shelter,North America,817.52,495.92,2
+SO-10351,2026-06-04,Lumen Headlamp,Gear,APAC,44.38,17.95,1
+SO-10352,2026-06-04,Trek Fleece Midlayer,Apparel,APAC,262.98,125.40,2
+SO-10353,2026-06-05,Pocket Stove Kit,Gear,APAC,132.37,72.50,2
+SO-10354,2026-06-05,Summit 45L Backpack,Packs,EMEA,175.38,98.25,1
+SO-10355,2026-06-06,Summit 45L Backpack,Packs,EMEA,187.81,105.47,1
+SO-10356,2026-06-07,Dreamer -5C Sleeping Bag,Shelter,APAC,194.94,118.02,1
+SO-10357,2026-06-07,Hydro 1L Bottle,Gear,EMEA,53.77,19.75,2
+SO-10358,2026-06-09,Ridge Shell Jacket,Apparel,North America,1177.38,567.09,5
+SO-10359,2026-06-10,Hydro 1L Bottle,Gear,North America,56.16,20.96,2
+SO-10360,2026-06-13,Alpine 2P Tent,Shelter,APAC,381.98,225.27,1
+SO-10361,2026-06-13,Merino Base Layer,Apparel,North America,194.87,86.38,2
+SO-10362,2026-06-13,Merino Base Layer,Apparel,APAC,195.14,82.68,2
+SO-10363,2026-06-14,Lumen Headlamp,Gear,North America,224.52,86.62,5
+SO-10364,2026-06-14,Trail Day Pack 20L,Packs,North America,162.86,85.99,2
+SO-10365,2026-06-14,Trek Fleece Midlayer,Apparel,APAC,124.06,57.44,1
+SO-10366,2026-06-15,Hydro 1L Bottle,Gear,North America,28.22,12.07,1
+SO-10367,2026-06-16,Hydro 1L Bottle,Gear,APAC,28.77,12.17,1
+SO-10368,2026-06-17,Lumen Headlamp,Gear,EMEA,130.45,49.69,3
+SO-10369,2026-06-17,Lumen Headlamp,Gear,APAC,93.51,42.98,2
+SO-10370,2026-06-17,Pocket Stove Kit,Gear,North America,200.33,104.80,3
+SO-10371,2026-06-18,Lumen Headlamp,Gear,North America,181.08,83.09,4
+SO-10372,2026-06-19,Dreamer -5C Sleeping Bag,Shelter,North America,194.38,107.82,1
+SO-10373,2026-06-19,Lumen Headlamp,Gear,North America,47.24,21.47,1
+SO-10374,2026-06-19,Merino Base Layer,Apparel,EMEA,89.64,38.45,1
+SO-10375,2026-06-19,Merino Base Layer,Apparel,North America,87.35,36.21,1
+SO-10376,2026-06-19,Merino Base Layer,Apparel,North America,91.71,44.04,1
+SO-10377,2026-06-19,Pocket Stove Kit,Gear,APAC,335.95,181.93,5
+SO-10378,2026-06-21,Lumen Headlamp,Gear,EMEA,90.99,40.05,2
+SO-10379,2026-06-22,Trail Day Pack 20L,Packs,EMEA,88.27,46.95,1
+SO-10380,2026-06-23,Ridge Shell Jacket,Apparel,EMEA,235.41,114.46,1
+SO-10381,2026-06-24,Lumen Headlamp,Gear,EMEA,95.71,42.44,2
+SO-10382,2026-06-24,Peak Trekking Poles,Gear,EMEA,139.52,70.15,2
+SO-10383,2026-06-24,Trail Day Pack 20L,Packs,North America,236.11,123.16,3
+SO-10384,2026-06-25,Alpine 2P Tent,Shelter,EMEA,382.58,228.24,1
+SO-10385,2026-06-26,Trail Day Pack 20L,Packs,EMEA,87.88,49.59,1
+SO-10386,2026-06-26,Trail Day Pack 20L,Packs,EMEA,80.15,46.86,1
+SO-10387,2026-06-27,Merino Base Layer,Apparel,EMEA,179.21,77.00,2
+SO-10388,2026-06-28,Hydro 1L Bottle,Gear,EMEA,27.52,11.64,1
+SO-10389,2026-06-28,Hydro 1L Bottle,Gear,LATAM,26.45,9.99,1
+SO-10390,2026-06-28,Lumen Headlamp,Gear,North America,183.21,69.71,4
+SO-10391,2026-06-29,Trek Fleece Midlayer,Apparel,LATAM,132.27,66.93,1
+SO-10392,2026-06-30,Dreamer -5C Sleeping Bag,Shelter,North America,419.47,235.34,2
+SO-10393,2026-07-01,Peak Trekking Poles,Gear,APAC,71.65,37.12,1
+SO-10394,2026-07-01,Ridge Shell Jacket,Apparel,North America,239.18,112.56,1
+SO-10395,2026-07-02,Trail Day Pack 20L,Packs,EMEA,162.81,95.11,2
+SO-10396,2026-07-04,Merino Base Layer,Apparel,North America,92.24,39.10,1
+SO-10397,2026-07-04,Peak Trekking Poles,Gear,North America,74.28,41.22,1
+SO-10398,2026-07-04,Ridge Shell Jacket,Apparel,EMEA,228.25,106.06,1
+SO-10399,2026-07-05,Dreamer -5C Sleeping Bag,Shelter,APAC,403.74,228.52,2
+SO-10400,2026-07-08,Alpine 2P Tent,Shelter,North America,1541.04,998.82,4
+SO-10401,2026-07-08,Dreamer -5C Sleeping Bag,Shelter,North America,198.10,111.87,1
+SO-10402,2026-07-08,Pocket Stove Kit,Gear,LATAM,65.51,35.06,1
+SO-10403,2026-07-09,Dreamer -5C Sleeping Bag,Shelter,APAC,646.07,398.16,3
+SO-10404,2026-07-10,Merino Base Layer,Apparel,North America,95.31,42.71,1
+SO-10405,2026-07-10,Merino Base Layer,Apparel,North America,375.72,178.54,4
+SO-10406,2026-07-11,Hydro 1L Bottle,Gear,North America,25.57,9.94,1
+SO-10407,2026-07-11,Lumen Headlamp,Gear,EMEA,93.26,39.51,2
+SO-10408,2026-07-11,Peak Trekking Poles,Gear,North America,155.84,86.46,2
+SO-10409,2026-07-12,Dreamer -5C Sleeping Bag,Shelter,North America,205.82,114.89,1
+SO-10410,2026-07-13,Alpine 2P Tent,Shelter,EMEA,382.28,249.80,1
+SO-10411,2026-07-13,Hydro 1L Bottle,Gear,APAC,28.06,10.66,1
+SO-10412,2026-07-14,Hydro 1L Bottle,Gear,EMEA,27.78,11.21,1
+SO-10413,2026-07-14,Lumen Headlamp,Gear,APAC,86.41,37.39,2
+SO-10414,2026-07-15,Alpine 2P Tent,Shelter,APAC,412.15,246.67,1
+SO-10415,2026-07-15,Hydro 1L Bottle,Gear,North America,28.76,12.08,1
+SO-10416,2026-07-16,Dreamer -5C Sleeping Bag,Shelter,APAC,215.26,135.16,1
+SO-10417,2026-07-16,Dreamer -5C Sleeping Bag,Shelter,North America,193.44,108.41,1
+SO-10418,2026-07-16,Lumen Headlamp,Gear,APAC,93.34,37.32,2
+SO-10419,2026-07-16,Merino Base Layer,Apparel,North America,96.75,42.10,1
+SO-10420,2026-07-17,Alpine 2P Tent,Shelter,North America,768.13,484.96,2
+SO-10421,2026-07-17,Alpine 2P Tent,Shelter,APAC,1614.68,994.65,4
+SO-10422,2026-07-17,Lumen Headlamp,Gear,EMEA,47.54,19.30,1
+SO-10423,2026-07-17,Merino Base Layer,Apparel,EMEA,196.95,93.80,2
+SO-10424,2026-07-17,Ridge Shell Jacket,Apparel,North America,915.40,404.18,4
+SO-10425,2026-07-18,Trail Day Pack 20L,Packs,North America,87.59,51.42,1
+SO-10426,2026-07-19,Lumen Headlamp,Gear,APAC,173.88,74.00,4
+SO-10427,2026-07-19,Ridge Shell Jacket,Apparel,North America,246.38,112.02,1
+SO-10428,2026-07-19,Trail Day Pack 20L,Packs,North America,430.08,230.59,5
+SO-10429,2026-07-20,Lumen Headlamp,Gear,North America,47.43,19.27,1
+SO-10430,2026-07-20,Ridge Shell Jacket,Apparel,North America,239.80,121.79,1
+SO-10431,2026-07-20,Trail Day Pack 20L,Packs,North America,168.42,100.59,2
+SO-10432,2026-07-21,Alpine 2P Tent,Shelter,APAC,409.07,257.95,1
+SO-10433,2026-07-21,Summit 45L Backpack,Packs,North America,186.18,103.43,1
+SO-10434,2026-07-22,Pocket Stove Kit,Gear,North America,121.57,68.22,2
+SO-10435,2026-07-22,Ridge Shell Jacket,Apparel,North America,254.14,123.76,1
+SO-10436,2026-07-23,Dreamer -5C Sleeping Bag,Shelter,North America,420.26,238.91,2
+SO-10437,2026-07-26,Lumen Headlamp,Gear,North America,86.51,37.90,2
+SO-10438,2026-07-27,Lumen Headlamp,Gear,EMEA,174.87,67.41,4
+SO-10439,2026-07-27,Trail Day Pack 20L,Packs,North America,239.87,138.22,3
+SO-10440,2026-07-28,Lumen Headlamp,Gear,North America,47.74,18.84,1
+SO-10441,2026-07-28,Summit 45L Backpack,Packs,North America,352.72,178.67,2
+SO-10442,2026-07-30,Pocket Stove Kit,Gear,EMEA,66.22,34.63,1
+SO-10443,2026-07-30,Pocket Stove Kit,Gear,North America,65.22,36.95,1
+SO-10444,2026-07-31,Lumen Headlamp,Gear,North America,93.78,42.42,2
+SO-10445,2026-07-31,Merino Base Layer,Apparel,North America,458.36,212.04,5
+SO-10446,2026-07-31,Trek Fleece Midlayer,Apparel,APAC,132.53,65.73,1
+SO-10447,2026-08-01,Lumen Headlamp,Gear,EMEA,94.55,41.15,2
+SO-10448,2026-08-02,Summit 45L Backpack,Packs,North America,681.78,344.74,4
+SO-10449,2026-08-02,Trek Fleece Midlayer,Apparel,North America,124.61,61.37,1
+SO-10450,2026-08-03,Hydro 1L Bottle,Gear,North America,56.12,20.80,2
+SO-10451,2026-08-04,Dreamer -5C Sleeping Bag,Shelter,EMEA,203.03,120.68,1
+SO-10452,2026-08-04,Hydro 1L Bottle,Gear,North America,27.43,10.74,1
+SO-10453,2026-08-04,Peak Trekking Poles,Gear,EMEA,282.95,144.52,4
+SO-10454,2026-08-05,Lumen Headlamp,Gear,APAC,48.53,18.68,1
+SO-10455,2026-08-05,Ridge Shell Jacket,Apparel,North America,725.83,377.19,3
+SO-10456,2026-08-06,Ridge Shell Jacket,Apparel,North America,1205.87,540.73,5
+SO-10457,2026-08-07,Basecamp 4P Tent,Shelter,APAC,578.64,369.01,1
+SO-10458,2026-08-07,Summit 45L Backpack,Packs,APAC,172.61,90.27,1
+SO-10459,2026-08-08,Dreamer -5C Sleeping Bag,Shelter,North America,196.40,111.15,1
+SO-10460,2026-08-08,Merino Base Layer,Apparel,EMEA,87.57,38.91,1
+SO-10461,2026-08-09,Alpine 2P Tent,Shelter,APAC,411.22,266.78,1
+SO-10462,2026-08-10,Dreamer -5C Sleeping Bag,Shelter,LATAM,205.45,116.07,1
+SO-10463,2026-08-10,Hydro 1L Bottle,Gear,APAC,28.13,12.09,1
+SO-10464,2026-08-12,Summit 45L Backpack,Packs,EMEA,186.92,104.40,1
+SO-10465,2026-08-13,Basecamp 4P Tent,Shelter,LATAM,620.18,402.61,1
+SO-10466,2026-08-13,Merino Base Layer,Apparel,North America,91.52,38.25,1
+SO-10467,2026-08-14,Ridge Shell Jacket,Apparel,APAC,515.47,264.61,2
+SO-10468,2026-08-15,Merino Base Layer,Apparel,APAC,94.36,41.95,1
+SO-10469,2026-08-15,Summit 45L Backpack,Packs,EMEA,680.20,352.97,4
+SO-10470,2026-08-16,Dreamer -5C Sleeping Bag,Shelter,North America,208.58,117.74,1
+SO-10471,2026-08-17,Summit 45L Backpack,Packs,LATAM,175.60,89.95,1
+SO-10472,2026-08-18,Alpine 2P Tent,Shelter,North America,840.04,533.16,2
+SO-10473,2026-08-18,Merino Base Layer,Apparel,EMEA,283.94,128.23,3
+SO-10474,2026-08-19,Basecamp 4P Tent,Shelter,North America,641.30,435.13,1
+SO-10475,2026-08-20,Alpine 2P Tent,Shelter,APAC,1919.51,1189.01,5
+SO-10476,2026-08-20,Alpine 2P Tent,Shelter,EMEA,848.12,539.06,2
+SO-10477,2026-08-20,Trek Fleece Midlayer,Apparel,EMEA,270.78,143.70,2
+SO-10478,2026-08-21,Trail Day Pack 20L,Packs,North America,86.79,50.88,1
+SO-10479,2026-08-22,Basecamp 4P Tent,Shelter,North America,1291.77,847.81,2
+SO-10480,2026-08-22,Merino Base Layer,Apparel,EMEA,190.22,78.02,2
+SO-10481,2026-08-23,Alpine 2P Tent,Shelter,North America,805.70,523.06,2
+SO-10482,2026-08-23,Basecamp 4P Tent,Shelter,EMEA,1283.76,786.59,2
+SO-10483,2026-08-23,Lumen Headlamp,Gear,North America,90.56,37.86,2
+SO-10484,2026-08-23,Ridge Shell Jacket,Apparel,EMEA,230.21,102.65,1
+SO-10485,2026-08-23,Ridge Shell Jacket,Apparel,North America,241.40,108.18,1
+SO-10486,2026-08-24,Merino Base Layer,Apparel,APAC,94.89,43.79,1
+SO-10487,2026-08-24,Peak Trekking Poles,Gear,APAC,377.30,194.78,5
+SO-10488,2026-08-26,Hydro 1L Bottle,Gear,LATAM,27.39,12.03,1
+SO-10489,2026-08-26,Trail Day Pack 20L,Packs,North America,79.73,43.09,1
+SO-10490,2026-08-27,Alpine 2P Tent,Shelter,APAC,409.70,244.75,1
+SO-10491,2026-08-27,Lumen Headlamp,Gear,North America,93.54,39.32,2
+SO-10492,2026-08-27,Lumen Headlamp,Gear,North America,86.35,32.92,2
+SO-10493,2026-08-28,Hydro 1L Bottle,Gear,EMEA,54.32,23.44,2
+SO-10494,2026-08-28,Ridge Shell Jacket,Apparel,North America,494.39,247.85,2
+SO-10495,2026-08-29,Merino Base Layer,Apparel,LATAM,188.32,86.60,2
+SO-10496,2026-08-29,Summit 45L Backpack,Packs,North America,341.44,181.14,2
+SO-10497,2026-08-29,Summit 45L Backpack,Packs,EMEA,170.55,85.68,1
+SO-10498,2026-08-29,Trail Day Pack 20L,Packs,North America,173.08,93.07,2
+SO-10499,2026-08-30,Basecamp 4P Tent,Shelter,EMEA,1250.55,806.82,2
+SO-10500,2026-08-30,Merino Base Layer,Apparel,North America,98.03,41.55,1
+SO-10501,2026-08-30,Trail Day Pack 20L,Packs,APAC,84.35,44.03,1
+SO-10502,2026-09-01,Dreamer -5C Sleeping Bag,Shelter,APAC,612.72,365.78,3
+SO-10503,2026-09-01,Lumen Headlamp,Gear,APAC,96.61,43.51,2
+SO-10504,2026-09-02,Peak Trekking Poles,Gear,LATAM,143.03,79.63,2
+SO-10505,2026-09-03,Merino Base Layer,Apparel,LATAM,92.63,43.54,1
+SO-10506,2026-09-03,Merino Base Layer,Apparel,EMEA,93.40,38.47,1
+SO-10507,2026-09-03,Peak Trekking Poles,Gear,North America,75.52,41.80,1
+SO-10508,2026-09-03,Summit 45L Backpack,Packs,EMEA,168.85,95.37,1
+SO-10509,2026-09-03,Trail Day Pack 20L,Packs,APAC,81.18,47.94,1
+SO-10510,2026-09-04,Peak Trekking Poles,Gear,EMEA,75.10,37.08,1
+SO-10511,2026-09-05,Dreamer -5C Sleeping Bag,Shelter,North America,199.04,111.75,1
+SO-10512,2026-09-05,Peak Trekking Poles,Gear,North America,70.13,34.47,1
+SO-10513,2026-09-05,Summit 45L Backpack,Packs,APAC,183.09,102.02,1
+SO-10514,2026-09-06,Peak Trekking Poles,Gear,EMEA,147.10,79.15,2
+SO-10515,2026-09-06,Trail Day Pack 20L,Packs,LATAM,322.59,178.66,4
+SO-10516,2026-09-08,Merino Base Layer,Apparel,North America,93.50,42.65,1
+SO-10517,2026-09-08,Ridge Shell Jacket,Apparel,EMEA,229.07,108.06,1
+SO-10518,2026-09-10,Lumen Headlamp,Gear,EMEA,92.64,36.30,2
+SO-10519,2026-09-10,Pocket Stove Kit,Gear,APAC,65.83,38.54,1
+SO-10520,2026-09-10,Summit 45L Backpack,Packs,LATAM,183.76,94.51,1
+SO-10521,2026-09-11,Dreamer -5C Sleeping Bag,Shelter,APAC,395.80,239.85,2
+SO-10522,2026-09-11,Trek Fleece Midlayer,Apparel,North America,263.35,139.06,2
+SO-10523,2026-09-12,Lumen Headlamp,Gear,North America,46.37,18.59,1
+SO-10524,2026-09-12,Summit 45L Backpack,Packs,EMEA,339.43,188.98,2
+SO-10525,2026-09-13,Lumen Headlamp,Gear,North America,47.24,18.17,1
+SO-10526,2026-09-13,Trek Fleece Midlayer,Apparel,EMEA,380.77,190.36,3
+SO-10527,2026-09-15,Dreamer -5C Sleeping Bag,Shelter,EMEA,216.42,123.93,1
+SO-10528,2026-09-15,Hydro 1L Bottle,Gear,North America,78.19,31.65,3
+SO-10529,2026-09-15,Trek Fleece Midlayer,Apparel,North America,275.97,144.41,2
+SO-10530,2026-09-17,Peak Trekking Poles,Gear,North America,71.70,36.34,1
+SO-10531,2026-09-19,Alpine 2P Tent,Shelter,APAC,1583.21,1019.66,4
+SO-10532,2026-09-20,Peak Trekking Poles,Gear,APAC,141.52,68.52,2
+SO-10533,2026-09-21,Hydro 1L Bottle,Gear,APAC,51.85,20.09,2
+SO-10534,2026-09-21,Ridge Shell Jacket,Apparel,North America,509.30,263.13,2
+SO-10535,2026-09-21,Trek Fleece Midlayer,Apparel,North America,277.68,127.74,2
+SO-10536,2026-09-22,Dreamer -5C Sleeping Bag,Shelter,EMEA,218.35,132.42,1
+SO-10537,2026-09-22,Merino Base Layer,Apparel,North America,91.92,37.91,1
+SO-10538,2026-09-22,Summit 45L Backpack,Packs,APAC,182.71,102.55,1
+SO-10539,2026-09-22,Trek Fleece Midlayer,Apparel,APAC,409.85,215.17,3
+SO-10540,2026-09-23,Lumen Headlamp,Gear,LATAM,132.64,59.48,3
+SO-10541,2026-09-23,Trail Day Pack 20L,Packs,LATAM,81.30,45.13,1
+SO-10542,2026-09-24,Dreamer -5C Sleeping Bag,Shelter,APAC,193.67,111.21,1
+SO-10543,2026-09-26,Peak Trekking Poles,Gear,North America,368.04,197.64,5
+SO-10544,2026-09-27,Trek Fleece Midlayer,Apparel,North America,269.81,141.77,2
+SO-10545,2026-09-28,Dreamer -5C Sleeping Bag,Shelter,North America,434.02,266.71,2
+SO-10546,2026-09-28,Hydro 1L Bottle,Gear,North America,26.06,10.25,1
+SO-10547,2026-09-28,Merino Base Layer,Apparel,North America,89.50,39.86,1
+SO-10548,2026-09-30,Alpine 2P Tent,Shelter,LATAM,395.47,244.38,1
+SO-10549,2026-09-30,Dreamer -5C Sleeping Bag,Shelter,EMEA,199.91,113.31,1
+SO-10550,2026-09-30,Peak Trekking Poles,Gear,EMEA,302.50,145.36,4
+SO-10551,2026-09-30,Trail Day Pack 20L,Packs,EMEA,86.47,47.40,1
+SO-10552,2026-09-30,Trail Day Pack 20L,Packs,North America,158.41,94.80,2
+SO-10553,2026-10-01,Dreamer -5C Sleeping Bag,Shelter,North America,205.64,124.21,1
+SO-10554,2026-10-01,Merino Base Layer,Apparel,North America,90.86,37.72,1
+SO-10555,2026-10-01,Summit 45L Backpack,Packs,APAC,504.87,285.89,3
+SO-10556,2026-10-03,Lumen Headlamp,Gear,North America,177.75,81.59,4
+SO-10557,2026-10-03,Pocket Stove Kit,Gear,North America,67.76,35.86,1
+SO-10558,2026-10-05,Trail Day Pack 20L,Packs,North America,173.60,99.02,2
+SO-10559,2026-10-06,Basecamp 4P Tent,Shelter,North America,599.53,362.22,1
+SO-10560,2026-10-06,Hydro 1L Bottle,Gear,EMEA,83.04,34.95,3
+SO-10561,2026-10-06,Summit 45L Backpack,Packs,EMEA,367.86,187.66,2
+SO-10562,2026-10-07,Ridge Shell Jacket,Apparel,APAC,953.16,445.50,4
+SO-10563,2026-10-08,Summit 45L Backpack,Packs,APAC,187.20,98.29,1
+SO-10564,2026-10-10,Basecamp 4P Tent,Shelter,EMEA,1257.33,826.51,2
+SO-10565,2026-10-11,Alpine 2P Tent,Shelter,North America,393.88,247.85,1
+SO-10566,2026-10-12,Alpine 2P Tent,Shelter,LATAM,1241.73,774.50,3
+SO-10567,2026-10-13,Summit 45L Backpack,Packs,APAC,176.06,93.85,1
+SO-10568,2026-10-13,Trek Fleece Midlayer,Apparel,LATAM,138.49,65.27,1
+SO-10569,2026-10-14,Summit 45L Backpack,Packs,EMEA,171.95,94.51,1
+SO-10570,2026-10-14,Trek Fleece Midlayer,Apparel,North America,251.01,118.55,2
+SO-10571,2026-10-16,Ridge Shell Jacket,Apparel,EMEA,489.00,251.35,2
+SO-10572,2026-10-16,Summit 45L Backpack,Packs,North America,172.68,97.63,1
+SO-10573,2026-10-16,Trail Day Pack 20L,Packs,North America,79.20,43.41,1
+SO-10574,2026-10-18,Merino Base Layer,Apparel,North America,186.24,81.70,2
+SO-10575,2026-10-20,Hydro 1L Bottle,Gear,LATAM,27.61,11.70,1
+SO-10576,2026-10-21,Alpine 2P Tent,Shelter,North America,840.90,530.53,2
+SO-10577,2026-10-21,Peak Trekking Poles,Gear,EMEA,78.30,43.51,1
+SO-10578,2026-10-22,Trail Day Pack 20L,Packs,EMEA,165.04,95.87,2
+SO-10579,2026-10-23,Hydro 1L Bottle,Gear,LATAM,27.50,10.83,1
+SO-10580,2026-10-23,Pocket Stove Kit,Gear,EMEA,62.56,35.82,1
+SO-10581,2026-10-24,Trail Day Pack 20L,Packs,EMEA,158.24,92.45,2
+SO-10582,2026-10-24,Trail Day Pack 20L,Packs,North America,79.06,45.57,1
+SO-10583,2026-10-25,Merino Base Layer,Apparel,LATAM,89.25,40.79,1
+SO-10584,2026-10-26,Merino Base Layer,Apparel,APAC,192.91,89.03,2
+SO-10585,2026-10-26,Ridge Shell Jacket,Apparel,APAC,241.48,111.17,1
+SO-10586,2026-10-26,Ridge Shell Jacket,Apparel,North America,230.05,108.15,1
+SO-10587,2026-10-27,Alpine 2P Tent,Shelter,LATAM,422.56,253.77,1
+SO-10588,2026-10-27,Dreamer -5C Sleeping Bag,Shelter,North America,988.34,576.56,5
+SO-10589,2026-10-27,Lumen Headlamp,Gear,North America,47.88,20.71,1
+SO-10590,2026-10-27,Summit 45L Backpack,Packs,EMEA,172.68,98.76,1
+SO-10591,2026-10-27,Trail Day Pack 20L,Packs,North America,86.47,50.80,1
+SO-10592,2026-10-28,Summit 45L Backpack,Packs,APAC,169.19,89.89,1
+SO-10593,2026-10-28,Trek Fleece Midlayer,Apparel,EMEA,264.92,132.97,2
+SO-10594,2026-10-29,Pocket Stove Kit,Gear,North America,67.60,36.37,1
+SO-10595,2026-10-29,Trail Day Pack 20L,Packs,EMEA,87.97,45.79,1
+SO-10596,2026-10-30,Summit 45L Backpack,Packs,North America,877.25,445.68,5
+SO-10597,2026-10-30,Trail Day Pack 20L,Packs,North America,167.39,100.13,2
+SO-10598,2026-10-31,Merino Base Layer,Apparel,North America,185.53,76.72,2
+SO-10599,2026-10-31,Pocket Stove Kit,Gear,North America,270.89,149.31,4
+SO-10600,2026-10-31,Trail Day Pack 20L,Packs,North America,159.33,84.54,2

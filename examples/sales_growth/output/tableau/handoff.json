@@ -1,0 +1,42 @@
+{
+ "label": "TABLEAU WORKBOOK - template layout, rendering UNVERIFIED",
+ "template": {
+  "name": "sales_growth",
+  "use_case": "Sales and e-commerce growth (revenue, margin, month-over-month growth, top products)",
+  "chosen_by": "auto",
+  "reasons": [
+   "all 3 required columns present (order_date, revenue_usd, product)",
+   "5/5 optional columns present"
+  ],
+  "warnings": []
+ },
+ "template_sha256": "3a8ca4436585568b",
+ "working_copy": "work/jobs/20261125-223626-aaf5/tableau/sales_growth.twb",
+ "data_dir": "examples/sales_growth/input",
+ "validation": {
+  "ok": true,
+  "checks": {
+   "well_formed_xml": true,
+   "datatypes_valid": true,
+   "formulas_balanced": true,
+   "fields_in_csv": true,
+   "zone_ids_unique": true,
+   "zones_reference_existing_sheets": true,
+   "in_bounds": true,
+   "no_overlaps": true
+  },
+  "info": {
+   "no_hidden_zones": true,
+   "floating_zones": 0,
+   "canvas_px": [
+    1280,
+    860
+   ]
+  }
+ },
+ "validation_summary": "PASSED",
+ "design_previews": "",
+ "dropped_interactions": [],
+ "tableau_rendering": "UNVERIFIED",
+ "created_at": 1795664186.276226
+}

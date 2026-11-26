@@ -1,0 +1,11 @@
+title: Sales growth review
+audience: Sales leadership reviewing monthly revenue with the e-commerce and category managers
+primary_decision: Is revenue growing, and which products and categories drive it?
+context: >
+  Reviewed once a month. Leadership wants the latest month against the one before it,
+  the margin, and the handful of products that carry the revenue.
+wants:
+  - revenue trend by month
+  - top products by revenue
+  - revenue by category
+display: {width: 1280, height: 860, medium: desktop}

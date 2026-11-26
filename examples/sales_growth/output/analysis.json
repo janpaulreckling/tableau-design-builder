@@ -1,0 +1,161 @@
+{
+ "title": "Sales growth review",
+ "audience": "Sales leadership reviewing monthly revenue with the e-commerce and category managers",
+ "primary_decision": "Is revenue growing, and which products and categories drive it?",
+ "profile": "executive",
+ "profile_scores": {
+  "operator": 0,
+  "executive": 3,
+  "diagnostic": 0
+ },
+ "profile_cues": {
+  "operator": [],
+  "executive": [
+   "leadership"
+  ],
+  "diagnostic": []
+ },
+ "display": {
+  "width": 1280,
+  "height": 860,
+  "medium": "desktop"
+ },
+ "wants": [
+  {
+   "text": "revenue trend by month",
+   "supported": true,
+   "reason": "fields present: n/a"
+  },
+  {
+   "text": "top products by revenue",
+   "supported": true,
+   "reason": "fields present: n/a"
+  },
+  {
+   "text": "revenue by category",
+   "supported": true,
+   "reason": "fields present: n/a"
+  }
+ ],
+ "metric_definitions": [
+  {
+   "key": "revenue_usd",
+   "label": "Revenue",
+   "unit": "usd",
+   "provenance": "derived",
+   "note": ""
+  },
+  {
+   "key": "gross_margin",
+   "label": "Gross margin",
+   "unit": "pct",
+   "provenance": "derived",
+   "note": ""
+  },
+  {
+   "key": "mom_growth",
+   "label": "Revenue growth vs prior month",
+   "unit": "pct",
+   "provenance": "derived",
+   "note": ""
+  },
+  {
+   "key": "orders",
+   "label": "Orders",
+   "unit": "count",
+   "provenance": "derived",
+   "note": ""
+  }
+ ],
+ "dimensions": {
+  "product": 12,
+  "category": 4,
+  "region": 4
+ },
+ "missing_fields": [
+  "invoice_id",
+  "owner",
+  "payout_id",
+  "due_date"
+ ],
+ "data_issues": [],
+ "raw": {
+  "title": "Sales growth review",
+  "audience": "Sales leadership reviewing monthly revenue with the e-commerce and category managers",
+  "primary_decision": "Is revenue growing, and which products and categories drive it?",
+  "context": "Reviewed once a month. Leadership wants the latest month against the one before it, the margin, and the handful of products that carry the revenue.\n",
+  "wants": [
+   "revenue trend by month",
+   "top products by revenue",
+   "revenue by category"
+  ],
+  "display": {
+   "width": 1280,
+   "height": 860,
+   "medium": "desktop"
+  }
+ },
+ "data_source": "examples/sales_growth/input",
+ "is_fixture": false,
+ "dataset_fingerprint": "f7bfac851bac64c3",
+ "template": {
+  "name": "sales_growth",
+  "path": "templates/sales_growth.twb",
+  "dashboard": "Sales growth dashboard",
+  "data_file": "sales_orders.csv",
+  "use_case": "Sales and e-commerce growth (revenue, margin, month-over-month growth, top products)",
+  "chosen_by": "auto",
+  "matched_required": [
+   "order_date",
+   "revenue_usd",
+   "product"
+  ],
+  "matched_optional": [
+   "order_id",
+   "category",
+   "region",
+   "cost_usd",
+   "units"
+  ],
+  "reasons": [
+   "all 3 required columns present (order_date, revenue_usd, product)",
+   "5/5 optional columns present"
+  ],
+  "warnings": [],
+  "ranking": [
+   {
+    "name": "sales_growth",
+    "missing_required": [],
+    "matched_required": [
+     "order_date",
+     "revenue_usd",
+     "product"
+    ],
+    "matched_optional": [
+     "order_id",
+     "category",
+     "region",
+     "cost_usd",
+     "units"
+    ],
+    "optional_total": 5
+   },
+   {
+    "name": "finance_close",
+    "missing_required": [
+     "source_id",
+     "amount_usd",
+     "customer",
+     "status",
+     "match_tier",
+     "exception_reason",
+     "age_days",
+     "aging_bucket"
+    ],
+    "matched_required": [],
+    "matched_optional": [],
+    "optional_total": 5
+   }
+  ]
+ }
+}

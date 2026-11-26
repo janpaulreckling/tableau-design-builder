@@ -58,3 +58,16 @@ contains no real customers.
   $210K from 58 payments, 14 items (9 unmatched, 5 needs review) and $35,165 awaiting review; colours
   are slate with orange only on Unmatched; clicking "Short payment" filters the tier and aging charts
   (KPI cards stay on the full close by design), and clicking again restores the start state.
+
+## `sales_growth/`: monthly sales review (synthetic data)
+
+**Business question:** is revenue growing, and which products and categories drive it?
+
+**Data:** 600 synthetic orders over 14 months (`scripts/make_sales_sample.py`, fixed seed). No real customers or sales.
+
+| File | What it is |
+|---|---|
+| `input/sales_orders.csv` | One row per order: order id, ISO date, product, category, region, revenue, cost, units |
+| `output/tableau/sales_growth.twb` | The generated workbook from the `sales_growth` template; reads `sales_orders.csv` from the same folder |
+| `output/tableau/handoff.md` | Why this template, design rationale, validation result and the verification checklist |
+| `output/verification.json` | Metrics recomputed from the CSV (revenue, gross margin, growth vs prior month, orders) |

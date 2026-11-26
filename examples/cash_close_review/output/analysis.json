@@ -201,6 +201,17 @@
      "as_of_date"
     ],
     "optional_total": 5
+   },
+   {
+    "name": "sales_growth",
+    "missing_required": [
+     "order_date",
+     "revenue_usd",
+     "product"
+    ],
+    "matched_required": [],
+    "matched_optional": [],
+    "optional_total": 5
    }
   ]
  }

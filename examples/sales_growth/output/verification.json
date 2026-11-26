@@ -1,0 +1,16 @@
+{
+ "ok": true,
+ "problems": [],
+ "metrics": {
+  "revenue_usd": 163554.92,
+  "gross_margin": 0.4518,
+  "mom_growth": 0.2454,
+  "orders": 600.0
+ },
+ "reconciliation": {
+  "status": "not_reconciled",
+  "detail": [
+   "No control total was provided, so the figures were not reconciled to an outside number."
+  ]
+ }
+}
