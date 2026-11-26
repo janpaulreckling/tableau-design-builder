@@ -169,3 +169,262 @@ references:
   inspected: true
   inspection_note: Parsed locally (sheets, zones, calculations)
   fetched_at: '2026-11-19'
+- id: ibcs-c06-bars-with-vertical-waterfall
+  kind: url
+  title: "IBCS template C06: Bars with vertical waterfall chart (v2.0)"
+  source_url: https://www.ibcs.com/?p=3528
+  image_url: https://www.ibcs.com/wp-content/uploads/2025/07/06E.png
+  source_type: standard
+  creator: IBCS Association (Hichert+Faisst)
+  audience: finance controllers / management reporting
+  decision: which cost or revenue lines explain the gap between actual and plan (and prior year)
+  focal_point: "inferred: the waterfall of absolute variances, sorted by size"
+  layout: grouped bars for AC and PL; vertical waterfall of absolute variance sorted by absolute variance to PL; extra bar for PY; two lower tiers for relative variance to PL and PY
+  chart_choices: [grouped bars AC vs PL, vertical waterfall, absolute-variance bars, percent-variance pins]
+  color_semantics: red/green variances are a required feature; the page does not state the AC/PL/PY fill convention
+  interaction_pattern: none stated (static report template)
+  useful_because: finance_variance skeleton - scenario bars, then a sorted absolute-variance waterfall, then relative-variance pins; legend above/below, value labels beside bars, one unit throughout
+  fits_poorly_when: more than 2 scenarios or more than 25 structure elements (page says so); KPI-card-only dashboards
+  tags: [ibcs, variance, budget-vs-actual, waterfall, finance, analyst, ranked-bars]
+  use_case: finance_variance
+  terms: no reuse licence stated -> pattern reference only
+  inspected: true
+  inspection_note: Page text read via a fetched summary; chart images not viewed; colour mapping not stated
+  fetched_at: '2026-11-25'
+- id: ibcs-integrated-deviations
+  kind: url
+  title: IBCS "Integrated deviations" (PY, budget, actual deviation chart)
+  source_url: https://www.ibcs.com/?p=4084
+  image_url: https://www.ibcs.com/wp-content/uploads/2016/08/MW_chart5.jpg
+  source_type: standard
+  creator: IBCS Association / Hichert+Faisst
+  audience: finance reporting
+  decision: why a KPI such as EBIT deviates from previous year and budget
+  focal_point: "inferred: the deviation waterfall next to the KPI bars"
+  layout: one chart with caption; deviations between PY, budget and actual of a KPI shown as a waterfall
+  chart_choices: [deviation waterfall, PY/budget/actual bars]
+  color_semantics: not described in the text (image not viewed)
+  interaction_pattern: none stated
+  useful_because: put PY -> budget -> actual deviations in a waterfall next to the KPI instead of a separate table
+  fits_poorly_when: the audience needs row-level detail
+  tags: [ibcs, waterfall, variance, finance, executive]
+  use_case: finance_variance
+  terms: no reuse licence stated -> pattern reference only
+  inspected: true
+  inspection_note: Caption text read via a fetched summary; image not viewed
+  fetched_at: '2026-11-25'
+- id: tableau-accelerator-financial-statement
+  kind: url
+  title: Financial Statement (Tableau Exchange accelerator)
+  source_url: https://exchange.tableau.com/products/559
+  image_url: "https://galleryapi.tableau.com/productfiles/559/00_Financial Statement.png"
+  source_type: vendor-accelerator
+  creator: Tableau (Finance category)
+  audience: "inferred: finance and business teams"
+  decision: what is our financial situation, how much profit, what drives change in net income
+  focal_point: "inferred: not described on the page"
+  layout: "inferred: separate sheets - Income Statement, Waterfall, Annual Report, What-If, Balance Sheet (names from listing)"
+  chart_choices: [waterfall (named), "income statement table (inferred)"]
+  color_semantics: none stated
+  interaction_pattern: none stated; supports data mapping
+  useful_because: long-format schema (Month, KPI Code, KPI Breakdown, KPI Value) and a P&L KPI set (revenue, gross profit, opex, operating income, margins, net income) a generator can map CSV columns onto
+  fits_poorly_when: budget-vs-actual is needed (listing mentions no plan scenario)
+  tags: [finance, waterfall, margin, table-first, analyst]
+  use_case: finance_variance
+  terms: Tableau Exchange Add-On License Agreement (not read) -> pattern reference only
+  inspected: true
+  inspection_note: Listing text read via a fetched summary; screenshots not viewed; no layout detail on the page
+  fetched_at: '2026-11-25'
+- id: mydral-financial-performance-dashboard
+  kind: url
+  title: Financial Performance Dashboard (Tableau Exchange accelerator)
+  source_url: https://exchange.tableau.com/products/1063
+  image_url: https://galleryapi.tableau.com/productfiles/1063/Mydral.png
+  source_type: vendor-accelerator
+  creator: Mydral
+  audience: "inferred: finance and management"
+  decision: product-line financial health, margin trend, drivers of net revenue change, largest expense lines
+  focal_point: "inferred: not described on the page"
+  layout: "inferred: income statement plus performance reports plus what-if simulation (names only)"
+  chart_choices: [income statement, margin analysis, what-if simulation]
+  color_semantics: none stated
+  interaction_pattern: what-if scenario simulation (named)
+  useful_because: P&L KPI set (revenue, cost of revenue, gross profit, opex, D&A, operating income, operating margin) and a KPI-mapping data model
+  fits_poorly_when: actual-vs-plan is needed; no visual detail available
+  tags: [finance, margin, variance, analyst]
+  use_case: finance_variance
+  terms: Tableau Accelerator licence (not read) -> pattern reference only
+  inspected: true
+  inspection_note: Listing text read via a fetched summary; screenshots not viewed
+  fetched_at: '2026-11-25'
+- id: pluralsight-bullet-graph-budget-vs-actual
+  kind: url
+  title: Building a Bullet Graph in Tableau (actual sales vs budget)
+  source_url: https://www.pluralsight.com/guides/building-a-bullet-graph-in-tableau
+  image_url: https://imgur.com/g72IkZD.png
+  source_type: blog
+  creator: Deepika Singh (Pluralsight guide, 2019); bullet graph after Stephen Few
+  audience: Tableau analysts
+  decision: which markets/products beat or miss budget
+  focal_point: "inferred: the actual bar relative to the budget tick"
+  layout: Market and Product Type on columns; Sales and Budget Sales on rows; bullet graph from Show Me
+  chart_choices: [bullet graph, budget reference line, grey bands at 60% and 80% of budget]
+  color_semantics: blue actual bars over grey bands
+  interaction_pattern: none stated
+  useful_because: budget-vs-actual recipe - actual as bar, budget as reference line, graded grey bands at 60/80% of budget
+  fits_poorly_when: the variance needs decomposition (use a waterfall) or there are many categories at executive level
+  tags: [bullet-chart, budget-vs-actual, variance, finance, analyst]
+  use_case: finance_variance
+  terms: no reuse licence stated -> pattern reference only
+  inspected: true
+  inspection_note: Tutorial text read via a fetched summary; chart images not viewed
+  fetched_at: '2026-11-25'
+- id: appmaster-ops-throughput-backlog-sla
+  kind: url
+  title: Operations dashboard metrics - throughput, backlog, SLA (AppMaster blog, French)
+  source_url: https://appmaster.io/fr/blog/indicateurs-tableau-de-bord-operations-debit-arriere-sla
+  source_type: blog
+  creator: AppMaster (no author named)
+  audience: team leads (daily view) and managers (weekly view)
+  decision: is the team behind today, and is backlog/age/SLA risk growing
+  focal_point: "inferred: throughput vs arrivals trend with target band"
+  layout: one screen, 5-8 tiles each with a one-line 'how to read'; drill path trend (week) -> queue (today) -> item list -> item detail
+  chart_choices: [completed vs arrivals line with shaded target band, backlog stacked by age bucket (0-2, 3-7, 8-14, 15+ days), SLA compliance trend plus at-risk list, p50/p90 cycle time lines]
+  color_semantics: the 15+ day bucket is the warning segment; otherwise not specified
+  interaction_pattern: filters for time range, team/queue, priority, segment, region; default last 6-8 weeks
+  useful_because: concrete ops spec - backlog as age-bucket stack, p50/p90 instead of averages, target band not line, arrivals on the throughput axis, at-risk list beside the SLA trend
+  fits_poorly_when: the data has no created/closed timestamps; describes metrics, not a real dashboard
+  tags: [operations, backlog, cycle-time, sla, trend, small-multiples, drill-down]
+  use_case: operations_efficiency
+  terms: no reuse licence stated -> pattern reference only
+  inspected: true
+  inspection_note: Article text read via a fetched summary; no dashboard image seen
+  fetched_at: '2026-11-25'
+- id: fanruan-ops-dashboard-guide
+  kind: url
+  title: Ops dashboard guide (FanRuan blog)
+  source_url: https://fanruan.com/en/blog/ops-dashboard
+  source_type: blog
+  creator: Lewis Chou (FanRuan), May 2026
+  audience: operations managers and executives
+  decision: where backlog, SLA attainment or output is off target and what needs action now
+  focal_point: KPI cards at the top (stated)
+  layout: KPI cards top, period-over-period trends middle, detail/exception tables below; variants for executive summary, command centre, team workflow
+  chart_choices: [KPI cards (backlog, SLA attainment, output, uptime, staffing), line trends, bar charts, ranking tables, at-risk lists]
+  color_semantics: one consistent status rule; 'red should mean immediate action, not general decoration'
+  interaction_pattern: filters by business unit/site/region/service line; summary-to-detail drill; target/warning/critical thresholds
+  useful_because: ops layout order plus one fixed meaning for the alert colour with defined thresholds
+  fits_poorly_when: chart-level specifics are needed; vendor marketing context
+  tags: [operations, kpi-cards, sla, backlog, executive, drill-down]
+  use_case: operations_efficiency
+  terms: no reuse licence stated -> pattern reference only
+  inspected: true
+  inspection_note: Article text read via a fetched summary; example images not viewed
+  fetched_at: '2026-11-25'
+- id: graphed-service-desk-dashboard-tableau
+  kind: url
+  title: How to Create a Service Desk Dashboard in Tableau
+  source_url: https://graphed.com/blog/how-to-create-a-service-desk-dashboard-in-tableau
+  source_type: blog
+  creator: Cody Schneider (Graphed), Dec 2025
+  audience: service desk manager
+  decision: are tickets resolved on time, is backlog growing, which agents/categories are slow
+  focal_point: "inferred: KPI scorecards at the top"
+  layout: KPI scorecards top, trend charts middle, breakdowns and tables bottom
+  chart_choices: [big-number scorecards, created vs resolved line, sorted horizontal bar by category, agent highlight table]
+  color_semantics: colour encodes priority; no palette specified
+  interaction_pattern: tooltips mentioned without detail
+  useful_because: Tableau calc recipes (resolution hours via DATEDIFF, SLA Met/Breached flag, backlog = no resolved timestamp) and the card -> trend -> breakdown order
+  fits_poorly_when: rigorous design guidance is needed; generic tutorial
+  tags: [operations, sla, backlog, cycle-time, kpi-cards, ranked-bars, table-first]
+  use_case: operations_efficiency
+  terms: no reuse licence stated -> pattern reference only
+  inspected: true
+  inspection_note: Tutorial text read via a fetched summary; no dashboard images on the page
+  fetched_at: '2026-11-25'
+- id: metabase-cohort-retention-dashboard
+  kind: url
+  title: Cohort retention dashboard (Metabase)
+  source_url: https://www.metabase.com/dashboards/cohort-retention
+  image_url: https://cdn.metabase.com/images/dashboards/cohort-retention-dashboard.webp
+  source_type: vendor-accelerator
+  creator: Metabase
+  audience: SaaS / product / finance teams
+  decision: do newer cohorts retain revenue better, and which acquisition channels have better LTV
+  focal_point: "inferred: KPI row, then the cohort heatmap"
+  layout: KPI row (LTV, month-12 revenue retention, NRR, avg lifetime); cohort views (retention heatmap by months since signup, retention curves, cumulative revenue table); LTV by channel below
+  chart_choices: [KPI cards, cohort heatmap, retention curve lines, table, LTV by channel bars]
+  color_semantics: not specified
+  interaction_pattern: filters for acquisition channel, plan, cohort range
+  useful_because: three-band product_growth layout (KPIs / cohort matrix + curves / segment breakdown), retention = cohort revenue / month-0 revenue
+  fits_poorly_when: the data has no signup date and revenue by month
+  tags: [cohort, retention, kpi-cards, growth, product, trend]
+  use_case: product_growth
+  terms: no reuse licence stated -> pattern reference only
+  inspected: true
+  inspection_note: Page text read via a fetched summary; image not viewed
+  fetched_at: '2026-11-25'
+- id: graphed-saas-dashboard-tableau
+  kind: url
+  title: How to Create a SaaS Dashboard in Tableau
+  source_url: https://www.graphed.com/blog/how-to-create-a-saas-dashboard-in-tableau
+  source_type: blog
+  creator: Cody Schneider (Graphed), Dec 2025
+  audience: founders/executives, plus marketing, sales, product variants
+  decision: is MRR growing and churn under control
+  focal_point: top-left KPI big numbers (stated)
+  layout: MRR and churn cards top-left; revenue charts grouped, customer-behaviour charts grouped; generous whitespace
+  chart_choices: [big-number KPI cards, MRR line over time, new customers by month bars]
+  color_semantics: one consistent palette; colour only for emphasis
+  interaction_pattern: one date filter applied to all worksheets
+  useful_because: 5-8 KPI starter set (MRR, new/expansion/churned MRR, ARR, CAC, ARPU, churn, LTV:CAC) and audience variants
+  fits_poorly_when: cohort or retention-matrix design is needed; general tutorial
+  tags: [kpi-cards, growth, churn, trend, executive, product]
+  use_case: product_growth
+  terms: no reuse licence stated -> pattern reference only
+  inspected: true
+  inspection_note: Tutorial text read via a fetched summary; no dashboard images on the page
+  fetched_at: '2026-11-25'
+- id: mixpanel-saas-business-kpis
+  kind: url
+  title: SaaS Business KPIs template (Mixpanel)
+  source_url: https://mixpanel.com/template-gallery/saas-business-kpis
+  source_type: vendor-accelerator
+  creator: Mixpanel
+  audience: SaaS finance/product leaders
+  decision: where MRR change comes from and how retention differs by plan/segment
+  focal_point: "inferred: MRR / NRR headline metrics"
+  layout: not described; sections are KPIs, MRR composition, retention/churn by plan and segment
+  chart_choices: ["inferred: MRR composition (new/upgrade/downgrade/churn)", "inferred: NRR trend by segment", "inferred: GRR and logo churn"]
+  color_semantics: none stated
+  interaction_pattern: breakdowns by plan and segment (SMB/Mid Market/Enterprise)
+  useful_because: SaaS KPI definitions and vendor-stated benchmarks (NRR above 100%, GRR above 80% healthy, 90%+ best in class); MRR movement split new/upgrade/downgrade/churn
+  fits_poorly_when: layout guidance is needed
+  tags: [churn, retention, growth, product, waterfall, kpi-cards]
+  use_case: product_growth
+  terms: no reuse licence stated -> pattern reference only
+  inspected: true
+  inspection_note: Page text read via a fetched summary; no layout or image information
+  fetched_at: '2026-11-25'
+- id: useready-kpi-sparkline-tableau
+  kind: url
+  title: Designing Custom KPI Sparkline Charts in Tableau
+  source_url: https://useready.com/blog/how-to-build-a-custom-kpi-sparkline-chart-in-tableau
+  image_url: https://www.useready.com/wp-content/uploads/2023/10/kpi-sparkline-chart-001.webp
+  source_type: blog
+  creator: Nivetha Vedanarayanan (USEReady), Nov 2022
+  audience: Tableau dashboard builders
+  decision: "inferred: is a KPI up or down vs prior year and what is its trend"
+  focal_point: "inferred: the enlarged headline value"
+  layout: text box with value + % change beside a date-based sparkline; borders separate cards
+  chart_choices: [KPI card, sparkline, "% change vs prior year"]
+  color_semantics: not mentioned
+  interaction_pattern: none stated
+  useful_because: KPI card anatomy - big value, % delta vs prior year, sparkline with hidden axes
+  fits_poorly_when: delta vs target is needed rather than vs prior year
+  tags: [kpi-cards, sparkline, growth, trend, kpi-band]
+  use_case: product_growth
+  terms: no reuse licence stated -> pattern reference only
+  inspected: true
+  inspection_note: Tutorial text read via a fetched summary; screenshots not viewed
+  fetched_at: '2026-11-25'
