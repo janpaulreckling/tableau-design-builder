@@ -10,6 +10,12 @@ touches the workbook.
 Demo: the November close of the sibling project `~/vibecode/cash-reconciliation-engine`
 (58 payments, $210,423.98).
 
+![ops_sla template opened in Tableau Desktop](docs/screenshots/ops_sla.png)
+
+*`ops_sla` as generated from a 750-ticket sample, opened unchanged in Tableau Desktop 2026.2 (Presentation Mode,
+2026-11-26). The KPI cards show the same figures the app reconciles: 750 tickets, 6.9 h, 58 open, 13.2%.
+The filter actions still need a manual click-through.*
+
 **How it was built and validated (AI-assisted, CIS 9655 principles):** [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md)
 
 **See input vs. output without installing anything:** [`examples/`](examples/README.md) holds the brief,
@@ -169,7 +175,7 @@ The packaged app stores its jobs in `~/Library/Application Support/Tableau Desig
 | `finance_close.twb` | Month-end cash reconciliation close | `recipes/close_v9.py`: the close_v9 card layout, recoloured to one accent and with dataset-specific text made generic. The recipe reads its base workbook from the sibling repo at a pinned commit; the committed `.twb` works without it. |
 | `sales_growth.twb` | Sales and e-commerce growth: revenue, gross margin, month-over-month growth, top products | `recipes/sales_growth.py`, written from scratch (`.venv/bin/python recipes/sales_growth.py`). 1280x860: header, four KPI cards, monthly revenue, top-10 products and revenue by category as horizontal bars. One accent (`#D9531E`) marks the latest month and the top 3 products; there is no categorical palette. Clicking a bar filters the monthly trend. Sample: `examples/sales_growth` (`scripts/make_sales_sample.py`, deterministic). |
 | `finance_variance.twb` | Budget vs actual variance by department and account | `recipes/finance_variance.py`, written from scratch (`.venv/bin/python recipes/finance_variance.py`). 1280x860: header, four KPI cards (actual, budget, variance $, variance %), monthly actual columns labelled with their variance to budget, variance by department and top-10 accounts as horizontal bars. One accent (`#D9531E`) marks UNFAVORABLE variance only (expense over budget, revenue under budget; the `higher_is_better` list in `datasets/budget_actuals.yaml` drives the sign logic); favorable bars are grey. Clicking a department filters the monthly chart and the accounts. Sample: `examples/finance_variance` (`scripts/make_variance_sample.py`, deterministic). |
-| `ops_sla.twb` | Support SLA: ticket volume, median resolution time, open backlog, SLA breach rate | `recipes/ops_sla.py`, written from scratch (`.venv/bin/python recipes/ops_sla.py`). 1280x860: header, four KPI cards, SLA breach rate by month with a 10% ceiling line, breach rate by category, median resolution hours by priority with the SLA target as a line. Per-ticket target, status (Met / Breached / Open) and flags are computed in Python (`src/tdb/sla.py`) and written into the job's CSV copy. One accent (`#D9531E`) marks months and categories above the ceiling and priorities over target. Clicking a category or priority filters the other views. Sample: `examples/ops_sla` (`scripts/make_sla_sample.py`, deterministic). |
+| `ops_sla.twb` | Support SLA: ticket volume, median resolution time, open backlog, SLA breach rate | `recipes/ops_sla.py`, written from scratch (`.venv/bin/python recipes/ops_sla.py`). 1280x860: header, four KPI cards, SLA breach rate by month with a 10% ceiling line, breach rate by category, median resolution hours by priority with the SLA target as a line. Per-ticket target, status (Met / Breached / Open) and flags are computed in Python (`src/tdb/sla.py`) and written into the job's CSV copy. One accent (`#D9531E`) marks months and categories above the ceiling and priorities over target. Clicking a category or priority filters the other views. Sample: `examples/ops_sla` (`scripts/make_sla_sample.py`, deterministic). Static render checked in Tableau Desktop 2026.2 on 2026-11-26 (screenshot above); filter actions not yet clicked through. |
 
 Each manifest entry also names its dataset contract (`contract:` in `templates/templates.yaml`, a file in
 `datasets/`), so the app and the pipeline read the data through the roles, labels and metrics of the template
