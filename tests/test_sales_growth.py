@@ -107,7 +107,7 @@ def test_recipe_output_is_the_committed_template() -> None:
 
 
 def test_workbook_passes_validation_and_fits_the_canvas() -> None:
-    r = twb_validate.validate(TWB, csv_dir=SALES.parent, portable=True)
+    r = twb_validate.validate(TWB, csv_dir=ROOT / "examples" / "sales_growth" / "output" / "tableau", portable=True)
     assert r["ok"], twb_validate.summary(r)
     assert r["info"]["canvas_px"] == [1280, 860] and r["info"]["floating_zones"] == 0
     # zones sit inside the canvas and tile without overlap (the validator's in_bounds / no_overlaps)
@@ -146,7 +146,7 @@ def test_card_standard_and_no_arrows() -> None:
 
 
 def test_formulas_are_balanced_and_datatypes_are_tableau_types() -> None:
-    r = twb_validate.validate(TWB, csv_dir=SALES.parent)
+    r = twb_validate.validate(TWB, csv_dir=ROOT / "examples" / "sales_growth" / "output" / "tableau")
     assert r["checks"]["formulas_balanced"] is True and r["checks"]["datatypes_valid"] is True
 
 

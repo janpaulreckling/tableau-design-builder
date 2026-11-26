@@ -19,10 +19,12 @@ import sys
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
+import yaml
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from tdb import twb_validate  # noqa: E402
+from tdb import derive, fmt, twb_validate  # noqa: E402
 
 OUT = ROOT / "templates" / "sales_growth.twb"
 DS, DS_CAPTION = "federated.sales", "sales_orders"
@@ -34,7 +36,8 @@ ACCENT, SLATE = "#D9531E", "#64748B"  # the one accent; muted slate for everythi
 NL = "<run>Æ&#10;</run>"  # Tableau's line break between text runs
 
 CSV_COLUMNS = [("order_id", "string"), ("order_date", "date"), ("product", "string"), ("category", "string"),
-               ("region", "string"), ("revenue_usd", "real"), ("cost_usd", "real"), ("units", "integer")]
+               ("region", "string"), ("revenue_usd", "real"), ("cost_usd", "real"), ("units", "integer"),
+               ("product_rank", "integer"), ("product_tier", "string")]  # the last two are derived (src/tdb/derive.py)
 USD = 'c"$"#,##0'
 USD_K = 'c"$"#,##0,"K"'
 
@@ -48,6 +51,7 @@ BASE = {
     "revenue_usd": ("real", "measure", "quantitative", "Revenue", USD),
     "cost_usd": ("real", "measure", "quantitative", "Cost", USD),
     "units": ("integer", "measure", "quantitative", "Units", "n#,##0"),
+    "product_tier": ("string", "dimension", "nominal", "Product tier", ""),
 }
 
 
@@ -57,10 +61,8 @@ def esc(s: str) -> str:
 
 
 def money(e: str) -> str:
-    """Tableau string expression: $1.23M / $98K / $850 for the number expression `e`."""
-    return (f'IF ABS({e}) >= 1000000 THEN "$" + STR(ROUND({e} / 1000000, 2)) + "M" '
-            f'ELSEIF ABS({e}) >= 1000 THEN "$" + STR(ROUND({e} / 1000, 0)) + "K" '
-            f'ELSE "$" + STR(ROUND({e}, 0)) END')
+    """Tableau string expression: $1.23M / $525.2K / $850 (shared rule, src/tdb/fmt.py)."""
+    return fmt.tableau_money(e)
 
 
 LATEST = "DATETRUNC('month',[order_date]) = [Calc_latest_m]"
@@ -101,25 +103,23 @@ calc("Calc_aov", "Average order value", "real", "measure", "quantitative",
 calc("Calc_rev_txt", "Revenue (text)", "string", "measure", "nominal", money("[Calc_rev_total]"))
 calc("Calc_rev_latest_txt", "Revenue, latest month (text)", "string", "measure", "nominal", money("[Calc_rev_latest]"))
 calc("Calc_margin_txt", "Gross margin (text)", "string", "measure", "nominal",
-     'IF ISNULL([Calc_margin]) THEN "n/a" ELSE STR(ROUND([Calc_margin] * 100, 1)) + "%" END')
+     'IF ISNULL([Calc_margin]) THEN "n/a" ELSE ' + fmt.tableau_pct("[Calc_margin]", signed=False) + " END")
 calc("Calc_margin_latest_txt", "Gross margin, latest month (text)", "string", "measure", "nominal",
-     'IF ISNULL([Calc_margin_latest]) THEN "n/a" ELSE STR(ROUND([Calc_margin_latest] * 100, 1)) + "%" END')
+     'IF ISNULL([Calc_margin_latest]) THEN "n/a" ELSE ' + fmt.tableau_pct("[Calc_margin_latest]", signed=False) + " END")
 calc("Calc_mom_txt", "Revenue growth (text)", "string", "measure", "nominal",
-     'IF ISNULL([Calc_mom]) THEN "n/a" ELSEIF [Calc_mom] >= 0 THEN "+" + STR(ROUND([Calc_mom] * 100, 1)) + "%" '
-     'ELSE STR(ROUND([Calc_mom] * 100, 1)) + "%" END')
+     'IF ISNULL([Calc_mom]) THEN "n/a" ELSE ' + fmt.tableau_pct("[Calc_mom]", signed=True) + " END")
 calc("Calc_latest_lbl", "Latest month (label)", "string", "measure", "nominal",
      'MIN(LEFT(DATENAME(\'month\',[Calc_latest_m]), 3) + " " + STR(YEAR([Calc_latest_m])))')
 calc("Calc_prior_lbl", "Prior month (label)", "string", "measure", "nominal",
      "MIN(LEFT(DATENAME('month',DATEADD('month',-1,[Calc_latest_m])), 3) + \" \" "
      "+ STR(YEAR(DATEADD('month',-1,[Calc_latest_m]))))")
-calc("Calc_rank", "Rank by revenue", "integer", "measure", "quantitative", "RANK_UNIQUE(SUM([revenue_usd]))", tc=True)
-calc("Calc_top_flag", "Top 3 flag", "string", "measure", "nominal",
-     'IF RANK_UNIQUE(SUM([revenue_usd])) <= 3 THEN "Top 3" ELSE "Other top 10" END', tc=True)
+# Rank and top-N come from the CSV (product_tier, written by src/tdb/derive.py), not from table calculations.
 
 # fixed instances of base columns
 INST_BASE = {
     "rev": ("revenue_usd", "Sum", "sum:revenue_usd:qk", "quantitative"),
     "product": ("product", "None", "none:product:nk", "nominal"),
+    "tier": ("product_tier", "None", "none:product_tier:nk", "nominal"),
     "category": ("category", "None", "none:category:nk", "nominal"),
     "month": ("order_date", "Month-Trunc", "tmn:order_date:ok", "ordinal"),
     "records": ("Number of Records", "Sum", "sum:Number of Records:qk", "quantitative"),
@@ -199,7 +199,7 @@ def lines(*runs: str) -> str:
 
 PALETTES = {
     "Calc_flag_latest": [("Latest month", ACCENT), ("Earlier months", SLATE)],
-    "Calc_top_flag": [("Top 3", ACCENT), ("Other top 10", SLATE)],
+    "tier": [("Top 3", ACCENT), ("Other top 10", SLATE)],
     "Calc_one": [("Revenue", SLATE)],
 }
 
@@ -282,6 +282,16 @@ MARK_BAR = ("<format attr='mark-labels-show' value='true' /><format attr='mark-l
             "<format attr='size' value='0.85' />")
 
 
+def top_filter() -> str:
+    """Categorical filter (same XML as the status filters in finance_close.twb): keep the top-10 tiers."""
+    lvl = f"[{inst('tier')[2]}]"
+    members = "".join(f"<groupfilter function='member' level='{lvl}' member='&quot;{v}&quot;' />"
+                      for v in ("Top 3", "Other top 10"))
+    return (f"<filter class='categorical' column='{ref('tier')}'><groupfilter function='union' "
+            "user:ui-domain='database' user:ui-enumeration='inclusive' user:ui-marker='enumerate'>"
+            f"{members}</groupfilter></filter>")
+
+
 def worksheets() -> str:
     out = []
     out.append(kpi_sheet("KPI revenue", "Calc_rev_txt", "Revenue",
@@ -306,20 +316,19 @@ def worksheets() -> str:
         axis_hide=hide_axis("rows"), mark_style=MARK_BAR, cell_fmt=K_FMT))
 
     prod_tip = tooltip(run(f"&lt;{ref('product')}&gt;", INK, "Tableau Semibold", 11), NL,
-                       run(f"&lt;{ref('rev')}&gt; revenue (rank &lt;{ref('Calc_rank')}&gt;)", "#475569", "Tableau Book", 10),
+                       run(f"&lt;{ref('rev')}&gt; revenue (&lt;{ref('tier')}&gt;)", "#475569", "Tableau Book", 10),
                        NL, run('<![CDATA[<Sheet name="Tooltip_Product_Trend" maxwidth="320" maxheight="150" '
                                'filter="<All Fields>">]]>', MUTED, "Tableau Book", 9))
     out.append(sheet(
-        "Top 10 products", used=["product", "rev", "Calc_rank", "Calc_top_flag"], mark="Bar",
-        encodings=(f"<color column='{ref('Calc_top_flag')}' /><text column='{ref('rev')}' />"
-                   f"<tooltip column='{ref('Calc_rank')}' /><tooltip column='{ref('rev')}' />"),
+        "Top 10 products", used=["product", "rev", "tier"], mark="Bar",
+        encodings=(f"<color column='{ref('tier')}' /><text column='{ref('rev')}' />"
+                   f"<tooltip column='{ref('tier')}' /><tooltip column='{ref('rev')}' />"),
         rows=ref("product"), cols=ref("rev"), title="Top 10 products by revenue",
         subtitle="Top 3 highlighted · click a bar to filter the monthly trend",
-        tooltip=prod_tip, label=bar_label("rev"), palette=palette_xml("Calc_top_flag", True),
-        filters=(f"<filter class='quantitative' column='{ref('Calc_rank')}' included-values='in-range'>"
-                 "<min>1</min><max>10</max></filter>"),
+        tooltip=prod_tip, label=bar_label("rev"), palette=palette_xml("tier", True),
+        filters=top_filter(),
         sort=f"<sort class='computed' column='{ref('product')}' direction='DESC' using='{ref('rev')}' />",
-        slices=f"<slices><column>{ref('Calc_rank')}</column></slices>",
+        slices=f"<slices><column>{ref('tier')}</column></slices>",
         axis_hide=hide_axis("cols"), mark_style=MARK_BAR, cell_fmt=K_FMT))
 
     cat_tip = tooltip(run(f"&lt;{ref('category')}&gt;", INK, "Tableau Semibold", 11), NL,
@@ -432,7 +441,7 @@ def windows() -> str:
 def datasource() -> str:
     cols = "".join(f"<column datatype='{dt}' name='{n}' ordinal='{i}' />" for i, (n, dt) in enumerate(CSV_COLUMNS))
     all_cols = "".join(column_xml(n) for n in [*BASE, *CALCS])
-    instances = "".join(f"      {instance_xml(k)}\n" for k in ("Calc_flag_latest", "Calc_top_flag", "Calc_one"))
+    instances = "".join(f"      {instance_xml(k)}\n" for k in ("Calc_flag_latest", "tier", "Calc_one"))
     pal = "".join(palette_xml(k, False) for k in PALETTES)
     return (
         f"    <datasource caption='{DS_CAPTION}' inline='true' name='{DS}' version='18.1'>\n"
@@ -481,7 +490,10 @@ def main() -> None:
     ET.fromstring(text.encode("utf-8"))  # must be well-formed before it is written
     OUT.write_text(text, encoding="utf-8")
     sample = ROOT / "examples" / "sales_growth" / "input" / "sales_orders.csv"
-    result = twb_validate.validate(OUT, csv_dir=sample.parent)
+    cfg = yaml.safe_load((ROOT / "datasets" / "sales_orders.yaml").read_text(encoding="utf-8"))
+    work = ROOT / "work" / "recipe_data"  # the workbook reads the CSV plus the derived rank columns
+    derive.enrich(sample, work / sample.name, "sales", cfg)
+    result = twb_validate.validate(OUT, csv_dir=work)
     print(f"wrote {OUT.relative_to(ROOT)}: {twb_validate.summary(result)}")
     if not result["ok"]:
         sys.exit(1)
