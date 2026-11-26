@@ -92,6 +92,14 @@ def _contract(template: str) -> dict[str, Any]:
     return D.load_config(TL.contract_path(template))
 
 
+def _control_hint(contract: dict[str, Any]) -> str:
+    """Help text under the control-total field: the contract's own hint, else which column gets summed."""
+    if contract.get("control_hint"):
+        return str(contract["control_hint"])
+    return (f"Enter the expected sum of {_label(contract, 'amount')} across all rows. "
+            "Without one, the result is shown as not reconciled.")
+
+
 def _label(contract: dict[str, Any], role: str) -> str:
     return str((contract.get("labels") or {}).get(role) or LABELS.get(role, role))
 
@@ -314,7 +322,7 @@ class Api:
             no_fit = (f"No template fits {csv_path.name}. Missing required column(s): {', '.join(missing)}."
                       if missing else f"No template fits {csv_path.name}.")
         return {"ok": True, "rows": rows, "columns": header, "template": template, "no_fit_reason": no_fit,
-                "roles": roles, "contract": chosen,
+                "roles": roles, "contract": chosen, "control_hint": _control_hint(contract),
                 "default_out_dir": str(Path.home() / "Documents" / "Tableau Design Builder" / _norm(csv_path.stem))}
 
     def _match_if_user_maps(self, csv_path: Path, template: str, mapping: dict[str, str], contract: dict[str, Any],

@@ -308,3 +308,11 @@ def test_headline_variance_equals_net_unfavorable_with_a_revenue_row_under_budge
     # the workbook states the same arithmetic in Tableau terms
     text = TWB.read_text(encoding="utf-8").replace("&quot;", '"')
     assert "THEN -[actual_usd] ELSE [actual_usd] END" in text and "THEN -[budget_usd] ELSE [budget_usd] END" in text
+
+
+def test_control_total_hint_says_what_gets_summed() -> None:
+    """Variance reconciles the raw Actual sum while the headline is net cost; the app must say so. Others name the column."""
+    var = Api().inspect(str(VAR))
+    assert "sum of the Actual column" in var["control_hint"] and "net cost" in var["control_hint"]
+    sales = Api().inspect(str(SALES))
+    assert sales["control_hint"].startswith("Enter the expected sum of Revenue (USD)")

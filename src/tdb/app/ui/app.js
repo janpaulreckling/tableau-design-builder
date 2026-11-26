@@ -141,6 +141,7 @@ function renderConfirm() {
   $("decision").value = "";
   $("control").value = "";
   clearMsg("control-error");
+  if (info.control_hint) $("control-hint").textContent = info.control_hint;
   $("outdir").value = info.default_out_dir || "";
   setBusy(false);
   updateBuildEnabled();

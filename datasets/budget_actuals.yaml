@@ -28,6 +28,8 @@ labels:                      # analyst-facing names for the app's mapping screen
 # for the account types listed here higher actual is better (revenue), for every other value (expense, or blank)
 # lower is better. The workbook's formulas are generated from this list; nothing is hard-coded per sheet.
 higher_is_better: [revenue]
+# Shown under the app's control-total field: the reconciliation sums the raw Actual column, not the net-cost headline.
+control_hint: "Enter the plain sum of the Actual column across all rows (revenue rows added, not netted). The dashboard headline shows net cost (expense minus revenue), so it will differ when the file has revenue rows."
 metrics:
   actual_usd:   {label: Actual (net cost),   unit: usd, derive: sum_amount, scaled: true}
   budget_usd:   {label: Budget (net cost),   unit: usd, derive: sum_budget, scaled: true}
