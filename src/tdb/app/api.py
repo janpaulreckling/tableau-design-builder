@@ -1,0 +1,357 @@
+"""Python API exposed to the pywebview window (`js_api=Api()`).
+
+Every public method returns a JSON-serialisable dict and never raises: a failure comes back as
+`{"ok": False, "error": "<plain-English message>"}`. The pipeline itself stays in `tdb.jobs`;
+this module only maps an analyst's CSV onto a template's column names, writes the generated
+brief + dataset contract, calls `jobs.submit(..., foreground=True)` and shapes the result.
+"""
+
+from __future__ import annotations
+
+import csv
+import re
+import shutil
+import subprocess
+import threading
+from collections.abc import Iterator
+from contextlib import contextmanager
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+from .. import data as D
+from .. import handoff, jobs, paths, twb_validate
+from .. import templates as TL
+
+DATASET = paths.ROOT / "datasets" / "cash_recon.yaml"
+
+# role -> analyst-facing label (the role keys are those of datasets/cash_recon.yaml)
+LABELS = {
+    "id": "Item ID", "date": "Cash date", "amount": "Amount (USD)", "customer": "Customer",
+    "source": "Source", "status": "Match status", "tier": "Match tier", "exception_code": "Exception code",
+    "exception": "Exception reason", "severity": "Severity", "age_days": "Age in days",
+    "aging": "Aging bucket",
+}
+
+# template column -> accepted alternative headers (compared after normalising case and separators)
+SYNONYMS: dict[str, list[str]] = {
+    "source_id": ["id", "payment_id", "item_id", "receipt_id", "transaction_id", "txn_id", "sourceid"],
+    "cash_date": ["date", "payment_date", "receipt_date", "posting_date", "transaction_date"],
+    "amount_usd": ["amount", "amt", "amt_usd", "amount_usd_", "payment_amount", "value_usd", "usd_amount"],
+    "customer": ["customer_name", "payer", "payer_name", "client", "account_name"],
+    "source": ["channel", "source_system", "payment_source"],
+    "status": ["match_status", "reconciliation_status", "recon_status", "state"],
+    "match_tier": ["tier", "matching_tier", "match_rule", "match_level"],
+    "exception_code": ["exception", "reason_code", "error_code"],
+    "exception_reason": ["exception_description", "reason", "exception_text", "exception_desc"],
+    "severity": ["priority", "risk"],
+    "age_days": ["age", "days_open", "days_outstanding", "aging_days", "days_old"],
+    "aging_bucket": ["aging", "age_bucket", "age_group", "aging_group", "bucket"],
+}
+
+
+def _norm(header: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "_", header.strip().lower()).strip("_")
+
+
+class _UserError(Exception):
+    """A problem the analyst can act on; the message is shown verbatim."""
+
+
+def _fail(msg: str) -> dict[str, Any]:
+    return {"ok": False, "error": msg}
+
+
+def _contract() -> dict[str, Any]:
+    return D.load_config(DATASET)
+
+
+def _header(csv_path: Path) -> tuple[list[str], int]:
+    if not csv_path.is_file():
+        raise _UserError(f"The file {csv_path} does not exist.")
+    with csv_path.open(newline="", encoding="utf-8-sig") as fh:
+        reader = csv.reader(fh)
+        header = [h.strip() for h in next(reader, [])]
+        rows = sum(1 for r in reader if any(c.strip() for c in r))
+    if not header or all(not h for h in header):
+        raise _UserError("The CSV has no header row, so its columns cannot be recognised.")
+    if rows == 0:
+        raise _UserError("The CSV has a header but no data rows.")
+    return header, rows
+
+
+def _propose(header: list[str], contract: dict[str, Any], required: set[str]) -> list[dict[str, Any]]:
+    """One entry per contract role: exact header match first, then synonyms, else missing."""
+    roles: dict[str, str] = contract["roles"]
+    exact_cols = {col for col in roles.values() if col in header}
+    claimed = set(exact_cols)
+    out: list[dict[str, Any]] = []
+    plan: dict[str, tuple[str | None, str]] = {}
+    for role, col in roles.items():
+        if col in header:
+            plan[role] = (col, "exact")
+            continue
+        wanted = {_norm(s) for s in SYNONYMS.get(col, [])}
+        hit = next((h for h in header if h not in claimed and _norm(h) in wanted), None)
+        if hit:
+            claimed.add(hit)
+            plan[role] = (hit, "synonym")
+        else:
+            plan[role] = (None, "missing")
+    free = [h for h in header if h and h not in claimed]
+    for role, col in roles.items():
+        chosen, conf = plan[role]
+        cands = ([chosen] if chosen and conf == "synonym" else []) + free
+        out.append({"role": role, "label": LABELS.get(role, role), "required": col in required,
+                    "column": chosen, "confidence": conf, "candidates": cands})
+    return out
+
+
+def _required_columns() -> set[str]:
+    cols: set[str] = set()
+    for spec in TL.load_manifest().values():
+        cols.update(spec.get("required", []))
+    return cols
+
+
+def _write_renamed(src: Path, dest: Path, mapping: dict[str, str], target_cols: list[str]) -> list[str]:
+    """Copy `src` to `dest` with the mapped headers renamed to the template's column names.
+
+    Unmapped template columns are appended blank so the workbook's fields exist; returns those names.
+    Columns the template does not know pass through unchanged. `src` is never modified.
+    """
+    rename = {user: target for target, user in mapping.items()}
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with src.open(newline="", encoding="utf-8-sig") as fin, dest.open("w", newline="", encoding="utf-8") as fout:
+        reader = csv.reader(fin)
+        header = [h.strip() for h in next(reader)]
+        new_header = [rename.get(h, h) for h in header]
+        blank = [c for c in target_cols if c not in new_header]
+        writer = csv.writer(fout)
+        writer.writerow(new_header + blank)
+        pad = [""] * len(blank)
+        for row in reader:
+            if any(c.strip() for c in row):
+                writer.writerow(row + [""] * (len(header) - len(row)) + pad)
+    return blank
+
+
+@contextmanager
+def _signals_off_main_thread() -> Iterator[None]:
+    """`jobs.run` installs a SIGTERM handler, which Python only allows on the main thread; pywebview
+    calls the API from a worker thread. Skip that one call there (the foreground job is not cancellable)."""
+    if threading.current_thread() is threading.main_thread():
+        yield
+        return
+    real = getattr(jobs, "signal")  # noqa: B009
+    setattr(jobs, "signal", _NoSignal(real))  # noqa: B010
+    try:
+        yield
+    finally:
+        setattr(jobs, "signal", real)  # noqa: B010
+
+
+class _NoSignal:
+    def __init__(self, real: Any) -> None:
+        self._real = real
+
+    def signal(self, *_a: Any, **_k: Any) -> None:
+        return None
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._real, name)
+
+
+class Api:
+    """Methods the UI calls via `window.pywebview.api.<name>(...)`."""
+
+    # ---- dialogs -------------------------------------------------------------------------
+    def _dialog(self, kind: Any, **kw: Any) -> dict[str, Any]:
+        try:
+            import webview
+
+            if not webview.windows:
+                return _fail("cancelled")
+            res = webview.windows[0].create_file_dialog(kind, **kw)
+            if not res:
+                return _fail("cancelled")
+            return {"ok": True, "path": str(Path(res if isinstance(res, str) else res[0]).resolve())}
+        except Exception as exc:
+            return _fail(f"The file dialog could not be opened: {exc}")
+
+    def pick_csv(self) -> dict[str, Any]:
+        import webview
+
+        return self._dialog(webview.FileDialog.OPEN, allow_multiple=False,
+                            file_types=("CSV files (*.csv)",))
+
+    def pick_folder(self) -> dict[str, Any]:
+        import webview
+
+        return self._dialog(webview.FileDialog.FOLDER)
+
+    # ---- inspect -------------------------------------------------------------------------
+    def inspect(self, csv_path: str) -> dict[str, Any]:
+        try:
+            return self._inspect(Path(csv_path))
+        except _UserError as exc:
+            return _fail(str(exc))
+        except Exception as exc:
+            return _fail(f"Could not read this file: {exc}")
+
+    def _inspect(self, csv_path: Path) -> dict[str, Any]:
+        header, rows = _header(csv_path)
+        contract = _contract()
+        required = _required_columns()
+        roles = _propose(header, contract, required)
+        mapping = {contract["roles"][r["role"]]: r["column"] for r in roles if r["column"]}
+        template: dict[str, Any] | None = None
+        no_fit: str | None = None
+        try:
+            template, warnings = self._match(csv_path, mapping, contract, None)
+            template["warnings"] = warnings
+        except TL.TemplateError as exc:
+            missing = [f"{r['label']} ({contract['roles'][r['role']]})" for r in roles
+                       if r["required"] and not r["column"]]
+            no_fit = (f"No template fits {csv_path.name}. Missing required column(s): {', '.join(missing)}."
+                      if missing else str(exc))
+        return {"ok": True, "rows": rows, "columns": header, "template": template, "no_fit_reason": no_fit,
+                "roles": roles, "default_out_dir": str(Path.home() / "Documents" / "Tableau Design Builder"
+                                                       / _norm(csv_path.stem))}
+
+    def _match(self, csv_path: Path, mapping: dict[str, str], contract: dict[str, Any],
+               override: str | None) -> tuple[dict[str, Any], list[str]]:
+        """Match on the header as given; if that fails, on the header after renaming to template names."""
+        try:
+            m = TL.match(csv_path, override)
+        except TL.TemplateError:
+            import tempfile
+
+            with tempfile.TemporaryDirectory(prefix="tdb-match-") as tmp:
+                renamed = Path(tmp) / csv_path.name
+                _write_renamed(csv_path, renamed, mapping, [])
+                m = TL.match(renamed, override)
+        return ({"name": m.name, "use_case": m.use_case, "dashboard": m.dashboard,
+                 "reasons": m.reasons, "warnings": m.warnings, "data_file": m.data_file}, m.warnings)
+
+    # ---- build ---------------------------------------------------------------------------
+    def build(self, csv_path: str, roles: dict[str, str], form: dict[str, Any]) -> dict[str, Any]:
+        try:
+            return self._build(Path(csv_path), roles or {}, form or {})
+        except _UserError as exc:
+            return _fail(str(exc))
+        except (Exception, SystemExit) as exc:
+            return _fail(f"The workbook could not be built: {exc}")
+
+    def _build(self, csv_path: Path, roles: dict[str, str], form: dict[str, Any]) -> dict[str, Any]:
+        header, _rows = _header(csv_path)
+        contract = _contract()
+        required = _required_columns()
+        audience = str(form.get("audience") or "").strip()
+        decision = str(form.get("decision") or "").strip()
+        if not audience or not decision:
+            raise _UserError("Please fill in both the audience and the decision this dashboard supports.")
+        out_raw = str(form.get("out_dir") or "").strip()
+        if not out_raw:
+            raise _UserError("Please choose an output folder.")
+        out_dir = Path(out_raw).expanduser().resolve()
+        ct = form.get("control_total")
+        control: float | None = None
+        if ct not in (None, ""):
+            try:
+                control = float(str(ct).replace(",", "").replace("$", ""))
+            except ValueError as exc:
+                raise _UserError(f"The control total '{ct}' is not a number.") from exc
+
+        # roles: {role: user header}; every role needs a header that exists in the CSV
+        mapping: dict[str, str] = {}  # template column -> user header
+        for role, col in contract["roles"].items():
+            chosen = roles.get(role)
+            if chosen:
+                if chosen not in header:
+                    raise _UserError(f"Column '{chosen}' (for {LABELS.get(role, role)}) is not in the CSV.")
+                mapping[col] = chosen
+        used = list(mapping.values())
+        dupes = sorted({h for h in used if used.count(h) > 1})
+        if dupes:
+            raise _UserError(f"Column(s) {', '.join(dupes)} are mapped to more than one field.")
+        absent = [f"{LABELS.get(r, r)} ({c})" for r, c in contract["roles"].items()
+                  if c in required and c not in mapping]
+        if absent:
+            raise _UserError(f"Required column(s) missing: {', '.join(absent)}. Map each one to a column "
+                             "in your file, or add it to the CSV and try again.")
+
+        job_root = paths.work_dir() / "app" / datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+        data_dir = job_root / "data"
+        override = str(form["template"]) if form.get("template") else None
+        try:
+            tpl, tpl_warnings = self._match(csv_path, mapping, contract, override)
+        except TL.TemplateError as exc:
+            raise _UserError(str(exc)) from exc
+        data_file = tpl["data_file"]
+        if (out_dir / data_file).exists() and (out_dir / data_file).resolve() == csv_path.resolve():
+            raise _UserError("The output folder contains your original CSV under the name the workbook "
+                             "needs. Choose a different output folder so your file is not overwritten.")
+
+        blank = _write_renamed(csv_path, data_dir / data_file, mapping, list(contract["roles"].values()))
+        warnings = list(tpl_warnings)
+        warnings += [f"Column '{u}' in your file was read as '{t}'." for t, u in mapping.items() if t != u]
+        warnings += [f"Optional column '{c}' is not in your file; it is left blank, so charts that use it "
+                     "will be empty." for c in blank]
+
+        brief = {"title": f"{csv_path.stem} - dashboard", "audience": audience, "primary_decision": decision}
+        brief_path = job_root / "brief.yaml"
+        brief_path.write_text(yaml.safe_dump(brief, sort_keys=False))
+        cfg = dict(contract)
+        cfg.update({"name": "app_" + _norm(csv_path.stem), "label": csv_path.name,
+                    "primary_source": str(data_dir), "fallback_source": str(data_dir),
+                    "tables": {"items": data_file}, "control_total": control})
+        dataset_path = job_root / "dataset.yaml"
+        dataset_path.write_text(yaml.safe_dump(cfg, sort_keys=False))
+
+        with _signals_off_main_thread():
+            job_id = jobs.submit(brief_path, dataset_path, mode="auto", foreground=True,
+                                 template=override or tpl["name"])
+        jd = jobs.job_dir(job_id)
+        st = jobs.read_status(jd)
+        if st.get("state") != "handoff_ready":
+            raise _UserError(f"The pipeline stopped ({st.get('state')}): {st.get('error', 'unknown error')}")
+
+        out_dir.mkdir(parents=True, exist_ok=True)
+        built = jd / "tableau"
+        twb_src = next(built.glob("*.twb"))
+        twb_out = out_dir / twb_src.name
+        twb_out.write_text(handoff._point_at_data(twb_src.read_text(encoding="utf-8"), out_dir),
+                           encoding="utf-8")
+        shutil.copy2(data_dir / data_file, out_dir / data_file)
+        shutil.copy2(built / "handoff.md", out_dir / "handoff.md")
+        check = twb_validate.validate(twb_out, csv_dir=out_dir)
+
+        vd = D.load(dataset_path)
+        kpis = [{"label": m.label, "value": D.fmt(m)} for m in vd.metrics.values()
+                if m.provenance != "not-reported"]
+        previews = sorted(jd.glob("preview_*.html"))
+        return {"ok": True, "job_id": job_id, "template": tpl["name"], "workbook": str(twb_out),
+                "out_dir": str(out_dir),
+                "validation": {"ok": bool(check["ok"]), "summary": twb_validate.summary(check),
+                               "checks": check["checks"]},
+                "reconciliation": vd.reconciliation, "kpis": kpis,
+                "preview": str(previews[0]) if previews else None, "warnings": warnings}
+
+    # ---- macOS helpers -------------------------------------------------------------------
+    def open_in_tableau(self, path: str) -> dict[str, Any]:
+        return self._open([path], path)
+
+    def reveal(self, path: str) -> dict[str, Any]:
+        return self._open(["-R", path], path)
+
+    def _open(self, args: list[str], path: str) -> dict[str, Any]:
+        if not Path(path).exists():
+            return _fail(f"{path} no longer exists.")
+        try:
+            subprocess.run(["open", *args], check=True, capture_output=True, timeout=15)
+        except Exception as exc:
+            return _fail(f"Could not open {path}: {exc}")
+        return {"ok": True}

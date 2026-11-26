@@ -44,6 +44,9 @@ class VerifiedData:
     missing_roles: list[str]
     periods: int
     issues: list[str] = field(default_factory=list)  # reconciliation failures
+    has_summary: bool = True
+    control_total: float | None = None  # typed by the user when the contract has no summary table
+    reconciliation: dict[str, Any] = field(default_factory=dict)  # {"status": ..., "detail": [...]}
     config: dict[str, Any] = field(default_factory=dict)
     fingerprint: str = ""
 
@@ -88,8 +91,9 @@ def load(dataset_path: Path, force_fixture: bool = False) -> VerifiedData:
     src = fallback if use_fixture else primary
 
     items = _read_csv(src / tables["items"])
-    summaries = _read_csv(src / tables["summary"])
-    summary = summaries[-1]
+    # The control-total table is optional: without it nothing is reconciled to an outside figure.
+    summaries = _read_csv(src / tables["summary"]) if tables.get("summary") else []
+    summary: Row = summaries[-1] if summaries else {}
     roles: dict[str, str] = cfg["roles"]
     columns = set(items[0].keys()) if items else set()
     available = {role for role, col in roles.items() if col in columns}
@@ -105,6 +109,8 @@ def load(dataset_path: Path, force_fixture: bool = False) -> VerifiedData:
 
     digest = hashlib.sha256()
     for t in tables.values():
+        if not t:
+            continue
         digest.update((src / t).read_bytes())
 
     vd = VerifiedData(
@@ -119,7 +125,9 @@ def load(dataset_path: Path, force_fixture: bool = False) -> VerifiedData:
         dimensions={},
         available_roles=available,
         missing_roles=missing,
-        periods=len(summaries),
+        periods=len(summaries) if summaries else 1,
+        has_summary=bool(summaries),
+        control_total=(float(cfg["control_total"]) if cfg.get("control_total") is not None else None),
         config=cfg,
         fingerprint=digest.hexdigest()[:16],
     )
@@ -128,7 +136,29 @@ def load(dataset_path: Path, force_fixture: bool = False) -> VerifiedData:
         if role in available:
             vd.dimensions[role] = _order([r[roles[role]] for r in items], orders.get(role))
     _derive_metrics(vd, cfg)
+    vd.reconciliation = _reconcile(vd)
     return vd
+
+
+def _reconcile(vd: VerifiedData) -> dict[str, Any]:
+    """verified only when a control figure exists and ties; never claimed otherwise."""
+    amount = vd.metrics["cash_usd"].value if "cash_usd" in vd.metrics else round(
+        sum(vd.amount(r) for r in vd.items), 2)
+    if vd.control_total is not None:
+        diff = round(amount - vd.control_total, 2)
+        if abs(diff) <= 0.005:
+            return {"status": "verified", "detail": [
+                f"Sum of {vd.roles['amount']} ({fmt_value(amount, 'usd')}) ties to the control total "
+                f"you entered ({fmt_value(vd.control_total, 'usd')}) across {len(vd.items):,} rows."]}
+        return {"status": "failed", "detail": [
+            f"Sum of {vd.roles['amount']} is {fmt_value(amount, 'usd')} but the control total you entered "
+            f"is {fmt_value(vd.control_total, 'usd')} (difference {fmt_value(diff, 'usd')})."]}
+    if vd.has_summary:
+        if vd.issues:
+            return {"status": "failed", "detail": list(vd.issues)}
+        return {"status": "verified", "detail": ["Recomputed metrics match the close summary table."]}
+    return {"status": "not_reconciled", "detail": [
+        "No control total was provided, so the figures were not reconciled to an outside number."]}
 
 
 def _derive_metrics(vd: VerifiedData, cfg: dict[str, Any]) -> None:
@@ -149,7 +179,7 @@ def _derive_metrics(vd: VerifiedData, cfg: dict[str, Any]) -> None:
     for key, spec in cfg["metrics"].items():
         if "derive" in spec:
             value = derived[spec["derive"]]
-            col = spec.get("reconcile_with")
+            col = spec.get("reconcile_with") if vd.summary else None
             prov, note = "derived", ""
             if col:
                 reported = float(vd.summary[col])
@@ -162,6 +192,11 @@ def _derive_metrics(vd: VerifiedData, cfg: dict[str, Any]) -> None:
                     note = f"summary {col}={reported} vs derived {value}"
                     vd.issues.append(f"{key}: {note}")
             vd.metrics[key] = Metric(key, spec["label"], spec["unit"], value, prov, note)
+        elif not vd.summary:
+            # No summary table: the figure cannot be known. Placeholder keeps the pipeline's previews
+            # running; its provenance says it is not reported and the app never shows it.
+            vd.metrics[key] = Metric(key, spec["label"], spec["unit"], 0.0, "not-reported",
+                                     "no summary table in the dataset contract")
         else:
             col = spec["source_reported"]
             vd.metrics[key] = Metric(
