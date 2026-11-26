@@ -106,3 +106,21 @@ def test_sales_top_products_sheet_colours_by_a_calc_not_the_filter_field() -> No
     color = ws.find("table/panes/pane/encodings/color")
     assert color is not None and "Calc_top_flag" in (color.get("column") or "")
     assert "product_tier" in ET.tostring(ws.find("table/view/filter"), encoding="unicode")  # filter by the CSV tier
+
+
+def test_sales_top_flag_is_declared_like_the_working_aggregate_colour_flag() -> None:
+    """Colour flag on the Top 10 sheet must use the finance_variance idiom (aggregate measure calc, usr: instance),
+    not a row-level dimension over a filter-only base column, which Tableau Desktop renders as an empty sheet."""
+    fv = ET.parse(ROOT / "templates" / "finance_variance.twb").getroot()
+    sg = ET.parse(ROOT / "templates" / "sales_growth.twb").getroot()
+
+    def decl(root: ET.Element, sheet: str, calc: str) -> tuple[str | None, str | None, str | None, str | None]:
+        ws = next(w for w in root.iter("worksheet") if w.get("name") == sheet)
+        col = next(c for c in ws.iter("column") if c.get("name") == f"[{calc}]")
+        inst = next(i for i in ws.iter("column-instance") if i.get("column") == f"[{calc}]")
+        color = ws.find("table/panes/pane/encodings/color")
+        assert color is not None and color.get("column", "").endswith(f".{inst.get('name')}")
+        return col.get("role"), col.get("type"), inst.get("derivation"), inst.get("name", "").strip("[]").split(":")[0]
+
+    assert decl(sg, "Top 10 products", "Calc_top_flag") == decl(fv, "Top 10 accounts", "Calc_flag_unfav")
+    assert decl(sg, "Top 10 products", "Calc_top_flag") == ("measure", "nominal", "User", "usr")

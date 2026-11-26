@@ -113,10 +113,11 @@ calc("Calc_latest_lbl", "Latest month (label)", "string", "measure", "nominal",
 calc("Calc_prior_lbl", "Prior month (label)", "string", "measure", "nominal",
      "MIN(LEFT(DATENAME('month',DATEADD('month',-1,[Calc_latest_m])), 3) + \" \" "
      "+ STR(YEAR(DATEADD('month',-1,[Calc_latest_m]))))")
-# The colour comes from a calculated flag over the CSV tier, as in finance_variance (where the raw tier column is
-# used only by the filter); a base column that is filter, colour and tooltip at once rendered an empty sheet.
-calc("Calc_top_flag", "Top 3 flag", "string", "dimension", "nominal",
-     'IF [product_tier] = "Top 3" THEN "Top 3" ELSE "Other top 10" END')
+# Tableau Desktop renders an empty sheet when a row-level dimension that reads a base column absent from every
+# shelf (product_tier here, filter-only) sits on colour or tooltip. Same idiom as finance_variance's working
+# colour flag: an aggregate measure calc (ATTR over the tier), usr: instance, nominal.
+calc("Calc_top_flag", "Top 3 flag", "string", "measure", "nominal",
+     'IF ATTR([product_tier]) = "Top 3" THEN "Top 3" ELSE "Other top 10" END')
 
 # Rank and top-N come from the CSV (product_tier, written by src/tdb/derive.py), not from table calculations.
 
