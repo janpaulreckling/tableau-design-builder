@@ -60,3 +60,30 @@ templates:
         - "Revenue card equals the sum of revenue_usd in the CSV."
         - "Orders card equals the number of distinct order_id values (rows when order_id is blank)."
         - "Growth card equals (latest month revenue - prior month revenue) / prior month revenue, read from the trend bars."
+  finance_variance:
+    file: finance_variance.twb
+    use_case: Budget vs actual variance (operating expenses by department and account)
+    audience: CFO, FP&A and department heads
+    dashboard: Budget variance dashboard
+    data_file: budget_actuals.csv
+    contract: budget_actuals.yaml   # also holds higher_is_better: the account types where actual above budget is favorable
+    kpis: [actual, budget, variance vs budget ($), variance vs budget (%)]
+    required: [period, department, actual_usd, budget_usd]
+    optional: [account, account_type, prior_year_usd]
+    design:
+      layout: header, four KPI cards, full-width monthly actual with variance to budget, then variance by department and top-10 accounts (F-pattern)
+      palette: muted slate; burnt orange #D9531E is the only accent and marks UNFAVORABLE variance only; favorable marks stay grey
+      source: recipes/finance_variance.py (generated from scratch; regenerate with that recipe)
+      rationale:
+        why: "The data has a period, a department, an actual and a budget, so the question is where spend runs ahead of plan and how it develops over the year."
+        charts:
+          - "KPI cards: actual, budget, variance in dollars and in percent, all signed as actual minus budget, with the comparison base as context."
+          - "Monthly actual as columns on a zero baseline; each column is labelled with its variance to budget, so the budget comparison is read as a number, not estimated from two bar heights."
+          - "Variance by department and top 10 accounts as horizontal bars from a zero baseline, sorted by unfavorable variance: length encodes the size of the miss, and the sort puts the biggest one first."
+        colour: "One accent (#D9531E) on muted slate. The accent marks unfavorable variance only (over budget for expenses, under budget for revenue); favorable bars are light grey. There is no red/green."
+        interaction: "Clicking a department bar filters the monthly chart and the account ranking (dashboard filter action); the KPI cards always show the full file."
+      verify:
+        - "Actual card equals the sum of actual_usd in the CSV; Budget card equals the sum of budget_usd."
+        - "Variance card equals Actual minus Budget; Variance % equals that difference divided by Budget."
+        - "A department bar equals the sum over its rows of (actual - budget) for expense rows and (budget - actual) for revenue rows."
+        - "Clicking a department leaves the four KPI cards unchanged."
