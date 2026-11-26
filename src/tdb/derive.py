@@ -10,6 +10,8 @@ ops      -> created_date, resolution_hours, sla_target_hours, sla_status, is_ope
 receivables -> as_of, days_past_due, aging_bucket, ..., customer_rank, customer_tier, kpi4_* (src/tdb/receivables.py)
 pnl      -> category_norm, amount_norm, comp_period, month_key/label/order, revenue/cogs/cost/opinc amounts,
             segment_rank, segment_tier, py_ok, py_note, window_label (src/tdb/pnl.py)
+subscriptions -> a customer-month table (not a row-for-row copy): movement, the movement amounts, net_new_mrr,
+            nrr_base/nrr_end/grr_end, logo_start/logo_churned, lost_mrr, lost_rank, lost_tier (src/tdb/saas.py)
 Ties break on the name, so the output is deterministic. The ranking covers the whole file (it does not
 re-rank when a dashboard filter is applied). The source CSV is never modified.
 """
@@ -21,7 +23,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
-from . import pnl, receivables, sla
+from . import pnl, receivables, saas, sla
 from .data import adverse_variance, kind_of, parse_number
 
 TOP_N = 10
@@ -40,11 +42,18 @@ PNL_DERIVED = ["category_norm", "amount_norm", "comp_period", "month_key", "mont
                "cogs_amt", "cost_amt", "opinc_amt", "is_cost", "segment_rank", "segment_tier", "py_ok", "py_note",
                "window_label"]
 
+SAAS_RAW_ROLES = ["id", "customer", "segment", "date", "amount"]
+SAAS_DERIVED = ["month_label", "month_order", "prev_mrr", "movement", "movement_order", "new_mrr", "reactivation_mrr",
+                "expansion_mrr", "contraction_mrr", "churn_mrr", "net_new_mrr", "in_window", "is_latest", "nrr_base",
+                "nrr_end", "grr_end", "logo_start", "logo_churned", "lost_mrr", "lost_rank", "lost_tier", "lost_kind",
+                "window_label", "nrr_note", "row_type"]
+
 
 # columns each kind adds to the workbook's CSV copy; one entry per kind in data.KINDS (a test checks this)
 DERIVED: dict[str, list[str]] = {"cash": [], "sales": ["product_rank", "product_tier"],
                                  "variance": ["account_rank", "account_tier"], "ops": OPS_DERIVED,
-                                 "receivables": AR_DERIVED, "pnl": PNL_DERIVED}
+                                 "receivables": AR_DERIVED, "pnl": PNL_DERIVED,
+                                 "subscriptions": SAAS_DERIVED}
 
 
 def derived_columns(kind: str | None) -> list[str]:
@@ -70,7 +79,8 @@ def variance_tier(rank: int | None) -> str:
 def enrich(src: Path, dest: Path, kind: str | None, cfg: dict[str, Any]) -> list[str]:
     """Copy `src` to `dest` with the derived columns for `kind` appended; returns their names.
 
-    `dest` is a plain copy when the contract kind has none. Reads columns by the contract's roles."""
+    `dest` is a plain copy when the contract kind has none; for subscriptions it is the customer-month table
+    instead of a row-for-row copy. Reads columns by the contract's roles."""
     extra = derived_columns(kind)
     dest.parent.mkdir(parents=True, exist_ok=True)
     with src.open(newline="", encoding="utf-8-sig") as fh:
@@ -86,6 +96,9 @@ def enrich(src: Path, dest: Path, kind: str | None, cfg: dict[str, Any]) -> list
         return extra
     if kind == "pnl":
         _write_pnl(rows, dest, cfg)
+        return extra
+    if kind == "subscriptions":
+        _write_subscriptions(rows, dest, cfg)
         return extra
     totals: dict[str, float] = defaultdict(float)
     key_col = roles["product"] if kind == "sales" else roles.get("account", "")
@@ -188,3 +201,37 @@ def _write_pnl(rows: list[dict[str, str]], dest: Path, cfg: dict[str, Any]) -> N
                 int(ln.category in pnl.COSTS), "" if rank is None else str(rank),
                 "Top 10" if rank is not None and rank <= pnl.TOP_N else "Other",
                 int(p.py_ok), p.py_note, p.window_label])
+
+
+def _write_subscriptions(rows: list[dict[str, str]], dest: Path, cfg: dict[str, Any]) -> None:
+    """MRR: one row per customer and month with MRR, plus one zero-MRR row per churn month (src/tdb/saas.py), so
+    every movement sits on a row of the month it happened in. The five contract columns hold the customer ID, their
+    latest name and segment, the month (first day, ISO) and the summed MRR; the derived columns follow."""
+    roles = cfg["roles"]
+    raw_cols = [roles.get(r, r) for r in SAAS_RAW_ROLES]
+    b = saas.classify(rows, roles, cfg)
+    order = {m: i + 1 for i, m in enumerate(b.months)}
+    window = set(b.window)
+    base_mrr = {r.customer_id: r.mrr for r in b.rows if r.month == b.base and r.mrr > 0}
+    lost, ranks, churned = b.lost(), b.lost_ranks(), b.churned_now()
+    with dest.open("w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh, lineterminator="\n")
+        w.writerow(raw_cols + SAAS_DERIVED)
+        for r in b.rows:
+            latest = r.month == b.latest
+            cohort = latest and r.customer_id in base_mrr
+            rank = ranks.get(r.customer_id)
+            raw: list[object] = [r.customer_id, r.name, r.segment, f"{r.month}-01", _fmt_num(r.mrr)]
+            w.writerow(raw + [
+                pnl.label(r.month), order[r.month], _fmt_num(r.prev_mrr), r.movement,
+                saas.MOVEMENTS.index(r.movement) + 1 if r.movement in saas.MOVEMENTS else "",
+                *[_fmt_num(r.amount(m)) for m in saas.MOVEMENTS], _fmt_num(r.net_new),
+                int(r.month in window), int(latest),
+                _fmt_num(r.mrr) if r.month == b.base and r.mrr > 0 else "0",
+                _fmt_num(r.mrr) if cohort else "0",
+                _fmt_num(min(r.mrr, base_mrr[r.customer_id])) if cohort else "0",
+                int(latest and r.prev_mrr > 0), int(latest and r.movement == saas.CHURN),
+                _fmt_num(lost.get(r.customer_id, 0.0)), "" if rank is None else str(rank),
+                "Top 10" if rank is not None and rank <= saas.TOP_N else "Other",
+                ("Churned" if r.customer_id in churned else "Contracted") if rank is not None else "",
+                b.window_label, b.nrr_note, r.row_type])

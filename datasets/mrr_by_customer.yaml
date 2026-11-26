@@ -1,0 +1,36 @@
+# Dataset contract for the saas_retention template (subscription revenue: is the base growing, who is leaving).
+# Data is read in place (never copied, never uploaded); the sample below is synthetic.
+name: mrr_by_customer
+label: Synthetic monthly MRR by customer (sample)
+kind: subscriptions          # cash (default) | sales | variance | ops | receivables | pnl | subscriptions
+primary_source: examples/saas_retention/input
+fallback_source: examples/saas_retention/input
+tables:
+  items: mrr_by_customer.csv # one row per customer and month with MRR (several rows per customer-month are summed)
+roles:                       # semantic role -> column in items
+  id: customer_id
+  customer: customer_name    # optional: the latest name per customer is used
+  segment: segment           # optional: plan or segment; the latest per customer, else "All customers"
+  date: month                # any date inside the month
+  amount: mrr                # monthly recurring revenue in USD
+labels:                      # analyst-facing names for the app's mapping screen
+  id: Customer ID
+  customer: Customer name
+  segment: Segment / plan
+  date: Month
+  amount: MRR (USD)
+# MRR rules (src/tdb/saas.py applies them; the workbook only aggregates the derived columns):
+# - A customer without a row in a month has 0 MRR that month; the months run without gaps first..latest.
+# - Movement vs the month before: New, Reactivation (back after a month at 0), Expansion, Contraction, Churn.
+#   The first month has none (its history is unknown).
+# - The workbook's CSV copy is a customer-month table with one added zero-MRR row per churn month.
+# - NRR / GRR: the customers paying 12 months before the latest month, their MRR now vs then (GRR caps each
+#   customer at the old MRR). A shorter file uses its first month and says so.
+# - Logo churn: customers lost in the latest month / customers paying the month before.
+# - A paused subscription has to be exported with its MRR (or left out of the file): a month at 0 counts as churn.
+control_hint: "Enter the total MRR your billing system reports for the latest month in the file."
+metrics:
+  ending_mrr:  {label: Ending MRR,  unit: usd, derive: ending_mrr,  scaled: true, period: vs last month, delta: growth}
+  net_new_mrr: {label: Net new MRR, unit: usd, derive: net_new_mrr, scaled: true, signed: true, period: vs last month, delta: change}
+  nrr:         {label: Net revenue retention, unit: pct, derive: nrr}
+  logo_churn:  {label: Logo churn,  unit: pct, derive: logo_churn}

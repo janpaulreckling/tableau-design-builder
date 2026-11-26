@@ -16,7 +16,7 @@ from typing import Any
 import yaml
 
 from . import fmt as F
-from . import pnl, receivables, sla
+from . import pnl, receivables, saas, sla
 from .paths import resolve
 
 Row = dict[str, str]
@@ -467,6 +467,44 @@ def _pnl_months(vd: VerifiedData) -> list[str]:
     return pnl.classify(vd.items, vd.roles, vd.config).months
 
 
+def _derive_subscriptions_metrics(vd: VerifiedData, cfg: dict[str, Any]) -> None:
+    """MRR metrics via src/tdb/saas.py (the same rules as the workbook's customer-month CSV). Ending and net new MRR
+    carry the month before as the delta baseline; NRR names its cohort and GRR in the note; logo churn names its
+    counts. A figure that is not computable (one month of data, no paying customers) is left out, never shown as 0."""
+    m = saas.compute_metrics(vd.items, vd.roles, cfg)
+    book = m["book"]
+    vd.warnings.extend(book.warnings)
+    notes = {"nrr": book.nrr_note + (f"; GRR {fmt_value(m['grr'], 'pct')}" if m["grr"] is not None else ""),
+             "logo_churn": f"{m['churned']} of {m['paying_before']:,} customers in {pnl.label(book.latest)}"
+             if book.latest else ""}
+    for key, spec in cfg["metrics"].items():
+        d = spec["derive"]
+        if m[d] is None:
+            continue
+        vd.metrics[key] = Metric(key, spec["label"], spec["unit"], m[d], "derived", note=notes.get(d, ""),
+                                 baseline=m.get(d + "_prior"))
+
+
+def _reconcile_subscriptions(vd: VerifiedData) -> dict[str, Any]:
+    """The control total is the ending MRR of the latest month (what the billing system reports for it)."""
+    book = saas.classify(vd.items, vd.roles, vd.config)
+    total, month = book.mrr(book.latest), pnl.label(book.latest) if book.latest else "the latest month"
+    if vd.control_total is None:
+        return {"status": "not_reconciled", "detail": [
+            "No control total was provided, so the ending MRR was not reconciled to an outside number."]}
+    diff = round(total - vd.control_total, 2)
+    if abs(diff) <= 0.005:
+        return {"status": "verified", "detail": [
+            f"Ending MRR for {month} ({fmt_value(total, 'usd')}) ties to the control total you entered."]}
+    return {"status": "failed", "detail": [
+        f"Ending MRR for {month} is {fmt_value(total, 'usd')} but the control total you entered is "
+        f"{fmt_value(vd.control_total, 'usd')} (difference {fmt_value(diff, 'usd')})."]}
+
+
+def _saas_months(vd: VerifiedData) -> list[str]:
+    return saas.classify(vd.items, vd.roles, vd.config).months
+
+
 def _ops_months(vd: VerifiedData) -> set[str]:
     return {t.created.strftime("%Y-%m") for t in sla.classify_rows(vd.items, vd.roles, vd.config) if t.created}
 
@@ -491,6 +529,8 @@ KINDS: dict[str, Kind] = {k.name: k for k in (
     Kind("ops", _derive_ops_metrics, _ops_months, ("priority", "category", "agent"), reconcile=_reconcile_ops),
     Kind("receivables", _derive_receivables_metrics, reconcile=_reconcile_receivables),
     Kind("pnl", _derive_pnl_metrics, _pnl_months, ("segment", "line")),  # control total: plain sum of the amounts
+    Kind("subscriptions", _derive_subscriptions_metrics, _saas_months, ("segment",),
+         reconcile=_reconcile_subscriptions),
 )}
 
 
