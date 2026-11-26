@@ -144,7 +144,7 @@ def test_open_in_tableau_prefers_desktop_then_falls_back(tmp_path: Path, monkeyp
         if "-b" in cmd and missing_desktop:
             raise subprocess.CalledProcessError(1, cmd)
 
-    monkeypatch.setattr(api_mod.subprocess, "run", fake_run)
+    monkeypatch.setattr(subprocess, "run", fake_run)
     missing_desktop = False
     assert Api().open_in_tableau(str(twb)) == {"ok": True}
     assert calls == [["open", "-b", api_mod.TABLEAU_DESKTOP_BUNDLE, str(twb)]]
@@ -194,3 +194,21 @@ def test_unrecognised_required_column_is_left_for_the_analyst_to_map(tmp_path: P
     roles["tier"] = "Matching Method"
     res = Api().build(str(f), roles, _form(tmp_path / "out"))
     assert res.get("ok") is not False and res["validation"]["ok"], res
+
+
+def test_unrelated_csv_is_no_fit_not_a_stand_in(tmp_path: Path) -> None:
+    f = tmp_path / "sales.csv"
+    f.write_text("order_id,product,region,revenue,units\n1,Widget,West,120.5,3\n2,Gadget,East,80,1\n")
+    info = Api().inspect(str(f))
+    assert info["ok"] and info["template"] is None and info["no_fit_reason"], info
+
+
+def test_text_in_a_numeric_column_is_a_plain_error(tmp_path: Path) -> None:
+    f = _erp_export(tmp_path)
+    info = Api().inspect(str(f))
+    roles = {r["role"]: r["column"] for r in info["roles"] if r["column"]}
+    roles["tier"] = "Matching Method"
+    roles["amount"] = "Payer Name"
+    roles["customer"] = "Amount"
+    res = Api().build(str(f), roles, _form(tmp_path / "out"))
+    assert res["ok"] is False and "Payer Name" in res["error"] and "number" in res["error"], res

@@ -21,3 +21,4 @@ credentials*.json
 dist/
 build/
 *.spec
+.DS_Store

@@ -24,6 +24,9 @@ from .. import templates as TL
 
 DATASET = paths.ROOT / "datasets" / "cash_recon.yaml"
 TABLEAU_DESKTOP_BUNDLE = "com.tableausoftware.tableaudesktop"
+MAX_UNMAPPED = 2  # required roles the analyst may map by hand before the file counts as "no fit"
+# template columns whose values must parse, checked before the pipeline runs: column -> kind
+NUMERIC = {"amount_usd": "number", "age_days": "whole number"}
 
 # role -> analyst-facing label (the role keys are those of datasets/cash_recon.yaml)
 LABELS = {
@@ -78,6 +81,32 @@ def _header(csv_path: Path) -> tuple[list[str], int]:
     if rows == 0:
         raise _UserError("The CSV has a header but no data rows.")
     return header, rows
+
+
+def _check_types(csv_path: Path, mapping: dict[str, str]) -> None:
+    """Fail early, in plain English, when a mapped numeric column holds text (e.g. 'Widget' as the amount)."""
+    checks = {user: (col, NUMERIC[col]) for col, user in mapping.items() if col in NUMERIC}
+    if not checks:
+        return
+    with csv_path.open(newline="", encoding="utf-8-sig") as f:
+        for n, row in enumerate(csv.DictReader(f), start=2):
+            for user, (col, kind) in checks.items():
+                raw = (row.get(user) or "").strip().replace(",", "")
+                if not raw:
+                    continue
+                try:
+                    v = float(raw)
+                    ok = kind == "number" or v.is_integer()
+                except ValueError:
+                    ok = False
+                if not ok:
+                    raise _UserError(f"Column '{user}' is mapped to {LABELS.get(_role_of(col), col)}, which "
+                                     f"needs a {kind}, but row {n} contains '{row.get(user)}'. "
+                                     "Choose a different column or fix the file.")
+
+
+def _role_of(col: str) -> str:
+    return next((r for r, c in _contract()["roles"].items() if c == col), col)
 
 
 def _propose(header: list[str], contract: dict[str, Any], required: set[str]) -> list[dict[str, Any]]:
@@ -210,7 +239,11 @@ class Api:
         """Required roles the app could not recognise don't sink the file while unused columns remain:
         the template is matched as if the analyst picks one for each, and the confirm screen asks them to.
         Value checks are skipped here (the stand-in columns are arbitrary); build re-runs the full match."""
-        if not unmapped or len(free) < len(unmapped):
+        required = [r for r in contract["roles"] if contract["roles"][r] in _required_columns()]
+        # Only a near-fit qualifies: most required roles recognised, at most MAX_UNMAPPED left to the analyst.
+        # A file about something else (sales, HR) must still end in "no template fits".
+        if not unmapped or len(unmapped) > MAX_UNMAPPED or len(free) < len(unmapped) \
+                or len(required) - len(unmapped) < len(required) // 2 + 1:
             return None
         provisional = dict(mapping)
         for r, col in zip(unmapped, free, strict=False):
@@ -220,8 +253,8 @@ class Api:
         except TL.TemplateError:
             return None
         names = ", ".join(r["label"] for r in unmapped)
-        template["reasons"] = [*template["reasons"][:1],
-                               f"once you choose the column for: {names}"]
+        template["reasons"] = [f"{len(required) - len(unmapped)} of {len(required)} required columns recognised",
+                               f"choose the column for: {names}"]
         template["warnings"] = [f"Choose which column holds: {names}. The template needs it."]
         return template
 
@@ -286,6 +319,8 @@ class Api:
         if absent:
             raise _UserError(f"Required column(s) missing: {', '.join(absent)}. Map each one to a column "
                              "in your file, or add it to the CSV and try again.")
+
+        _check_types(csv_path, mapping)
 
         job_root = paths.work_dir() / "app" / datetime.now().strftime("%Y%m%d-%H%M%S-%f")
         data_dir = job_root / "data"
