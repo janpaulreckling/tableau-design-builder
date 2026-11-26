@@ -10,9 +10,9 @@
   ],
   "warnings": []
  },
- "template_sha256": "4a367cd61281e096",
- "working_copy": "work/jobs/20261126-050544-ff9d/tableau/finance_variance.twb",
- "data_dir": "examples/finance_variance/input",
+ "template_sha256": "d8bdbbafdfc098a9",
+ "working_copy": "work/jobs/20261126-051515-e47b/tableau/finance_variance.twb",
+ "data_dir": "work/jobs/20261126-051515-e47b/workbook_data",
  "validation": {
   "ok": true,
   "checks": {
@@ -38,5 +38,5 @@
  "design_previews": "",
  "dropped_interactions": [],
  "tableau_rendering": "UNVERIFIED",
- "created_at": 1795687544.1523998
+ "created_at": 1795688115.062679
 }

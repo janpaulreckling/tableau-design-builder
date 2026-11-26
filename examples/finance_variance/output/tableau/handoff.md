@@ -44,7 +44,7 @@ Result: **PASSED**
 - [ ] Variance card equals Actual minus Budget; Variance % equals that difference divided by Budget.
 - [ ] A department bar equals the sum over its rows of (actual - budget) for expense rows and (budget - actual) for revenue rows.
 - [ ] Clicking a department leaves the four KPI cards unchanged.
-- [ ] Expected values from the CSV: Actual: $18,238,127.79; Budget: $17,712,970.00; Variance vs budget: $525,157.79; Variance % vs budget: 3.0%; Net unfavorable variance: $544,365.05
+- [ ] Expected values from the CSV: Actual (net cost): $17,156,438.56; Budget (net cost): $16,711,530.00; Variance vs budget: $444,908.56; Variance % vs budget: 2.7%; Net unfavorable variance: $444,908.56
 
 **Filter actions**
 

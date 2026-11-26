@@ -3,6 +3,8 @@
 Deterministic (fixed seed): the same file every run. FY 2026, 12 months, 6 departments with 4-6 accounts each
 (about 340 rows). Most rows are operating expenses; two small income accounts (revenue) sit in Sales so the favorable/unfavorable
 sign logic has both directions. Marketing, IT and Operations run clearly over budget; HR and G&A run under.
+A monthly timing effect puts about five months under budget in total, so the monthly chart's accent
+(over budget) separates months.
 Run: .venv/bin/python scripts/make_variance_sample.py
 """
 
@@ -17,6 +19,10 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "examples" / "finance_variance" / "input" / "budget_actuals.csv"
 SEED = 20261126
 YEAR = 2026
+# company-wide timing effect per month on expense accounts (additive to the drift): spend lands early or late
+# against plan, so about five months close under budget even though the year runs over
+MONTH_SHOCK = {1: -0.075, 2: -0.03, 3: 0.0, 4: 0.02, 5: -0.05, 6: 0.03, 7: -0.055, 8: 0.01, 9: 0.04,
+               10: -0.05, 11: 0.03, 12: 0.05}
 
 # department -> (mean overspend vs budget, [(account, account_type, monthly budget USD)])
 DEPARTMENTS: dict[str, tuple[float, list[tuple[str, str, int]]]] = {
@@ -51,7 +57,7 @@ def main() -> None:
                 if kind == "revenue":
                     drift = -0.045 if account == "Partner rebates" else 0.03  # partner rebates miss plan
                 else:
-                    drift = bias * (0.6 + 0.8 * month / 12)  # overspend builds up over the year
+                    drift = bias * (0.6 + 0.8 * month / 12) + MONTH_SHOCK[month]  # overspend builds up over the year
                 actual = round(budget * (1 + drift + rng.uniform(-0.05, 0.05)), 2)
                 prior = round(budget * rng.uniform(0.9, 1.04), 2)
                 rows.append((period, dept, account, kind, actual, budget, prior))

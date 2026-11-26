@@ -10,14 +10,16 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+import yaml
 
 from tdb import data as D
-from tdb import paths, templates, twb_validate
+from tdb import fmt, paths, templates, twb_validate
 from tdb.app.api import Api
 
 ROOT = paths.ROOT
 TWB = ROOT / "templates" / "finance_variance.twb"
 VAR = ROOT / "examples" / "finance_variance" / "input" / "budget_actuals.csv"
+EX_TABLEAU = ROOT / "examples" / "finance_variance" / "output" / "tableau"  # CSV the workbook opens
 SALES = ROOT / "examples" / "sales_growth" / "input" / "sales_orders.csv"
 CASH = ROOT / "examples" / "cash_close_review" / "input" / "cash_items.csv"
 NEUTRALS = {"#FFFFFF", "#0F172A", "#172033", "#334155", "#475569", "#64748B", "#94A3B8", "#CBD5E1",
@@ -36,6 +38,12 @@ def _load(path: str, name: str) -> Any:
 
 
 def _actual() -> float:
+    """Headline Actual: net cost, revenue rows count as an offset."""
+    return round(sum(-float(r["actual_usd"]) if r["account_type"] == "revenue" else float(r["actual_usd"])
+                     for r in csv.DictReader(VAR.open(encoding="utf-8"))), 2)
+
+
+def _raw_actual() -> float:
     return round(sum(float(r["actual_usd"]) for r in csv.DictReader(VAR.open(encoding="utf-8"))), 2)
 
 
@@ -127,14 +135,16 @@ def test_sign_logic_expense_over_budget_is_unfavorable_and_revenue_under_budget_
 def test_metrics_variance_and_net_unfavorable_are_recomputed_from_the_rows() -> None:
     vd = D.load(ROOT / "datasets" / "budget_actuals.yaml")
     rows = list(csv.DictReader(VAR.open(encoding="utf-8")))
-    actual = round(sum(float(r["actual_usd"]) for r in rows), 2)
-    budget = round(sum(float(r["budget_usd"]) for r in rows), 2)
+    sign = {"revenue": -1.0}  # net cost: revenue is an offset
+    actual = round(sum(sign.get(r["account_type"], 1.0) * float(r["actual_usd"]) for r in rows), 2)
+    budget = round(sum(sign.get(r["account_type"], 1.0) * float(r["budget_usd"]) for r in rows), 2)
     assert vd.metrics["actual_usd"].value == actual and vd.metrics["budget_usd"].value == budget
     assert vd.metrics["variance_usd"].value == round(actual - budget, 2)
     assert vd.metrics["variance_pct"].value == round((actual - budget) / budget, 4)
     net = round(sum(float(r["actual_usd"]) - float(r["budget_usd"]) if r["account_type"] != "revenue"
                     else float(r["budget_usd"]) - float(r["actual_usd"]) for r in rows), 2)
     assert vd.metrics["unfavorable_usd"].value == net
+    assert vd.metrics["variance_usd"].value == net  # A4: the headline variance IS the net unfavorable variance
 
 
 def test_workbook_formula_follows_the_contract_sign_list() -> None:
@@ -153,7 +163,7 @@ def test_recipe_output_is_the_committed_template() -> None:
 
 
 def test_workbook_passes_validation_and_fits_the_canvas() -> None:
-    r = twb_validate.validate(TWB, csv_dir=VAR.parent, portable=True)
+    r = twb_validate.validate(TWB, csv_dir=EX_TABLEAU, portable=True)
     assert r["ok"], twb_validate.summary(r)
     assert r["info"]["canvas_px"] == [1280, 860] and r["info"]["floating_zones"] == 0
     assert r["checks"]["in_bounds"] is True and r["checks"]["no_overlaps"] is True
@@ -213,16 +223,17 @@ def test_inspect_picks_the_variance_contract() -> None:
 def test_build_verified_with_the_exact_actual_total(tmp_path: Path) -> None:
     api = Api()
     out = tmp_path / "out"
-    res = api.build(str(VAR), _roles(api.inspect(str(VAR))), _form(out, _actual()))
+    res = api.build(str(VAR), _roles(api.inspect(str(VAR))), _form(out, _raw_actual()))
     assert res["ok"], res
     assert res["template"] == "finance_variance"
     assert res["validation"]["ok"] and res["validation"]["summary"] == "PASSED"
     assert res["reconciliation"]["status"] == "verified"
-    assert D.fmt_value(_actual(), "usd") in res["reconciliation"]["detail"][0]
+    assert D.fmt_value(_raw_actual(), "usd") in res["reconciliation"]["detail"][0]
     assert {p.name for p in out.iterdir()} == {"finance_variance.twb", "budget_actuals.csv", "handoff.md"}
     assert twb_validate.validate(out / "finance_variance.twb", csv_dir=out)["ok"]
     kpis = {k["label"]: k["value"] for k in res["kpis"]}
-    assert kpis["Actual"] == D.fmt_value(_actual(), "usd")
+    assert kpis["Actual (net cost)"] == fmt.money(_actual())
+    assert kpis["Variance vs budget"].startswith("+$")  # signed, scaled
     md = (out / "handoff.md").read_text()
     assert "## Design rationale" in md and "## Verification checklist" in md and "compare.html" not in md
     assert "Clicking a department leaves the four KPI cards unchanged" in md
@@ -260,7 +271,10 @@ def test_synonyms_and_excel_formats(tmp_path: Path) -> None:
     assert [r["actual_usd"] for r in body] == ["1200.50", "-20.00", "300.00"]
     assert [r["budget_usd"] for r in body] == ["1000.00", "50.00", "400.00"]
     kpis = {k["label"]: k["value"] for k in res["kpis"]}
-    assert kpis["Variance vs budget"] == "$30.50" and kpis["Variance % vs budget"] == "2.1%"
+    # net cost: expense +200.50 over, revenue 70 short (unfavorable), expense 100 under -> +170.50; net budget 1,350
+    assert kpis["Variance vs budget"] == "+$171" and kpis["Variance % vs budget"] == "+12.6%"
+    deltas = {k["label"]: k["delta"] for k in res["kpis"]}
+    assert deltas["Variance vs budget"] == "▲ +$171 vs budget" and deltas["Actual (net cost)"] == ""
     assert D.fmt_value(-69.5, "usd") == "-$69.50"  # a negative variance reads -$69.50, not $-69.50
 
 
@@ -270,3 +284,27 @@ def test_text_in_the_actual_column_is_a_plain_error(tmp_path: Path) -> None:
     api = Api()
     res = api.build(str(f), _roles(api.inspect(str(f))), _form(tmp_path / "o"))
     assert res["ok"] is False and "Actual (USD)" in res["error"] and "row 2" in res["error"]
+
+
+def test_headline_variance_equals_net_unfavorable_with_a_revenue_row_under_budget(tmp_path: Path) -> None:
+    """A4: expense +100 over budget, revenue 40 under budget (unfavorable): net unfavorable 140, and the
+    headline variance, Actual and Budget are net cost, so the card agrees with it."""
+    f = tmp_path / "ledger.csv"
+    f.write_text("period,department,account,account_type,actual_usd,budget_usd,prior_year_usd\n"
+                 "2026-01-01,IT,Cloud,expense,1100,1000,900\n2026-01-01,Sales,Rebates,revenue,60,100,90\n")
+    shutil_cfg = ROOT / "datasets" / "budget_actuals.yaml"
+    out_csv = tmp_path / "data"
+    out_csv.mkdir()
+    (out_csv / "budget_actuals.csv").write_text(f.read_text())
+    cfg = D.load_config(shutil_cfg)
+    cfg.update({"primary_source": str(out_csv), "fallback_source": str(out_csv)})
+    ds = tmp_path / "ds.yaml"
+    ds.write_text(yaml.safe_dump(cfg))
+    vd = D.load(ds)
+    assert vd.metrics["unfavorable_usd"].value == 140.0
+    assert vd.metrics["variance_usd"].value == 140.0
+    assert vd.metrics["actual_usd"].value == 1040.0 and vd.metrics["budget_usd"].value == 900.0  # 1100-60, 1000-100
+    assert D.fmt(vd.metrics["variance_usd"]) == "+$140"
+    # the workbook states the same arithmetic in Tableau terms
+    text = TWB.read_text(encoding="utf-8").replace("&quot;", '"')
+    assert "THEN -[actual_usd] ELSE [actual_usd] END" in text and "THEN -[budget_usd] ELSE [budget_usd] END" in text

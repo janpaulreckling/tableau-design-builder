@@ -40,14 +40,14 @@
  "metric_definitions": [
   {
    "key": "actual_usd",
-   "label": "Actual",
+   "label": "Actual (net cost)",
    "unit": "usd",
    "provenance": "derived",
    "note": ""
   },
   {
    "key": "budget_usd",
-   "label": "Budget",
+   "label": "Budget (net cost)",
    "unit": "usd",
    "provenance": "derived",
    "note": ""
@@ -103,7 +103,7 @@
  },
  "data_source": "examples/finance_variance/input",
  "is_fixture": false,
- "dataset_fingerprint": "1167927a68319169",
+ "dataset_fingerprint": "f6cdd598a307f930",
  "template": {
   "name": "finance_variance",
   "path": "templates/finance_variance.twb",
@@ -172,5 +172,6 @@
     "optional_total": 5
    }
   ]
- }
+ },
+ "workbook_data": "work/jobs/20261126-051515-e47b/workbook_data"
 }

@@ -28,7 +28,7 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from tdb import twb_validate  # noqa: E402
+from tdb import derive, fmt, twb_validate  # noqa: E402
 
 OUT = ROOT / "templates" / "finance_variance.twb"
 CONTRACT = yaml.safe_load((ROOT / "datasets" / "budget_actuals.yaml").read_text(encoding="utf-8"))
@@ -41,7 +41,8 @@ ACCENT, SLATE, DARK, LIGHT = "#D9531E", "#64748B", "#334155", "#94A3B8"  # one a
 NL = "<run>Æ&#10;</run>"  # Tableau's line break between text runs
 
 CSV_COLUMNS = [("period", "date"), ("department", "string"), ("account", "string"), ("account_type", "string"),
-               ("actual_usd", "real"), ("budget_usd", "real"), ("prior_year_usd", "real")]
+               ("actual_usd", "real"), ("budget_usd", "real"), ("prior_year_usd", "real"),
+               ("account_rank", "integer"), ("account_tier", "string")]  # the last two are derived (src/tdb/derive.py)
 USD = 'c"$"#,##0;-"$"#,##0'
 USD_K = 'c"$"#,##0,"K";-"$"#,##0,"K"'
 SIGNED_K = 'c"+$"#,##0,"K";-"$"#,##0,"K"'  # sign sections: +$412K / -$85K
@@ -55,6 +56,7 @@ BASE = {
     "actual_usd": ("real", "measure", "quantitative", "Actual", USD),
     "budget_usd": ("real", "measure", "quantitative", "Budget", USD),
     "prior_year_usd": ("real", "measure", "quantitative", "Prior year", USD),
+    "account_tier": ("string", "dimension", "nominal", "Account tier", ""),
 }
 
 
@@ -64,39 +66,40 @@ def esc(s: str) -> str:
 
 
 def money(e: str) -> str:
-    """Tableau string expression: $1.23M / $98K / $850 for the number expression `e`."""
-    return (f'IF ABS({e}) >= 1000000 THEN "$" + STR(ROUND({e} / 1000000, 2)) + "M" '
-            f'ELSEIF ABS({e}) >= 1000 THEN "$" + STR(ROUND({e} / 1000, 0)) + "K" '
-            f'ELSE "$" + STR(ROUND({e}, 0)) END')
+    """Tableau string expression: $1.23M / $525.2K / $850 (shared rule, src/tdb/fmt.py)."""
+    return fmt.tableau_money(e)
 
 
 def smoney(e: str) -> str:
     """Signed money text: +$98K / -$1.2M."""
-    return f'IF {e} >= 0 THEN "+" + ({money(e)}) ELSE "-" + ({money(f"ABS({e})")}) END'
+    return fmt.tableau_smoney(e)
 
 
 # Accounts whose type is listed in the contract's higher_is_better are favorable when actual is ABOVE budget.
 GOOD_HIGH = " OR ".join(f'LOWER(TRIM([account_type])) = "{str(v).strip().lower()}"'
                         for v in CONTRACT.get("higher_is_better") or []) or "FALSE"
 ADVERSE_ROW = f"IF {GOOD_HIGH} THEN [budget_usd] - [actual_usd] ELSE [actual_usd] - [budget_usd] END"
+# Headline figures are NET COST: revenue rows (higher_is_better) count as an offset, so Actual, Budget and
+# Variance share the sign logic of Calc_adverse and the variance card equals the net unfavorable variance.
+ACTUAL_ROW = f"IF {GOOD_HIGH} THEN -[actual_usd] ELSE [actual_usd] END"
+BUDGET_ROW = f"IF {GOOD_HIGH} THEN -[budget_usd] ELSE [budget_usd] END"
 PCT = 'p0.0%'
 
-# calculated fields: name -> dict(caption, datatype, role, type, formula, fmt, tc)
+# calculated fields: name -> dict(caption, datatype, role, type, formula, fmt)
 CALCS: dict[str, dict[str, object]] = {}
 
 
-def calc(name: str, caption: str, datatype: str, role: str, type_: str, formula: str, fmt: str = "",
-         tc: bool = False) -> None:
-    CALCS[name] = dict(caption=caption, datatype=datatype, role=role, type=type_, formula=formula, fmt=fmt, tc=tc)
+def calc(name: str, caption: str, datatype: str, role: str, type_: str, formula: str, fmt: str = "") -> None:
+    CALCS[name] = dict(caption=caption, datatype=datatype, role=role, type=type_, formula=formula, fmt=fmt)
 
 
 calc("Number of Records", "Ledger rows", "integer", "measure", "quantitative", "1")
-calc("Calc_actual", "Actual", "real", "measure", "quantitative", "SUM([actual_usd])", USD)
-calc("Calc_budget", "Budget", "real", "measure", "quantitative", "SUM([budget_usd])", USD)
-calc("Calc_var", "Variance vs budget", "real", "measure", "quantitative", "SUM([actual_usd]) - SUM([budget_usd])",
+calc("Calc_actual", "Actual (net cost)", "real", "measure", "quantitative", f"SUM({ACTUAL_ROW})", USD)
+calc("Calc_budget", "Budget (net cost)", "real", "measure", "quantitative", f"SUM({BUDGET_ROW})", USD)
+calc("Calc_var", "Variance vs budget", "real", "measure", "quantitative", f"SUM({ACTUAL_ROW}) - SUM({BUDGET_ROW})",
      'c"+$"#,##0;-"$"#,##0')
 calc("Calc_var_pct", "Variance % vs budget", "real", "measure", "quantitative",
-     "IF SUM([budget_usd]) = 0 THEN NULL ELSE (SUM([actual_usd]) - SUM([budget_usd])) / SUM([budget_usd]) END",
+     f"IF SUM({BUDGET_ROW}) = 0 THEN NULL ELSE (SUM({ACTUAL_ROW}) - SUM({BUDGET_ROW})) / SUM({BUDGET_ROW}) END",
      PCT)
 calc("Calc_adverse", "Unfavorable variance", "real", "measure", "quantitative", f"SUM({ADVERSE_ROW})",
      'c"+$"#,##0;-"$"#,##0')
@@ -109,14 +112,12 @@ calc("Calc_budget_txt", "Budget (text)", "string", "measure", "nominal", money("
 calc("Calc_var_txt", "Variance (text)", "string", "measure", "nominal", smoney("[Calc_var]"))
 calc("Calc_adverse_txt", "Unfavorable variance (text)", "string", "measure", "nominal", smoney("[Calc_adverse]"))
 calc("Calc_var_pct_txt", "Variance % (text)", "string", "measure", "nominal",
-     'IF ISNULL([Calc_var_pct]) THEN "n/a" ELSEIF [Calc_var_pct] >= 0 THEN "+" + STR(ROUND([Calc_var_pct] * 100, 1)) + "%" '
-     'ELSE STR(ROUND([Calc_var_pct] * 100, 1)) + "%" END')
-calc("Calc_rank", "Rank by unfavorable variance", "integer", "measure", "quantitative",
-     "RANK_UNIQUE(SUM(" + ADVERSE_ROW + "))", tc=True)
+     'IF ISNULL([Calc_var_pct]) THEN "n/a" ELSE ' + fmt.tableau_pct("[Calc_var_pct]", signed=True) + " END")
+# Rank and top-N come from the CSV (account_tier, written by src/tdb/derive.py), not from table calculations.
 
 # fixed instances of base columns
 INST_BASE = {
-    "act": ("actual_usd", "Sum", "sum:actual_usd:qk", "quantitative"),
+    "tier": ("account_tier", "None", "none:account_tier:nk", "nominal"),
     "department": ("department", "None", "none:department:nk", "nominal"),
     "account": ("account", "None", "none:account:nk", "nominal"),
     "month": ("period", "Month-Trunc", "tmn:period:ok", "ordinal"),
@@ -160,10 +161,9 @@ def column_xml(name: str) -> str:
     if name in CALCS:
         c = CALCS[name]
         fmt = f" default-format='{esc(str(c['fmt']))}'" if c["fmt"] else ""
-        tc = "<table-calc ordering-type='Rows' />" if c["tc"] else ""
         return (f"<column caption='{esc(str(c['caption']))}' datatype='{c['datatype']}' name='[{name}]' "
                 f"role='{c['role']}' type='{c['type']}'{fmt}>"
-                f"<calculation class='tableau' formula='{esc(str(c['formula']))}'>{tc}</calculation></column>")
+                f"<calculation class='tableau' formula='{esc(str(c['formula']))}'></calculation></column>")
     dt, role, typ, cap, fmt = BASE[name]
     f = f" default-format='{esc(fmt)}'" if fmt else ""
     return f"<column caption='{esc(cap)}' datatype='{dt}' name='[{name}]' role='{role}' type='{typ}'{f} />"
@@ -211,7 +211,7 @@ CHART_STYLE = ("<style-rule element='cell'><format attr='font-family' value='Tab
                "<format attr='font-size' value='10' /><format attr='color' value='#475569' />{cellfmt}</style-rule>"
                "<style-rule element='header'><format attr='border-style' value='none' /></style-rule>"
                "<style-rule element='label'><format attr='font-family' value='Tableau Book' />"
-               "<format attr='font-size' value='10' /><format attr='color' value='#475569' /></style-rule>"
+               "<format attr='font-size' value='10' /><format attr='color' value='#475569' />{labelfmt}</style-rule>"
                "<style-rule element='gridline'><format attr='line-visibility' value='off' /></style-rule>"
                "<style-rule element='table-div'><format attr='line-visibility' scope='rows' value='off' />"
                "<format attr='line-visibility' scope='cols' value='off' /></style-rule>"
@@ -222,7 +222,7 @@ CHART_STYLE = ("<style-rule element='cell'><format attr='font-family' value='Tab
 def sheet(name: str, *, used: list[str], mark: str, encodings: str, rows: str = "", cols: str = "",
           title: str = "", subtitle: str = "", tooltip: str = "", label: str = "", palette: str = "",
           filters: str = "", sort: str = "", slices: str = "", axis_hide: str = "", mark_style: str = "",
-          table_bg: str = "", cell_fmt: str = "") -> str:
+          table_bg: str = "", cell_fmt: str = "", label_fmt: str = "", reflines: str = "") -> str:
     """One <worksheet>. `used` = column keys the sheet uses (base keys or calculated names)."""
     columns = {inst(k)[0] for k in used}
     dep = "".join(column_xml(n) for n in deps_of(columns)) + "".join(instance_xml(k) for k in used)
@@ -236,7 +236,7 @@ def sheet(name: str, *, used: list[str], mark: str, encodings: str, rows: str = 
         style = f"<style><style-rule element='table'><format attr='background-color' value='{table_bg}' /></style-rule></style>"
     elif mark != "Text":
         pal = f"<style-rule element='mark'>{palette}</style-rule>" if palette else ""
-        style = ("<style>" + pal + axis_hide + CHART_STYLE.format(cellfmt=cell_fmt) + "</style>")
+        style = ("<style>" + pal + axis_hide + CHART_STYLE.format(cellfmt=cell_fmt, labelfmt=label_fmt) + "</style>")
     return (
         f"    <worksheet name='{esc(name)}'>\n      {head}\n      <table>\n        <view>\n"
         f"          <datasources><datasource caption='{DS_CAPTION}' name='{DS}' /></datasources>\n"
@@ -244,7 +244,7 @@ def sheet(name: str, *, used: list[str], mark: str, encodings: str, rows: str = 
         f"          {filters}{sort}{slices}<aggregation value='true' />\n        </view>\n        {style}\n"
         "        <panes>\n          <pane selection-relaxation-option='selection-relaxation-allow'>\n"
         f"            <view><breakdown value='auto' /></view>\n            <mark class='{mark}' />\n"
-        f"            <encodings>{encodings}</encodings>{tooltip}{label}\n"
+        f"            <encodings>{encodings}</encodings>{reflines}{tooltip}{label}\n"
         f"            <style><style-rule element='mark'>{mark_style}</style-rule></style>\n"
         f"          </pane>\n        </panes>\n        <rows>{rows}</rows>\n        <cols>{cols}</cols>\n"
         "      </table>\n    </worksheet>\n")
@@ -269,14 +269,27 @@ def tooltip(*parts: str) -> str:
     return "<customized-tooltip>" + formatted(*parts) + "</customized-tooltip>"
 
 
-def hide_axis(scope: str, key: str = "act") -> str:
+def hide_axis(scope: str, key: str = "Calc_actual") -> str:
     return (f"<style-rule element='axis'><format attr='display' class='0' field='{ref(key)}' "
             f"scope='{scope}' value='false' /></style-rule>")
 
 
-K_FMT = f"<format attr='text-format' field='{ref('act')}' value='{esc(USD_K)}' />"
+K_FMT = f"<format attr='text-format' field='{ref('Calc_actual')}' value='{esc(USD_K)}' />"
 MARK_BAR = ("<format attr='mark-labels-show' value='true' /><format attr='mark-labels-cull' value='false' />"
             "<format attr='size' value='0.85' />")
+
+
+# 'Sep 25' instead of 'September 2025': custom date formats are written with a leading '*' (cf. '*m/d/yyyy'
+# on a month-truncated field in Tableau's own Superstore workbook); discrete headers take it in the label rule
+MONTH_FMT = f"<format attr='text-format' field='{ref('month')}' value='*mmm yy' />"
+
+
+def budget_line() -> str:
+    """Budget as a line across each month's column (bullet-chart idiom): a per-cell reference line on the actual
+    axis whose value is the month's budget, which is carried on the lod shelf. Same element as the target line
+    in templates/finance_close.twb and the per-cell lines in Tableau's Superstore sample."""
+    return (f"<reference-line axis-column='{ref('Calc_actual')}' enable-instant-analytics='false' formula='max' "
+            f"id='refline0' label-type='none' scope='per-cell' value-column='{ref('Calc_budget')}' z-order='1' />")
 
 
 def month_label() -> str:
@@ -286,14 +299,21 @@ def month_label() -> str:
               run(field("Calc_var_txt") + " vs budget", MUTED, "Tableau Book", 8))) + "</customized-label>")
 
 
+def top_filter() -> str:
+    """Categorical filter (same XML as the status filters in finance_close.twb): keep the ten ranked accounts."""
+    lvl = f"[{inst('tier')[2]}]"
+    return (f"<filter class='categorical' column='{ref('tier')}'><groupfilter function='union' "
+            "user:ui-domain='database' user:ui-enumeration='inclusive' user:ui-marker='enumerate'>"
+            f"<groupfilter function='member' level='{lvl}' member='&quot;Top 10&quot;' /></groupfilter></filter>")
+
+
 def worksheets() -> str:
     out = []
     out.append(kpi_sheet("KPI actual", "Calc_actual_txt", "Actual",
                          ["vs budget ", field("Calc_budget_txt")], ["Calc_budget_txt"]))
     out.append(kpi_sheet("KPI budget", "Calc_budget_txt", "Budget", ["Plan across all months"], []))
     out.append(kpi_sheet("KPI variance", "Calc_var_txt", "Variance vs budget",
-                         ["Actual minus budget · net unfavorable ", field("Calc_adverse_txt")],
-                         ["Calc_adverse_txt"]))
+                         ["Net cost: expenses less revenue"], []))
     out.append(kpi_sheet("KPI variance pct", "Calc_var_pct_txt", "Variance % vs budget",
                          ["vs budget ", field("Calc_budget_txt")], ["Calc_budget_txt"]))
 
@@ -304,16 +324,18 @@ def worksheets() -> str:
                             "#475569", "Tableau Book", 10))
     out.append(sheet(
         "Monthly actual vs budget",
-        used=["month", "act", "Calc_flag_month", "Calc_actual_txt", "Calc_budget_txt", "Calc_var_txt",
+        used=["month", "Calc_actual", "Calc_budget", "Calc_flag_month", "Calc_actual_txt", "Calc_budget_txt", "Calc_var_txt",
               "Calc_adverse_txt"], mark="Bar",
-        encodings=(f"<color column='{ref('Calc_flag_month')}' /><text column='{ref('Calc_actual_txt')}' />"
+        encodings=(f"<color column='{ref('Calc_flag_month')}' /><lod column='{ref('Calc_budget')}' />"
+                   f"<text column='{ref('Calc_actual_txt')}' />"
                    f"<text column='{ref('Calc_var_txt')}' /><tooltip column='{ref('Calc_actual_txt')}' />"
                    f"<tooltip column='{ref('Calc_budget_txt')}' /><tooltip column='{ref('Calc_var_txt')}' />"
                    f"<tooltip column='{ref('Calc_adverse_txt')}' />"),
-        rows=ref("act"), cols=ref("month"), title="Monthly actual and variance to budget",
-        subtitle="Columns are actual spend; the accent marks months over budget · click a department below to filter",
+        rows=ref("Calc_actual"), cols=ref("month"), title="Monthly actual and variance to budget",
+        subtitle="Columns are actual spend, the line is budget; the accent marks months over budget",
         tooltip=month_tip, label=month_label(), palette=palette_xml("Calc_flag_month", True),
-        axis_hide=hide_axis("rows"), mark_style=MARK_BAR, cell_fmt=K_FMT))
+        axis_hide=hide_axis("rows"), mark_style=MARK_BAR, cell_fmt=K_FMT, label_fmt=MONTH_FMT,
+        reflines=budget_line()))
 
     dept_tip = tooltip(run(f"&lt;{ref('department')}&gt;", INK, "Tableau Semibold", 11), NL,
                        run(f"Unfavorable variance &lt;{ref('Calc_adverse_txt')}&gt;", "#475569", "Tableau Book", 10),
@@ -333,24 +355,23 @@ def worksheets() -> str:
         axis_hide=hide_axis("cols", "Calc_adverse"), mark_style=MARK_BAR, cell_fmt=""))
 
     acc_tip = tooltip(run(f"&lt;{ref('account')}&gt;", INK, "Tableau Semibold", 11), NL,
-                      run(f"Unfavorable variance &lt;{ref('Calc_adverse_txt')}&gt; (rank &lt;{ref('Calc_rank')}&gt;)",
+                      run(f"Unfavorable variance &lt;{ref('Calc_adverse_txt')}&gt;",
                           "#475569", "Tableau Book", 10), NL,
                       run(f"Actual &lt;{ref('Calc_actual_txt')}&gt; vs budget &lt;{ref('Calc_budget_txt')}&gt;",
                           MUTED, "Tableau Book", 9))
     out.append(sheet(
         "Top 10 accounts",
-        used=["account", "Calc_adverse", "Calc_rank", "Calc_flag_unfav", "Calc_adverse_txt", "Calc_actual_txt",
+        used=["account", "Calc_adverse", "tier", "Calc_flag_unfav", "Calc_adverse_txt", "Calc_actual_txt",
               "Calc_budget_txt"], mark="Bar",
         encodings=(f"<color column='{ref('Calc_flag_unfav')}' /><text column='{ref('Calc_adverse_txt')}' />"
-                   f"<tooltip column='{ref('Calc_rank')}' /><tooltip column='{ref('Calc_adverse_txt')}' />"
+                   f"<tooltip column='{ref('Calc_adverse_txt')}' />"
                    f"<tooltip column='{ref('Calc_actual_txt')}' /><tooltip column='{ref('Calc_budget_txt')}' />"),
         rows=ref("account"), cols=ref("Calc_adverse"), title="Top 10 accounts by unfavorable variance",
         subtitle="Accounts furthest on the wrong side of budget, across the selected departments",
         tooltip=acc_tip, label=bar_label("Calc_adverse_txt"), palette=palette_xml("Calc_flag_unfav", True),
-        filters=(f"<filter class='quantitative' column='{ref('Calc_rank')}' included-values='in-range'>"
-                 "<min>1</min><max>10</max></filter>"),
+        filters=top_filter(),
         sort=f"<sort class='computed' column='{ref('account')}' direction='DESC' using='{ref('Calc_adverse')}' />",
-        slices=f"<slices><column>{ref('Calc_rank')}</column></slices>",
+        slices=f"<slices><column>{ref('tier')}</column></slices>",
         axis_hide=hide_axis("cols", "Calc_adverse"), mark_style=MARK_BAR, cell_fmt=""))
     return "".join(out)
 
@@ -381,18 +402,18 @@ def dashboard() -> str:
     kw = (iw - 3 * OUTER) // 4               # 305
     y_head, h_head = OUTER, 52
     y_kpi, h_kpi = y_head + h_head + OUTER, 112
-    y_trend, h_trend = y_kpi + h_kpi + OUTER, 292
+    y_trend, h_trend = y_kpi + h_kpi + OUTER, 272
     y_low = y_trend + h_trend + OUTER
     h_low = H - OUTER - y_low
     w_dept = 640
     zones = [
-        f'<zone {zone_box(OUTER, y_head, 780, h_head)} id="2" type-v2="text">'
+        f'<zone {zone_box(OUTER, y_head, 640, h_head)} id="2" type-v2="text">'
         + formatted(lines(run("Budget vs Actual · Variance by Department", INK, "Tableau Bold", 20),
                           run("Actual against budget, by month, department and account · Click a department bar to filter",
                               MUTED, "Tableau Book", 9))) + PLAIN + "</zone>",
-        f'<zone {zone_box(OUTER + 800, y_head + 6, iw - 800, 24)} id="3" type-v2="text">'
+        f'<zone {zone_box(OUTER + 660, y_head + 6, iw - 660, 24)} id="3" type-v2="text">'
         + formatted(run("■ ", ACCENT, "Tableau Book", 11, 2),
-                    run("Unfavorable variance     ", INK, "Tableau Book", 9, 2),
+                    run("Unfavorable     ", INK, "Tableau Book", 9, 2),
                     run("■ ", LIGHT, "Tableau Book", 11, 2), run("Favorable", INK, "Tableau Book", 9, 2))
         + PLAIN + "</zone>",
     ]
@@ -493,7 +514,9 @@ def main() -> None:
     ET.fromstring(text.encode("utf-8"))  # must be well-formed before it is written
     OUT.write_text(text, encoding="utf-8")
     sample = ROOT / "examples" / "finance_variance" / "input" / "budget_actuals.csv"
-    result = twb_validate.validate(OUT, csv_dir=sample.parent)
+    work = ROOT / "work" / "recipe_data"  # the workbook reads the CSV plus the derived rank columns
+    derive.enrich(sample, work / sample.name, "variance", CONTRACT)
+    result = twb_validate.validate(OUT, csv_dir=work)
     print(f"wrote {OUT.relative_to(ROOT)}: {twb_validate.summary(result)}")
     if not result["ok"]:
         sys.exit(1)
