@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tableau Design Builder</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="topbar">
+    <span class="brand">Tableau Design Builder</span>
+    <ol class="steps" aria-label="Progress">
+      <li id="step-1" aria-current="step">1 Data</li>
+      <li id="step-2">2 Confirm</li>
+      <li id="step-3">3 Result</li>
+    </ol>
+  </header>
+
+  <main id="main">
+    <div id="live" class="sr-only" role="status" aria-live="polite"></div>
+
+    <!-- Screen 1: drop or pick a CSV -->
+    <section id="screen-drop" aria-labelledby="h-drop">
+      <h1 id="h-drop" tabindex="-1">Start with a CSV</h1>
+      <p class="lead">Drop the export you want to turn into a Tableau workbook. Your original file is never modified.</p>
+      <button type="button" id="dropzone" class="dropzone">
+        <span class="dz-title">Drop a CSV file here</span>
+        <span class="dz-sub">or press to choose a file</span>
+      </button>
+      <p id="drop-error" class="alert" role="alert" hidden></p>
+      <p id="drop-busy" class="busy" hidden><span class="spinner" aria-hidden="true"></span>Reading the file…</p>
+    </section>
+
+    <!-- Screen 2: confirm -->
+    <section id="screen-confirm" aria-labelledby="h-confirm" hidden>
+      <h1 id="h-confirm" tabindex="-1">Confirm the setup</h1>
+      <p id="file-line" class="lead"></p>
+
+      <div id="template-card" class="card" hidden>
+        <h2>Matched template</h2>
+        <p class="tpl-name"><strong id="tpl-name"></strong> <span id="tpl-usecase" class="muted"></span></p>
+        <p id="tpl-dashboard" class="muted"></p>
+        <h3>Why this template</h3>
+        <ul id="tpl-reasons" class="plain"></ul>
+        <div id="tpl-warnings-wrap" hidden>
+          <h3>Heads-up</h3>
+          <ul id="tpl-warnings" class="plain flagged"></ul>
+        </div>
+      </div>
+
+      <div id="nofit-card" class="card flagged-card" role="alert" hidden>
+        <h2>No template fits this file</h2>
+        <p id="nofit-reason"></p>
+        <p class="muted">Add the missing columns to the file, or pick a different file.</p>
+        <button type="button" id="btn-other-file" class="secondary">Choose another file</button>
+      </div>
+
+      <div id="confirm-body" hidden>
+        <div class="card">
+          <h2>Column mapping</h2>
+          <p class="muted">Matched columns are confirmed. Please check anything marked as needing confirmation.</p>
+          <ul id="roles" class="roles"></ul>
+        </div>
+
+        <form id="form" class="card" novalidate>
+          <h2>About this dashboard</h2>
+          <div class="field">
+            <label for="audience">Audience</label>
+            <input id="audience" type="text" autocomplete="off" placeholder="e.g. Controller and CFO">
+          </div>
+          <div class="field">
+            <label for="decision">Decision it supports</label>
+            <input id="decision" type="text" autocomplete="off" placeholder="e.g. Which cash items block the month-end close?">
+          </div>
+          <div class="field">
+            <label for="control">Control total <span class="muted">(optional)</span></label>
+            <input id="control" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 1250000.00">
+            <p class="hint" id="control-hint">Used to reconcile the dashboard total. Without one, the result is shown as not reconciled.</p>
+            <p class="alert inline" id="control-error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="outdir">Output folder</label>
+            <div class="row">
+              <input id="outdir" type="text" autocomplete="off">
+              <button type="button" id="btn-folder" class="secondary">Choose…</button>
+            </div>
+          </div>
+          <p id="build-error" class="alert" role="alert" hidden></p>
+          <div class="actions">
+            <button type="button" id="btn-back" class="secondary">Back</button>
+            <button type="submit" id="btn-build" class="primary" disabled>Build workbook</button>
+            <span id="build-status" class="busy" hidden><span class="spinner" aria-hidden="true"></span>Building and validating…</span>
+          </div>
+          <p id="build-why" class="hint"></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- Screen 3: result -->
+    <section id="screen-result" aria-labelledby="h-result" hidden>
+      <h1 id="h-result" tabindex="-1">Your workbook</h1>
+      <p id="result-path" class="lead"></p>
+
+      <div class="card" id="validation-card">
+        <h2>Validation</h2>
+        <p id="validation-summary"></p>
+        <ul id="validation-checks" class="plain"></ul>
+      </div>
+
+      <div class="card" id="recon-card">
+        <h2>Reconciliation</h2>
+        <p id="recon-status"></p>
+        <ul id="recon-detail" class="plain"></ul>
+      </div>
+
+      <div class="card" id="kpi-card" hidden>
+        <h2>Headline KPIs</h2>
+        <dl id="kpis" class="kpis"></dl>
+      </div>
+
+      <div class="card" id="warnings-card" hidden>
+        <h2>Warnings</h2>
+        <ul id="warnings" class="plain flagged"></ul>
+      </div>
+
+      <div class="card" id="preview-card" hidden>
+        <h2>Preview</h2>
+        <pre id="preview" tabindex="0"></pre>
+      </div>
+
+      <p id="result-error" class="alert" role="alert" hidden></p>
+      <div class="actions">
+        <button type="button" id="btn-open" class="primary">Open in Tableau</button>
+        <button type="button" id="btn-reveal" class="secondary">Show in Finder</button>
+        <button type="button" id="btn-again" class="secondary">Build another</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
