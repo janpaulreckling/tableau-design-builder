@@ -56,6 +56,10 @@ def target_hours(own: str | None, priority: str | None, by_priority: Mapping[str
     return table.get((priority or "").strip().lower(), float(default))
 
 
+class TimestampError(ValueError):
+    """A created_at / resolved_at value that is not one of the accepted formats (never silently misclassified)."""
+
+
 @dataclass(frozen=True)
 class Ticket:
     created: datetime | None
@@ -69,15 +73,20 @@ def classify(created_raw: str | None, resolved_raw: str | None, own_sla: str | N
              cfg: Mapping[str, Any], as_of: datetime | None) -> Ticket:
     """Per-ticket target, resolution hours and SLA status. `cfg` is the dataset contract."""
     created, resolved = parse_ts(created_raw), parse_ts(resolved_raw)
+    if created is None:
+        raise TimestampError(f"created_at '{(created_raw or '').strip()}' is not a date or timestamp "
+                             "such as 2026-03-31 14:05")
+    resolved_text = (resolved_raw or "").strip()
+    if resolved_text and resolved is None:
+        raise TimestampError(f"resolved_at '{resolved_text}' is not a date or timestamp "
+                             "such as 2026-03-31 14:05 (leave it blank for an open ticket)")
     target = target_hours(own_sla, priority, cfg.get("sla_hours_by_priority") or {},
                           float(cfg.get("default_sla_hours", 24)))
-    if created is not None and resolved is not None:
+    if resolved is not None:
         hours = round(max((resolved - created).total_seconds(), 0.0) / 3600, 2)
         return Ticket(created, hours, target, MET if hours <= target else BREACHED, False)
-    is_open = resolved is None
-    overdue = (created is not None and as_of is not None
-               and (as_of - created).total_seconds() / 3600 > target)
-    return Ticket(created, None, target, BREACHED if overdue else OPEN, is_open)
+    overdue = as_of is not None and (as_of - created).total_seconds() / 3600 > target
+    return Ticket(created, None, target, BREACHED if overdue else OPEN, True)
 
 
 def classify_rows(rows: Iterable[Mapping[str, str]], roles: Mapping[str, str], cfg: Mapping[str, Any]) -> list[Ticket]:

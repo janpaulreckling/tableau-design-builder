@@ -93,7 +93,9 @@ def enrich(src: Path, dest: Path, kind: str | None, cfg: dict[str, Any]) -> list
 
 
 def _fmt_num(x: float) -> str:
-    return f"{x:g}"
+    """Plain decimal, at most two places, no exponent: 12345.67, 1234567, 4."""
+    text = f"{round(x, 2):.2f}"
+    return text.rstrip("0").rstrip(".")
 
 
 def _write_ops(rows: list[dict[str, str]], dest: Path, cfg: dict[str, Any]) -> None:

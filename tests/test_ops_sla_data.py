@@ -104,6 +104,42 @@ def test_resolution_hours_are_rounded_to_two_decimals() -> None:
     assert _one("2026-03-01 09:00:00", "2026-03-01 09:20:00", "normal").resolution_hours == 0.33
 
 
+def test_unparseable_timestamps_raise_instead_of_misclassifying() -> None:
+    with pytest.raises(sla.TimestampError, match="resolved_at 'done'"):
+        _one("2026-03-01 09:00", "done")                       # not open, not silently Breached
+    with pytest.raises(sla.TimestampError, match="created_at 'yesterday'"):
+        _one("yesterday", "2026-03-01 09:00")                  # not silently Open with is_open=0
+    with pytest.raises(sla.TimestampError, match="created_at ''"):
+        _one("", "")
+
+
+@pytest.mark.parametrize("raw", ["2026-03-31", "2026-03-31 14:05", "2026-03-31 14:05:00",
+                                 "2026-03-31T14:05:00", "3/31/2026", "3/31/2026 14:05"])
+def test_all_six_formats_classify_end_to_end(raw: str) -> None:
+    open_t = _one(raw, "", "low", as_of="2026-04-30 00:00")
+    assert open_t.is_open and open_t.status == sla.BREACHED and open_t.created == sla.parse_ts(raw)
+    done = _one(raw, raw, "low")
+    assert not done.is_open and done.status == sla.MET and done.resolution_hours == 0.0
+
+
+def test_enrich_fails_loudly_on_a_bad_timestamp(tmp_path: Path) -> None:
+    src = tmp_path / "in.csv"
+    src.write_text("ticket_id,created_at,resolved_at\nA,2026-03-01 09:00,soon\n")
+    with pytest.raises(sla.TimestampError):
+        derive.enrich(src, tmp_path / "out.csv", "ops", CFG)
+
+
+def test_numbers_in_the_csv_copy_are_plain_decimals(tmp_path: Path) -> None:
+    assert derive._fmt_num(4.0) == "4" and derive._fmt_num(12345.678) == "12345.68"
+    assert derive._fmt_num(1234567.0) == "1234567" and derive._fmt_num(0.333) == "0.33"
+    assert derive._fmt_num(2.5) == "2.5"
+    src = tmp_path / "in.csv"
+    src.write_text("ticket_id,created_at,resolved_at,sla_hours\nA,2026-01-01,2026-03-01,5000000\n")
+    derive.enrich(src, tmp_path / "out.csv", "ops", CFG)
+    row = next(csv.DictReader((tmp_path / "out.csv").open(newline="", encoding="utf-8")))
+    assert row["sla_target_hours"] == "5000000" and "e" not in row["resolution_hours"]
+
+
 # --- sample -------------------------------------------------------------------------------------
 
 def test_sample_is_shaped_as_specified() -> None:
