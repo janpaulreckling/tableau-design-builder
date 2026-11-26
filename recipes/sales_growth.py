@@ -14,7 +14,6 @@ actions, CDATA viz-in-tooltip) are the ones templates/finance_close.twb already 
 
 from __future__ import annotations
 
-import re
 import sys
 from pathlib import Path
 from xml.etree import ElementTree as ET
@@ -25,15 +24,33 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
 from tdb import derive, fmt, twb_validate  # noqa: E402
+from tdb.twb_kit import (  # noqa: E402
+    ACCENT,
+    CANVAS,
+    CARD_STYLE,
+    INK,
+    MARK_BAR,
+    MUTED,
+    NL,
+    OUTER,
+    PLAIN,
+    SLATE,
+    H,
+    Kit,
+    U,
+    W,
+    assemble,
+    esc,
+    formatted,
+    lines,
+    run,
+    tooltip,
+    zone_box,
+)
 
 OUT = ROOT / "templates" / "sales_growth.twb"
 DS, DS_CAPTION = "federated.sales", "sales_orders"
 DASH = "Sales growth dashboard"
-W, H, U = 1280, 860, 100000
-OUTER, PAD = 12, 16
-INK, MUTED, BORDER, CANVAS, CARD = "#0F172A", "#64748B", "#E5E7EB", "#F4F6F9", "#FFFFFF"
-ACCENT, SLATE = "#D9531E", "#64748B"  # the one accent; muted slate for everything else
-NL = "<run>Æ&#10;</run>"  # Tableau's line break between text runs
 
 CSV_COLUMNS = [("order_id", "string"), ("order_date", "date"), ("product", "string"), ("category", "string"),
                ("region", "string"), ("revenue_usd", "real"), ("cost_usd", "real"), ("units", "integer"),
@@ -55,11 +72,6 @@ BASE = {
 }
 
 
-def esc(s: str) -> str:
-    return (s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-            .replace("'", "&apos;").replace('"', "&quot;"))
-
-
 def money(e: str) -> str:
     """Tableau string expression: $1.23M / $525.2K / $850 (shared rule, src/tdb/fmt.py)."""
     return fmt.tableau_money(e)
@@ -70,12 +82,11 @@ PRIOR = "DATETRUNC('month',[order_date]) = DATEADD('month',-1,[Calc_latest_m])"
 PCT = 'p0.0%'
 
 # calculated fields: name -> dict(caption, datatype, role, type, formula, fmt, tc)
-CALCS: dict[str, dict[str, object]] = {}
-
-
-def calc(name: str, caption: str, datatype: str, role: str, type_: str, formula: str, fmt: str = "",
-         tc: bool = False) -> None:
-    CALCS[name] = dict(caption=caption, datatype=datatype, role=role, type=type_, formula=formula, fmt=fmt, tc=tc)
+K = Kit(DS, DS_CAPTION, BASE)
+CALCS = K.calcs
+calc, inst, ref, field, deps_of = K.calc, K.inst, K.ref, K.field, K.deps_of
+column_xml, instance_xml, palette_xml = K.column_xml, K.instance_xml, K.palette_xml
+sheet, kpi_sheet, bar_label = K.sheet, K.kpi_sheet, K.bar_label
 
 
 calc("Number of Records", "Order rows", "integer", "measure", "quantitative", "1")
@@ -122,7 +133,7 @@ calc("Calc_top_flag", "Top 3 flag", "string", "measure", "nominal",
 # Rank and top-N come from the CSV (product_tier, written by src/tdb/derive.py), not from table calculations.
 
 # fixed instances of base columns
-INST_BASE = {
+INST_BASE = K.inst_base = {
     "rev": ("revenue_usd", "Sum", "sum:revenue_usd:qk", "quantitative"),
     "product": ("product", "None", "none:product:nk", "nominal"),
     "tier": ("product_tier", "None", "none:product_tier:nk", "nominal"),
@@ -132,160 +143,23 @@ INST_BASE = {
 }
 
 
-def inst(key: str) -> tuple[str, str, str, str]:
-    """(column, derivation, instance name, type) for a base key or a calculated field name."""
-    if key in INST_BASE:
-        return INST_BASE[key]
-    c = CALCS[key]
-    if c["role"] == "dimension":
-        return key, "None", f"none:{key}:nk", "nominal"
-    return key, "User", f"usr:{key}:{'qk' if c['type'] == 'quantitative' else 'nk'}", str(c["type"])
-
-
-def ref(key: str) -> str:
-    return f"[{DS}].[{inst(key)[2]}]"
-
-
-def deps_of(columns: set[str]) -> list[str]:
-    """Every base/calculated column the given columns need, dependencies included, in a stable order."""
-    seen: list[str] = []
-
-    def visit(name: str) -> None:
-        if name in seen:
-            return
-        seen.append(name)
-        if name in CALCS:
-            for m in re.findall(r"\[([^\]]+)\]", str(CALCS[name]["formula"])):
-                if m in CALCS or m in BASE:
-                    visit(m)
-
-    for c in sorted(columns):
-        visit(c)
-    return [n for n in [*BASE, *CALCS] if n in seen]
-
-
-def column_xml(name: str) -> str:
-    if name in CALCS:
-        c = CALCS[name]
-        fmt = f" default-format='{esc(str(c['fmt']))}'" if c["fmt"] else ""
-        tc = "<table-calc ordering-type='Rows' />" if c["tc"] else ""
-        return (f"<column caption='{esc(str(c['caption']))}' datatype='{c['datatype']}' name='[{name}]' "
-                f"role='{c['role']}' type='{c['type']}'{fmt}>"
-                f"<calculation class='tableau' formula='{esc(str(c['formula']))}'>{tc}</calculation></column>")
-    dt, role, typ, cap, fmt = BASE[name]
-    f = f" default-format='{esc(fmt)}'" if fmt else ""
-    return f"<column caption='{esc(cap)}' datatype='{dt}' name='[{name}]' role='{role}' type='{typ}'{f} />"
-
-
-def instance_xml(key: str) -> str:
-    col, der, name, typ = inst(key)
-    return f"<column-instance column='[{col}]' derivation='{der}' name='[{name}]' pivot='key' type='{typ}' />"
-
-
 # ---- text runs ----------------------------------------------------------------------------------------
-
-def run(text: str, color: str, font: str, size: int, align: int | None = None) -> str:
-    a = f" fontalignment='{align}'" if align is not None else ""
-    return f"<run fontcolor='{color}' fontname='{font}' fontsize='{size}'{a}>{text}</run>"
-
-
-def field(key: str) -> str:
-    return f"&lt;{ref(key)}&gt;"
-
-
-def formatted(*parts: str) -> str:
-    return "<formatted-text>" + "".join(parts) + "</formatted-text>"
-
-
-def lines(*runs: str) -> str:
-    return NL.join(runs)
 
 
 # ---- worksheets ---------------------------------------------------------------------------------------
 
-PALETTES = {
+PALETTES = K.palettes = {
     "Calc_flag_latest": [("Latest month", ACCENT), ("Earlier months", SLATE)],
     "Calc_top_flag": [("Top 3", ACCENT), ("Other top 10", SLATE)],
     "Calc_one": [("Revenue", SLATE)],
 }
 
 
-def palette_xml(key: str, qualified: bool) -> str:
-    f = ref(key) if qualified else f"[{inst(key)[2]}]"
-    maps = "".join(f"<map to='{c}'><bucket>&quot;{esc(v)}&quot;</bucket></map>" for v, c in PALETTES[key])
-    return f"<encoding attr='color' field='{f}' type='palette'>{maps}</encoding>"
-
-
-CHART_STYLE = ("<style-rule element='cell'><format attr='font-family' value='Tableau Book' />"
-               "<format attr='font-size' value='10' /><format attr='color' value='#475569' />{cellfmt}</style-rule>"
-               "<style-rule element='header'><format attr='border-style' value='none' /></style-rule>"
-               "<style-rule element='label'><format attr='font-family' value='Tableau Book' />"
-               "<format attr='font-size' value='10' /><format attr='color' value='#475569' />{labelfmt}</style-rule>"
-               "<style-rule element='gridline'><format attr='line-visibility' value='off' /></style-rule>"
-               "<style-rule element='table-div'><format attr='line-visibility' scope='rows' value='off' />"
-               "<format attr='line-visibility' scope='cols' value='off' /></style-rule>"
-               "<style-rule element='worksheet'><format attr='display-field-labels' scope='rows' value='false' />"
-               "<format attr='display-field-labels' scope='cols' value='false' /></style-rule>")
-
-
-def sheet(name: str, *, used: list[str], mark: str, encodings: str, rows: str = "", cols: str = "",
-          title: str = "", subtitle: str = "", tooltip: str = "", label: str = "", palette: str = "",
-          filters: str = "", sort: str = "", slices: str = "", axis_hide: str = "", mark_style: str = "",
-          table_bg: str = "", cell_fmt: str = "", label_fmt: str = "") -> str:
-    """One <worksheet>. `used` = column keys the sheet uses (base keys or calculated names)."""
-    columns = {inst(k)[0] for k in used}
-    dep = "".join(column_xml(n) for n in deps_of(columns)) + "".join(instance_xml(k) for k in used)
-    head = ""
-    if title:
-        head = ("<layout-options><title><formatted-text>" + run(esc(title), INK, "Tableau Semibold", 13)
-                + (NL + run(esc(subtitle), MUTED, "Tableau Book", 9) if subtitle else "")
-                + "</formatted-text></title></layout-options>")
-    style = ""
-    if table_bg:
-        style = f"<style><style-rule element='table'><format attr='background-color' value='{table_bg}' /></style-rule></style>"
-    elif mark != "Text":
-        pal = f"<style-rule element='mark'>{palette}</style-rule>" if palette else ""
-        style = ("<style>" + pal + axis_hide + CHART_STYLE.format(cellfmt=cell_fmt, labelfmt=label_fmt) + "</style>")
-    return (
-        f"    <worksheet name='{esc(name)}'>\n      {head}\n      <table>\n        <view>\n"
-        f"          <datasources><datasource caption='{DS_CAPTION}' name='{DS}' /></datasources>\n"
-        f"          <datasource-dependencies datasource='{DS}'>{dep}</datasource-dependencies>\n"
-        f"          {filters}{sort}{slices}<aggregation value='true' />\n        </view>\n        {style}\n"
-        "        <panes>\n          <pane selection-relaxation-option='selection-relaxation-allow'>\n"
-        f"            <view><breakdown value='auto' /></view>\n            <mark class='{mark}' />\n"
-        f"            <encodings>{encodings}</encodings>{tooltip}{label}\n"
-        f"            <style><style-rule element='mark'>{mark_style}</style-rule></style>\n"
-        f"          </pane>\n        </panes>\n        <rows>{rows}</rows>\n        <cols>{cols}</cols>\n"
-        "      </table>\n    </worksheet>\n")
-
-
-def kpi_sheet(name: str, value: str, label: str, context: list[str], extra: list[str]) -> str:
-    keys = [value, *extra]
-    enc = "".join(f"<text column='{ref(k)}' />" for k in keys)
-    lab = ("<customized-label>" + formatted(
-        lines(run(field(value), INK, "Tableau Bold", 26), run(esc(label), INK, "Tableau Semibold", 10),
-              run("".join(context), MUTED, "Tableau Book", 9))) + "</customized-label>")
-    return sheet(name, used=keys, mark="Text", encodings=enc, label=lab, table_bg="#ffffff",
-                 mark_style="<format attr='mark-labels-show' value='true' />"
-                            "<format attr='mark-labels-cull' value='false' /><format attr='mark-labels-mode' value='all' /><format attr='text-align' value='left' />")
-
-
-def bar_label(key: str, size: int = 10) -> str:
-    return "<customized-label>" + formatted(run(field(key), INK, "Tableau Book", size)) + "</customized-label>"
-
-
-def tooltip(*parts: str) -> str:
-    return "<customized-tooltip>" + formatted(*parts) + "</customized-tooltip>"
-
-
 def hide_axis(scope: str) -> str:
-    return (f"<style-rule element='axis'><format attr='display' class='0' field='{ref('rev')}' "
-            f"scope='{scope}' value='false' /></style-rule>")
+    return K.hide_axis(scope, "rev")
 
 
 K_FMT = f"<format attr='text-format' field='{ref('rev')}' value='{esc(USD_K)}' />"
-MARK_BAR = ("<format attr='mark-labels-show' value='true' /><format attr='mark-labels-cull' value='false' /><format attr='mark-labels-mode' value='all' />"
-            "<format attr='size' value='0.85' />")
 
 
 def top_filter() -> str:
@@ -300,7 +174,7 @@ def top_filter() -> str:
 
 # 'Sep 25' instead of 'September 2025' (custom date formats start with '*', cf. '*m/d/yyyy' on a month-truncated
 # field in Tableau's Superstore sample; discrete headers take it in the label rule)
-MONTH_FMT = f"<format attr='text-format' field='{ref('month')}' value='*mmm yy' />"
+MONTH_FMT = K.month_fmt()
 
 
 def worksheets() -> str:
@@ -368,18 +242,6 @@ HIDDEN = ["Tooltip_Product_Trend"]
 
 
 # ---- dashboard ----------------------------------------------------------------------------------------
-
-def zone_box(x: int, y: int, w: int, h: int) -> str:
-    """px -> Tableau's 0..100000 grid, rounding the edges (not the sizes) so neighbours never overlap."""
-    x0, y0, x1, y1 = (round(x * U / W), round(y * U / H), round((x + w) * U / W), round((y + h) * U / H))
-    return f'x="{x0}" y="{y0}" w="{x1 - x0}" h="{y1 - y0}"'
-
-
-PLAIN = ("<zone-style><format attr='border-style' value='none' /><format attr='margin' value='0' />"
-         "<format attr='padding' value='0' /></zone-style>")
-CARD_STYLE = (f"<zone-style><format attr='border-color' value='{BORDER}' /><format attr='border-style' value='solid' />"
-              f"<format attr='border-width' value='1' /><format attr='margin' value='0' />"
-              f"<format attr='padding' value='{PAD}' /><format attr='background-color' value='{CARD}' /></zone-style>")
 
 
 def dashboard() -> str:
@@ -469,31 +331,8 @@ def datasource() -> str:
         f"      <style><style-rule element='mark'>{pal}</style-rule></style>\n    </datasource>\n")
 
 
-HEADER = """<?xml version='1.0' encoding='utf-8' ?>
-<workbook original-version='18.1' source-build='2026.2.2 (20262.26.0819.2015)' source-platform='mac' version='18.1' xmlns:user='http://www.tableausoftware.com/xml/user'>
-  <document-format-change-manifest>
-    <AnimationOnByDefault />
-    <BasicButtonObject />
-    <BasicButtonObjectTextSupport />
-    <CollapsiblePane />
-    <MarkAnimation />
-    <SetMembershipControl />
-    <VizInTooltipHideWorksheet />
-    <WindowsPersistSimpleIdentifiers />
-    <WorksheetBackgroundTransparency />
-    <ZoneVisibilityControl />
-  </document-format-change-manifest>
-  <preferences>
-    <preference name='ui.encoding.shelf.height' value='24' />
-    <preference name='ui.shelf.height' value='26' />
-  </preferences>
-"""
-
-
 def build() -> str:
-    return (HEADER + "  <datasources>\n" + datasource() + "  </datasources>\n  <actions>\n" + actions()
-            + "  </actions>\n  <worksheets>\n" + worksheets() + "  </worksheets>\n  <dashboards>\n"
-            + dashboard() + "  </dashboards>\n" + windows() + "</workbook>\n")
+    return assemble(datasource(), actions(), worksheets(), dashboard(), windows())
 
 
 def main() -> None:
