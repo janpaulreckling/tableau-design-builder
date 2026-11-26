@@ -145,3 +145,24 @@ The accent marks what got worse than the prior year only: the three months and t
 and operating cost lines whose share of revenue went up (none in the sample: COGS fell, interest and tax never take the
 accent). Opened in Tableau Desktop 2026.2 on 2026-11-26: it renders as generated (`docs/screenshots/pnl_margin.png`);
 the filter actions still need a manual click-through.
+
+## `saas_retention/`: subscription retention review (synthetic data)
+
+**Business question:** is recurring revenue growing on its own customer base, which segments leak, and which customers
+took the most MRR away?
+
+**Data:** 10,806 synthetic MRR rows (`scripts/make_saas_sample.py`, fixed seed): one row per paying customer and month
+over 24 months (Nov 2024 - Oct 2026) for four segments (Enterprise, Mid-Market, SMB, Education), with a few add-on lines
+exported as a second row and customers who leave and come back. An SMB price change (Mar 2026) and Education summer
+non-renewals (Jul 2026) make net new MRR negative in those two months; Enterprise and Mid-Market retain more than 100%
+of their revenue, SMB and Education far less. No real company data.
+
+| File | What it is |
+|---|---|
+| `input/mrr_by_customer.csv` | One row per customer and month: customer ID, name, segment, month, MRR |
+| `output/tableau/saas_retention.twb` | The generated workbook from the `saas_retention` template; reads `mrr_by_customer.csv` (the customer-month table with the derived MRR columns) from the same folder |
+| `output/tableau/handoff.md` | Why this template, design rationale, validation result and the verification checklist |
+| `output/verification.json` | Metrics recomputed from the CSV: $2.57M ending MRR, +$50.4K net new MRR, 104.1% NRR (GRR 86.9%), 0.6% logo churn |
+
+The accent marks what needs a retention play only: the two months with a net MRR loss, the two segments below 100% NRR
+and, among the ten customers with the largest net loss, those who left. Not yet opened in Tableau Desktop.

@@ -1,0 +1,13 @@
+title: Subscription retention review
+audience: CRO, CFO and customer success leads reviewing recurring revenue before the monthly business review
+primary_decision: Which segments and customers need a retention play this quarter?
+context: >
+  Reviewed monthly from the billing system's MRR export (one row per customer and month). Leadership wants ending
+  MRR and net new MRR against last month, net revenue retention of the customers paying a year ago (with gross
+  retention next to it), the share of customers lost last month, the months that lost more MRR than they won, the
+  segments below 100% retention, and the customers whose downgrades or cancellations cost the most.
+wants:
+  - MRR trend with net new MRR
+  - net revenue retention by segment
+  - customers with the largest MRR loss
+display: {width: 1280, height: 860, medium: desktop}

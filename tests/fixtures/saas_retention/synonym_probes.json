@@ -1,0 +1,62 @@
+{
+ "ar_aging|customer": {
+  "account_name": "account_name",
+  "client": "client",
+  "customer": "customer",
+  "customer_id": "customer_id",
+  "customer_name": "customer_name"
+ },
+ "ar_aging|invoice_date": {
+  "date": "date"
+ },
+ "finance_close|cash_date": {
+  "date": "date"
+ },
+ "finance_close|customer": {
+  "account_name": "account_name",
+  "client": "client",
+  "customer": "customer",
+  "customer_name": "customer_name"
+ },
+ "finance_close|match_tier": {
+  "tier": "tier"
+ },
+ "finance_variance|account": {
+  "account": "account",
+  "account_name": "account_name"
+ },
+ "finance_variance|budget_usd": {
+  "plan": "plan"
+ },
+ "finance_variance|period": {
+  "date": "date",
+  "month": "month",
+  "month_start": "month_start",
+  "period": "period"
+ },
+ "ops_sla|category": {
+  "segment": "segment"
+ },
+ "ops_sla|created_at": {
+  "date": "date"
+ },
+ "pnl_margin|line_item": {
+  "account": "account",
+  "account_name": "account_name"
+ },
+ "pnl_margin|period": {
+  "date": "date",
+  "month": "month",
+  "month_start": "month_start",
+  "period": "period"
+ },
+ "pnl_margin|segment": {
+  "segment": "segment"
+ },
+ "sales_growth|category": {
+  "segment": "segment"
+ },
+ "sales_growth|order_date": {
+  "date": "date"
+ }
+}

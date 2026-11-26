@@ -475,7 +475,7 @@ def _derive_subscriptions_metrics(vd: VerifiedData, cfg: dict[str, Any]) -> None
     book = m["book"]
     vd.warnings.extend(book.warnings)
     notes = {"nrr": book.nrr_note + (f"; GRR {fmt_value(m['grr'], 'pct')}" if m["grr"] is not None else ""),
-             "logo_churn": f"{m['churned']} of {m['paying_before']:,} customers in {pnl.label(book.latest)}"
+             "logo_churn": f"{m['churned']} of {m['paying_before']} customers in {pnl.label(book.latest)}"
              if book.latest else ""}
     for key, spec in cfg["metrics"].items():
         d = spec["derive"]

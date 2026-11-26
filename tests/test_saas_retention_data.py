@@ -140,6 +140,8 @@ def test_enrich_writes_the_customer_month_table_the_workbook_aggregates(tmp_path
     top = {r["customer_id"]: r["lost_kind"] for r in rows if r["lost_tier"] == "Top 10"}
     assert len(top) == 10 and set(top.values()) <= {"Churned", "Contracted"}
     assert {r["window_label"] for r in rows} == {"Nov 25 - Oct 26"}
+    assert {r["month"][:7] for r in rows if r["months_back"] == "0"} == {"2026-10"}
+    assert {r["month"][:7] for r in rows if r["months_back"] == "1"} == {"2026-09"}
     assert len({(r["customer_id"], r["month"]) for r in rows}) == len(rows)  # one row per customer-month
     header = list(rows[0])
     assert len(header) == len(set(header))

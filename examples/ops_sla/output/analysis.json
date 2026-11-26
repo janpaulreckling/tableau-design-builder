@@ -150,6 +150,17 @@
     "optional_total": 5
    },
    {
+    "name": "saas_retention",
+    "missing_required": [
+     "customer_id",
+     "month",
+     "mrr"
+    ],
+    "matched_required": [],
+    "matched_optional": [],
+    "optional_total": 2
+   },
+   {
     "name": "finance_variance",
     "missing_required": [
      "period",
@@ -206,5 +217,5 @@
    }
   ]
  },
- "workbook_data": "work/jobs/20261126-135436-eae1/workbook_data"
+ "workbook_data": "work/jobs/20261126-170448-5657/workbook_data"
 }

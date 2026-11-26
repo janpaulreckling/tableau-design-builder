@@ -43,10 +43,10 @@ PNL_DERIVED = ["category_norm", "amount_norm", "comp_period", "month_key", "mont
                "window_label"]
 
 SAAS_RAW_ROLES = ["id", "customer", "segment", "date", "amount"]
-SAAS_DERIVED = ["month_label", "month_order", "prev_mrr", "movement", "movement_order", "new_mrr", "reactivation_mrr",
-                "expansion_mrr", "contraction_mrr", "churn_mrr", "net_new_mrr", "in_window", "is_latest", "nrr_base",
-                "nrr_end", "grr_end", "logo_start", "logo_churned", "lost_mrr", "lost_rank", "lost_tier", "lost_kind",
-                "window_label", "nrr_note", "row_type"]
+SAAS_DERIVED = ["month_label", "month_order", "months_back", "prev_mrr", "movement", "movement_order", "new_mrr",
+                "reactivation_mrr", "expansion_mrr", "contraction_mrr", "churn_mrr", "net_new_mrr", "in_window",
+                "is_latest", "nrr_base", "nrr_end", "grr_end", "logo_start", "logo_churned", "lost_mrr", "lost_rank",
+                "lost_tier", "lost_kind", "window_label", "nrr_note", "row_type"]
 
 
 # columns each kind adds to the workbook's CSV copy; one entry per kind in data.KINDS (a test checks this)
@@ -223,7 +223,7 @@ def _write_subscriptions(rows: list[dict[str, str]], dest: Path, cfg: dict[str, 
             rank = ranks.get(r.customer_id)
             raw: list[object] = [r.customer_id, r.name, r.segment, f"{r.month}-01", _fmt_num(r.mrr)]
             w.writerow(raw + [
-                pnl.label(r.month), order[r.month], _fmt_num(r.prev_mrr), r.movement,
+                pnl.label(r.month), order[r.month], len(b.months) - order[r.month], _fmt_num(r.prev_mrr), r.movement,
                 saas.MOVEMENTS.index(r.movement) + 1 if r.movement in saas.MOVEMENTS else "",
                 *[_fmt_num(r.amount(m)) for m in saas.MOVEMENTS], _fmt_num(r.net_new),
                 int(r.month in window), int(latest),

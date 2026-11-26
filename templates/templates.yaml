@@ -168,3 +168,30 @@ templates:
         - "Gross margin equals (revenue_amt - cogs_amt) / revenue_amt summed over the Current rows; the change in bps compares it with the Prior rows."
         - "Budget or Forecast rows (comp_period blank) change no number on the dashboard."
         - "Clicking a segment re-colours the months by that segment's margin vs its own prior year and leaves the four KPI cards unchanged."
+  saas_retention:
+    file: saas_retention.twb
+    use_case: Subscription revenue retention (MRR growth, net revenue retention, churn, customers with the largest MRR loss)
+    audience: CRO, CFO, customer success leads
+    dashboard: Subscription retention dashboard
+    data_file: mrr_by_customer.csv
+    contract: mrr_by_customer.yaml   # MRR rules: customer-month grain, movements, NRR cohort, logo churn, net lost MRR
+    kpis: [ending MRR vs last month, net new MRR vs last month, net revenue retention (12 months) with GRR, logo churn (latest month)]
+    required: [customer_id, month, mrr]
+    optional: [customer_name, segment]
+    design:
+      layout: header, four KPI cards, full-width MRR by month labelled with net new MRR, then net revenue retention by segment and the ten customers with the largest MRR loss (F-pattern)
+      palette: muted slate; burnt orange #D9531E is the only accent and marks what needs a retention play (a month with a net MRR loss, a segment below 100% NRR, a customer who left)
+      source: recipes/saas_retention.py (generated from scratch; regenerate with that recipe)
+      rationale:
+        why: "The data is MRR per customer and month, so the question is whether recurring revenue grows on its own base: how much MRR was added or lost last month, how much of a year-old customer base is still paying (and expanding), which segments leak, and which customers took the most revenue away."
+        charts:
+          - "KPI cards: ending MRR (growth vs last month), net new MRR (dollar change vs last month), net revenue retention of the customers paying 12 months ago with gross revenue retention next to it, and logo churn of the latest month with its counts."
+          - "MRR by month as columns on a zero baseline for the 12-month window, each labelled with its net new MRR (new + reactivation + expansion - contraction - churn), so growth and its direction read in one view."
+          - "Net revenue retention by segment and the ten customers with the largest net MRR loss as horizontal bars on a common zero baseline. Retention is a ratio of sums (MRR now / MRR then of the same customers), never an average of customer percentages."
+        colour: "One accent (#D9531E) on muted slate, only for what needs a retention play: months whose net new MRR is negative, segments below 100% net revenue retention, customers who left (customers who only downgraded stay grey). There is no red/green. The month and segment flags compare aggregates in the view, so they follow the filter actions."
+        interaction: "Clicking a segment filters the months and the customer list to that segment; clicking a customer filters the months to that customer's MRR history (dashboard filter actions). The ten customers are ranked on the whole file, so a segment shows those of the ten that belong to it. The KPI cards always show the full file."
+      verify:
+        - "Ending MRR equals the sum of mrr over the rows with months_back 0; the delta compares it with months_back 1."
+        - "Net revenue retention equals the sum of nrr_end divided by the sum of nrr_base; GRR uses grr_end."
+        - "MRR by month shows 12 columns (in_window 1); Mar 26 and Jul 26 take the accent in the sample."
+        - "Clicking a segment re-colours the months by that segment's own net new MRR and leaves the four KPI cards unchanged."

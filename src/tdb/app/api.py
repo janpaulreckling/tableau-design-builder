@@ -110,6 +110,17 @@ KIND_SYNONYMS: dict[str, dict[str, list[str]]] = {
     "pnl": {"amount_usd": ["amount", "net_amount", "balance", "value", "amount_lc", "net_value", "ytd_amount"],
             "category": ["class", "type", "account_type", "account_class", "account_category", "pnl_type",
                          "line_type", "category_name", "fs_category"]},
+    # saas_retention (MRR by customer and month): every MRR header is scoped here, so no older template can take
+    # one; mrr has no generic synonym ('amount', 'revenue'), so a sales or P&L file never qualifies as MRR
+    "subscriptions": {
+        "customer_id": ["account_id", "client_id", "subscriber_id", "company_id", "cust_id", "customer_number",
+                        "customer_key", "account_number"],
+        "customer_name": ["customer", "account_name", "company", "company_name", "client", "client_name", "account"],
+        "segment": ["plan", "plan_name", "tier", "subscription_plan", "customer_segment", "package", "pricing_plan"],
+        "month": ["period", "date", "billing_month", "invoice_month", "month_start", "snapshot_month",
+                  "revenue_month", "billing_period"],
+        "mrr": ["monthly_recurring_revenue", "mrr_usd", "recurring_revenue", "subscription_revenue", "mrr_amount",
+                "monthly_mrr", "current_mrr"]},
 }
 
 
@@ -439,7 +450,10 @@ class Api:
             except ValueError as exc:
                 raise _UserError(f"The control total '{ct}' is not a number.") from exc
 
-        # roles: {role: user header}; the template (and so the contract) is the one the roles belong to
+        # roles: {role: user header}; the template (and so the contract) is the one the roles belong to: first the
+        # templates that know every role sent (role names like id, date, amount are shared, so a template whose
+        # required roles are all generic would otherwise take a file that lacks one role of its own template),
+        # then the one missing the fewest required roles
         override = str(form["template"]) if form.get("template") else None
         if override and override not in TL.load_manifest():
             raise _UserError(f"Unknown template '{override}'; available: {', '.join(sorted(TL.load_manifest()))}.")
@@ -451,7 +465,7 @@ class Api:
             req = _required_columns(name)
             lacking = [r for r, col in c["roles"].items() if col in req and not roles.get(r)]
             foreign = [r for r in roles if r not in c["roles"]]
-            ranked.append((len(lacking), len(foreign), idx, name, c, req))
+            ranked.append((len(foreign), len(lacking), idx, name, c, req))
         _, _, _, tname, contract, required = min(ranked, key=lambda t: t[:3])
         mapping: dict[str, str] = {}  # template column -> user header
         for role, col in contract["roles"].items():

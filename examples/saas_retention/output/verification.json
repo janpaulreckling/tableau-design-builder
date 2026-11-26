@@ -1,0 +1,16 @@
+{
+ "ok": true,
+ "problems": [],
+ "metrics": {
+  "ending_mrr": 2571700.0,
+  "net_new_mrr": 50420.0,
+  "nrr": 1.041103575399966,
+  "logo_churn": 0.005859375
+ },
+ "reconciliation": {
+  "status": "not_reconciled",
+  "detail": [
+   "No control total was provided, so the ending MRR was not reconciled to an outside number."
+  ]
+ }
+}
