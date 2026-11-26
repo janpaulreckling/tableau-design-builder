@@ -39,7 +39,7 @@ itself saved.
    - Tableau Public rules,
    - the validator against deliberately broken workbooks.
 2. **Headless workbook validator** (`src/tdb/twb_validate.py`): well-formed XML, valid datatypes, balanced
-   formulas, every field present in the CSV, no overlapping zones, nothing outside the canvas, no dropdown filters, no static colour overriding a palette.
+   formulas, every field present in the CSV and declared per worksheet, KPI cards outside every filter action, no overlapping zones, nothing outside the canvas, no dropdown filters, no static colour overriding a palette.
 3. **Reconciliation:** every build sums the amount column and ties it to a control total the analyst enters
    (verified / not reconciled / failed).
 4. **Manual check in Tableau Desktop:** every template was opened in Tableau Desktop.

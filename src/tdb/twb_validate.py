@@ -2,7 +2,8 @@
 
 Checks what makes a workbook fail to open or open broken in Tableau Desktop:
 XML well-formedness, Tableau datatypes, fields that exist in the CSV the workbook reads,
-balanced calculated-field formulas, and dashboard zone geometry (unique ids, real sheets,
+balanced calculated-field formulas, fields declared per worksheet, KPI cards outside every filter
+action, and dashboard zone geometry (unique ids, real sheets,
 inside the canvas, no overlaps). A check passes only when it is exactly True; a failing check
 carries the list of problems. Rendering itself still needs Tableau Desktop.
 """
@@ -18,6 +19,7 @@ from xml.etree import ElementTree as ET
 from . import twb_build
 
 TYPES = {"integer", "real", "string", "date", "datetime", "boolean"}
+BUILTIN_FIELDS = {"Multiple Values"}  # Tableau's own text field for Measure Values; never declared (Desktop-saved)
 INFO_KEYS = ("floating_zones", "canvas_px", "no_hidden_zones")  # informational, not pass/fail
 
 
@@ -73,6 +75,35 @@ def validate(twb: Path, csv_dir: Path | None = None, portable: bool = False) -> 
                    for f in sr.findall("format")):
                 overrides.append(str(ws.get("name")))
     checks["no_static_colour_override"] = sorted(set(overrides)) or True
+
+    # every field a worksheet uses must be declared in its <datasource-dependencies>, or Desktop renders it empty
+    undeclared: list[str] = []
+    for ws in root.iter("worksheet"):
+        view = ws.find("table/view")
+        if view is None:
+            continue
+        declared = {c.get("name", "").strip("[]") for dep in view.findall("datasource-dependencies")
+                    for c in (*dep.findall("column"), *dep.findall("column-instance"))}
+        body = re.sub(r"<datasource-dependencies.*?</datasource-dependencies>", "",
+                      ET.tostring(ws, encoding="unicode"), flags=re.S)
+        refs = {u for u in re.findall(r"\[federated\.[^\]]+\]\.\[([^\]]+)\]", body)
+                if not u.startswith(":") and u not in BUILTIN_FIELDS}
+        undeclared += [f"{ws.get('name')}: {u}" for u in sorted(refs - declared)]
+    checks["fields_declared"] = undeclared or True
+
+    # brushing & linking: a filter action never starts on a KPI card and never filters one (the headline stays stable)
+    kpis = {str(ws.get("name")) for ws in root.iter("worksheet") if str(ws.get("name")).startswith("KPI ")}
+    kpi_filtered: list[str] = []
+    for act in root.iter("action"):
+        cmd, src = act.find("command"), act.find("source")
+        if cmd is None or cmd.get("command") != "tsc:tsl-filter" or src is None or not src.get("worksheet"):
+            continue
+        exclude = {v for p in cmd.findall("param") if p.get("name") == "exclude"
+                   for v in (p.get("value") or "").split(",")}
+        if src.get("worksheet") in kpis:
+            kpi_filtered.append(f"{act.get('caption')}: starts on {src.get('worksheet')}")
+        kpi_filtered += [f"{act.get('caption')}: filters {k}" for k in sorted(kpis - exclude)]
+    checks["kpi_cards_never_filtered"] = kpi_filtered or True
 
     # fields that exist in the CSV the workbook reads
     conns = [c for c in root.iter("connection") if c.get("class") == "textscan"]

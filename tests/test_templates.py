@@ -278,3 +278,16 @@ def test_validator_rejects_static_mark_colour_over_a_palette(tmp_path: Path) -> 
         (tmp_path / f.name).write_bytes(f.read_bytes())
     r = twb_validate.validate(p)
     assert r["checks"]["no_static_colour_override"] not in (True, [])
+
+
+def test_validator_rejects_undeclared_fields_and_kpi_cards_in_filter_actions(tmp_path: Path) -> None:
+    """Both rules were learned in Desktop: an undeclared field blanks a sheet; a filtered KPI card moves the headline."""
+    for name in ("finance_close", "sales_growth", "finance_variance", "ops_sla"):
+        c = twb_validate.validate(ROOT / "templates" / f"{name}.twb")["checks"]
+        assert c["fields_declared"] is True and c["kpi_cards_never_filtered"] is True, name
+    p = broken_copy(tmp_path, "value='Match rate by tier,KPI rate,", "value='Match rate by tier,")
+    r = twb_validate.validate(p, portable=True)
+    assert not r["ok"] and r["checks"]["kpi_cards_never_filtered"] == ["Filter from Match rate by tier: filters KPI rate"]
+    p = broken_copy(tmp_path, "<encodings><text column='[federated.cash].[Multiple Values]' />",
+                    "<encodings><text column='[federated.cash].[not_declared]' />")
+    assert twb_validate.validate(p, portable=True)["checks"]["fields_declared"] == ["Tooltip_Open_Items: not_declared"]
