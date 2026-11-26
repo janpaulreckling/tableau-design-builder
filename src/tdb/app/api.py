@@ -221,7 +221,7 @@ def _plain_number(raw: str, kind: str) -> str:
         v = D.parse_number(raw)
     except ValueError:
         return raw
-    return f"{v:.2f}" if kind == "number" else f"{v:g}"
+    return f"{v:.2f}" if kind == "number" else str(int(round(v)))  # never 1e+06
 
 
 def _write_renamed(src: Path, dest: Path, mapping: dict[str, str], target_cols: list[str]) -> list[str]:

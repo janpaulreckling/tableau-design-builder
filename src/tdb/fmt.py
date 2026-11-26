@@ -20,7 +20,9 @@ def _half_up(x: float, digits: int) -> float:
 
 def _g(x: float) -> str:
     """Shortest text of x: 98.0 -> '98', 525.2 -> '525.2' (what Tableau's STR gives for a rounded number)."""
-    return f"{x:g}" if x == int(x) or abs(x) < 1e6 else f"{x:.2f}"
+    if x == int(x):
+        return str(int(x))  # 1000000.0 -> '1000000', never '1e+06'
+    return f"{x:g}" if abs(x) < 1e6 else f"{x:.2f}"
 
 
 def money(value: float, signed: bool = False) -> str:

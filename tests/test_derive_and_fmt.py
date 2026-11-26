@@ -126,3 +126,9 @@ def test_sales_top_flag_is_declared_like_the_working_aggregate_colour_flag() -> 
 
     assert decl(sg, "Top 10 products", "Calc_top_flag") == decl(fv, "Top 10 accounts", "Calc_flag_unfav")
     assert decl(sg, "Top 10 products", "Calc_top_flag") == ("measure", "nominal", "User", "usr")
+
+
+def test_whole_numbers_never_use_scientific_notation() -> None:
+    from tdb.app.api import _plain_number
+    assert fmt._g(1_000_000.0) == "1000000" and fmt._g(98.0) == "98" and fmt._g(525.2) == "525.2"
+    assert _plain_number("1,000,000", "whole number") == "1000000" and _plain_number("12", "whole number") == "12"
