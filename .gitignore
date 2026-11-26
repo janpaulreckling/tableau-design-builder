@@ -16,3 +16,8 @@ credentials*.json
 
 # Tableau autosave/recovery files
 *.twbr
+
+# Desktop app build output (scripts/build_app.py / PyInstaller)
+dist/
+build/
+*.spec
