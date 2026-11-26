@@ -1,0 +1,42 @@
+{
+ "label": "TABLEAU WORKBOOK - template layout, rendering UNVERIFIED",
+ "template": {
+  "name": "finance_variance",
+  "use_case": "Budget vs actual variance (operating expenses by department and account)",
+  "chosen_by": "auto",
+  "reasons": [
+   "all 4 required columns present (period, department, actual_usd, budget_usd)",
+   "3/3 optional columns present"
+  ],
+  "warnings": []
+ },
+ "template_sha256": "4a367cd61281e096",
+ "working_copy": "work/jobs/20261126-050544-ff9d/tableau/finance_variance.twb",
+ "data_dir": "examples/finance_variance/input",
+ "validation": {
+  "ok": true,
+  "checks": {
+   "well_formed_xml": true,
+   "datatypes_valid": true,
+   "formulas_balanced": true,
+   "fields_in_csv": true,
+   "zone_ids_unique": true,
+   "zones_reference_existing_sheets": true,
+   "in_bounds": true,
+   "no_overlaps": true
+  },
+  "info": {
+   "no_hidden_zones": true,
+   "floating_zones": 0,
+   "canvas_px": [
+    1280,
+    860
+   ]
+  }
+ },
+ "validation_summary": "PASSED",
+ "design_previews": "",
+ "dropped_interactions": [],
+ "tableau_rendering": "UNVERIFIED",
+ "created_at": 1795687544.1523998
+}

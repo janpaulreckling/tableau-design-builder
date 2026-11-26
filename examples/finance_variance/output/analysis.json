@@ -1,0 +1,176 @@
+{
+ "title": "Budget vs actual review",
+ "audience": "CFO and department heads reviewing operating spend against budget",
+ "primary_decision": "Which departments and accounts are running over budget, and by how much?",
+ "profile": "executive",
+ "profile_scores": {
+  "operator": 0,
+  "executive": 3,
+  "diagnostic": 0
+ },
+ "profile_cues": {
+  "operator": [],
+  "executive": [
+   "cfo"
+  ],
+  "diagnostic": []
+ },
+ "display": {
+  "width": 1280,
+  "height": 860,
+  "medium": "desktop"
+ },
+ "wants": [
+  {
+   "text": "actual vs budget by month",
+   "supported": true,
+   "reason": "fields present: n/a"
+  },
+  {
+   "text": "variance by department",
+   "supported": true,
+   "reason": "fields present: n/a"
+  },
+  {
+   "text": "top accounts by unfavorable variance",
+   "supported": true,
+   "reason": "fields present: n/a"
+  }
+ ],
+ "metric_definitions": [
+  {
+   "key": "actual_usd",
+   "label": "Actual",
+   "unit": "usd",
+   "provenance": "derived",
+   "note": ""
+  },
+  {
+   "key": "budget_usd",
+   "label": "Budget",
+   "unit": "usd",
+   "provenance": "derived",
+   "note": ""
+  },
+  {
+   "key": "variance_usd",
+   "label": "Variance vs budget",
+   "unit": "usd",
+   "provenance": "derived",
+   "note": ""
+  },
+  {
+   "key": "variance_pct",
+   "label": "Variance % vs budget",
+   "unit": "pct",
+   "provenance": "derived",
+   "note": ""
+  },
+  {
+   "key": "unfavorable_usd",
+   "label": "Net unfavorable variance",
+   "unit": "usd",
+   "provenance": "derived",
+   "note": ""
+  }
+ ],
+ "dimensions": {
+  "department": 6,
+  "account": 27
+ },
+ "missing_fields": [
+  "invoice_id",
+  "owner",
+  "payout_id",
+  "due_date"
+ ],
+ "data_issues": [],
+ "raw": {
+  "title": "Budget vs actual review",
+  "audience": "CFO and department heads reviewing operating spend against budget",
+  "primary_decision": "Which departments and accounts are running over budget, and by how much?",
+  "context": "Reviewed monthly. The CFO wants actual against budget for the year so far, the departments furthest over plan, and the accounts that drive the overrun.\n",
+  "wants": [
+   "actual vs budget by month",
+   "variance by department",
+   "top accounts by unfavorable variance"
+  ],
+  "display": {
+   "width": 1280,
+   "height": 860,
+   "medium": "desktop"
+  }
+ },
+ "data_source": "examples/finance_variance/input",
+ "is_fixture": false,
+ "dataset_fingerprint": "1167927a68319169",
+ "template": {
+  "name": "finance_variance",
+  "path": "templates/finance_variance.twb",
+  "dashboard": "Budget variance dashboard",
+  "data_file": "budget_actuals.csv",
+  "use_case": "Budget vs actual variance (operating expenses by department and account)",
+  "chosen_by": "auto",
+  "matched_required": [
+   "period",
+   "department",
+   "actual_usd",
+   "budget_usd"
+  ],
+  "matched_optional": [
+   "account",
+   "account_type",
+   "prior_year_usd"
+  ],
+  "reasons": [
+   "all 4 required columns present (period, department, actual_usd, budget_usd)",
+   "3/3 optional columns present"
+  ],
+  "warnings": [],
+  "ranking": [
+   {
+    "name": "finance_variance",
+    "missing_required": [],
+    "matched_required": [
+     "period",
+     "department",
+     "actual_usd",
+     "budget_usd"
+    ],
+    "matched_optional": [
+     "account",
+     "account_type",
+     "prior_year_usd"
+    ],
+    "optional_total": 3
+   },
+   {
+    "name": "sales_growth",
+    "missing_required": [
+     "order_date",
+     "revenue_usd",
+     "product"
+    ],
+    "matched_required": [],
+    "matched_optional": [],
+    "optional_total": 5
+   },
+   {
+    "name": "finance_close",
+    "missing_required": [
+     "source_id",
+     "amount_usd",
+     "customer",
+     "status",
+     "match_tier",
+     "exception_reason",
+     "age_days",
+     "aging_bucket"
+    ],
+    "matched_required": [],
+    "matched_optional": [],
+    "optional_total": 5
+   }
+  ]
+ }
+}

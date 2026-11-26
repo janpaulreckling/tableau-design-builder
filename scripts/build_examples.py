@@ -6,7 +6,7 @@ For each example it runs one auto-mode job in this process (same code path as `t
 then copies:
   input/   the brief and the CSVs the job actually read
   output/  the three HTML previews, compare page, design/analysis/verification JSON (cash example; the
-           sales example has one layout, so only analysis/verification JSON),
+           sales and variance examples have one layout, so only analysis/verification JSON),
            and tableau/ = the workbook built from the matched template, its handoff, and the CSV(s) it opens
 Machine-specific absolute paths are rewritten to repo-relative ones, and the workbook's
 text connection points at '.' (the CSVs sit next to it), so the folder opens on any machine.
@@ -35,6 +35,8 @@ EXAMPLES = {
                           ["cash_items.csv", "close_status.csv"], CASH_OUT),
     "sales_growth": (ROOT / "briefs" / "sales_growth_leadership.yaml", ROOT / "datasets" / "sales_orders.yaml",
                      ["sales_orders.csv"], ["analysis.json", "verification.json"]),
+    "finance_variance": (ROOT / "briefs" / "finance_variance_cfo.yaml", ROOT / "datasets" / "budget_actuals.yaml",
+                         ["budget_actuals.csv"], ["analysis.json", "verification.json"]),
 }
 
 

@@ -1,0 +1,11 @@
+title: Budget vs actual review
+audience: CFO and department heads reviewing operating spend against budget
+primary_decision: Which departments and accounts are running over budget, and by how much?
+context: >
+  Reviewed monthly. The CFO wants actual against budget for the year so far, the departments
+  furthest over plan, and the accounts that drive the overrun.
+wants:
+  - actual vs budget by month
+  - variance by department
+  - top accounts by unfavorable variance
+display: {width: 1280, height: 860, medium: desktop}

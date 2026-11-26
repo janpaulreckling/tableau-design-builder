@@ -212,6 +212,18 @@
     "matched_required": [],
     "matched_optional": [],
     "optional_total": 5
+   },
+   {
+    "name": "finance_variance",
+    "missing_required": [
+     "period",
+     "department",
+     "actual_usd",
+     "budget_usd"
+    ],
+    "matched_required": [],
+    "matched_optional": [],
+    "optional_total": 3
    }
   ]
  }

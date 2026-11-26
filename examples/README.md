@@ -71,3 +71,18 @@ contains no real customers.
 | `output/tableau/sales_growth.twb` | The generated workbook from the `sales_growth` template; reads `sales_orders.csv` from the same folder |
 | `output/tableau/handoff.md` | Why this template, design rationale, validation result and the verification checklist |
 | `output/verification.json` | Metrics recomputed from the CSV (revenue, gross margin, growth vs prior month, orders) |
+
+## `finance_variance/`: budget vs actual review (synthetic data)
+
+**Business question:** which departments and accounts are running over budget, and by how much?
+
+**Data:** 336 synthetic ledger rows, 12 months of FY 2026 across 6 departments (`scripts/make_variance_sample.py`, fixed seed). Mostly operating expenses plus two small income accounts so both sign directions appear. No real company data.
+
+| File | What it is |
+|---|---|
+| `input/budget_actuals.csv` | One row per month, department and account: actual, budget, prior year |
+| `output/tableau/finance_variance.twb` | The generated workbook from the `finance_variance` template; reads `budget_actuals.csv` from the same folder |
+| `output/tableau/handoff.md` | Why this template, design rationale, validation result and the verification checklist |
+| `output/verification.json` | Metrics recomputed from the CSV (actual, budget, variance, variance %, net unfavorable variance) |
+
+The accent colour marks unfavorable variance only: an expense above budget or revenue below it. The workbook has not been opened in Tableau Desktop yet (handoff status UNVERIFIED).

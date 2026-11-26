@@ -1,0 +1,337 @@
+period,department,account,account_type,actual_usd,budget_usd,prior_year_usd
+2026-01-01,Marketing,Paid media,expense,105135.80,96384.00,87173.11
+2026-01-01,Marketing,Events and sponsorships,expense,45710.64,41164.00,37514.54
+2026-01-01,Marketing,Agency fees,expense,30149.21,28112.00,27817.20
+2026-01-01,Marketing,Content production,expense,21108.73,19076.00,17955.15
+2026-01-01,Marketing,Marketing software,expense,13061.79,12048.00,11258.79
+2026-01-01,Sales,Partner rebates,revenue,25681.94,26104.00,25452.18
+2026-01-01,Sales,Cost recoveries,revenue,15118.03,14056.00,14330.00
+2026-01-01,Sales,Salaries and commissions,expense,205788.72,210840.00,200630.05
+2026-01-01,Sales,Travel and entertainment,expense,35197.00,36144.00,35026.10
+2026-01-01,Sales,Sales tools,expense,13271.16,14056.00,14079.70
+2026-01-01,Operations,Logistics and freight,expense,125722.18,118472.00,119752.52
+2026-01-01,Operations,Warehouse leases,expense,65873.50,64256.00,63248.86
+2026-01-01,Operations,Contract labor,expense,48594.98,47188.00,45942.87
+2026-01-01,Operations,Equipment maintenance,expense,22441.96,22088.00,21167.07
+2026-01-01,Operations,Supplies,expense,14951.76,15060.00,14521.70
+2026-01-01,IT,Cloud hosting,expense,90837.10,88352.00,81192.44
+2026-01-01,IT,Software licenses,expense,57625.26,52208.00,49485.49
+2026-01-01,IT,Contractors,expense,43025.18,39156.00,39516.50
+2026-01-01,IT,Hardware,expense,18297.81,17068.00,16169.30
+2026-01-01,HR,Salaries and benefits,expense,152070.74,155620.00,161675.84
+2026-01-01,HR,Recruiting,expense,30964.75,31124.00,29887.30
+2026-01-01,HR,Training,expense,14055.93,14056.00,14045.60
+2026-01-01,HR,Employee programs,expense,8283.52,9036.00,8304.49
+2026-01-01,G&A,Salaries and benefits,expense,131811.63,132528.00,120019.21
+2026-01-01,G&A,Professional fees,expense,43879.76,46184.00,47231.06
+2026-01-01,G&A,Insurance,expense,22611.45,24096.00,23851.67
+2026-01-01,G&A,Office and facilities,expense,36545.26,38152.00,37493.47
+2026-01-01,G&A,Bank and card fees,expense,8130.06,8032.00,7359.21
+2026-02-01,Marketing,Paid media,expense,108257.47,96768.00,94807.90
+2026-02-01,Marketing,Events and sponsorships,expense,45149.36,41328.00,40455.11
+2026-02-01,Marketing,Agency fees,expense,31779.60,28224.00,25810.08
+2026-02-01,Marketing,Content production,expense,20722.81,19152.00,17709.89
+2026-02-01,Marketing,Marketing software,expense,13684.70,12096.00,11314.04
+2026-02-01,Sales,Partner rebates,revenue,25241.58,26208.00,26191.93
+2026-02-01,Sales,Cost recoveries,revenue,14064.83,14112.00,14661.07
+2026-02-01,Sales,Salaries and commissions,expense,202473.89,211680.00,208821.67
+2026-02-01,Sales,Travel and entertainment,expense,37252.83,36288.00,34615.31
+2026-02-01,Sales,Sales tools,expense,13234.42,14112.00,13002.88
+2026-02-01,Operations,Logistics and freight,expense,122501.72,118944.00,120353.96
+2026-02-01,Operations,Warehouse leases,expense,67689.21,64512.00,61950.88
+2026-02-01,Operations,Contract labor,expense,48395.07,47376.00,43313.42
+2026-02-01,Operations,Equipment maintenance,expense,22924.23,22176.00,22759.52
+2026-02-01,Operations,Supplies,expense,15948.58,15120.00,15221.98
+2026-02-01,IT,Cloud hosting,expense,95573.71,88704.00,91650.51
+2026-02-01,IT,Software licenses,expense,55977.55,52416.00,48189.34
+2026-02-01,IT,Contractors,expense,41497.09,39312.00,36169.17
+2026-02-01,IT,Hardware,expense,18183.26,17136.00,15642.34
+2026-02-01,HR,Salaries and benefits,expense,144311.96,156240.00,159915.31
+2026-02-01,HR,Recruiting,expense,31046.13,31248.00,31756.48
+2026-02-01,HR,Training,expense,12942.03,14112.00,13942.07
+2026-02-01,HR,Employee programs,expense,9032.70,9072.00,8748.85
+2026-02-01,G&A,Salaries and benefits,expense,136370.84,133056.00,120005.16
+2026-02-01,G&A,Professional fees,expense,43310.53,46368.00,46971.16
+2026-02-01,G&A,Insurance,expense,22892.89,24192.00,23927.60
+2026-02-01,G&A,Office and facilities,expense,37518.29,38304.00,37321.13
+2026-02-01,G&A,Bank and card fees,expense,7537.02,8064.00,8314.24
+2026-03-01,Marketing,Paid media,expense,111010.57,102009.60,95639.57
+2026-03-01,Marketing,Events and sponsorships,expense,46394.99,43566.60,41360.56
+2026-03-01,Marketing,Agency fees,expense,33166.36,29752.80,29035.80
+2026-03-01,Marketing,Content production,expense,21477.10,20189.40,20904.77
+2026-03-01,Marketing,Marketing software,expense,14774.90,12751.20,12861.98
+2026-03-01,Sales,Partner rebates,revenue,26802.70,27627.60,25150.37
+2026-03-01,Sales,Cost recoveries,revenue,15709.97,14876.40,13913.72
+2026-03-01,Sales,Salaries and commissions,expense,216301.37,223146.00,213136.71
+2026-03-01,Sales,Travel and entertainment,expense,36335.13,38253.60,36162.02
+2026-03-01,Sales,Sales tools,expense,15111.64,14876.40,14395.15
+2026-03-01,Operations,Logistics and freight,expense,131474.53,125386.80,116160.28
+2026-03-01,Operations,Warehouse leases,expense,71960.21,68006.40,61205.78
+2026-03-01,Operations,Contract labor,expense,52518.70,49942.20,45126.34
+2026-03-01,Operations,Equipment maintenance,expense,24799.45,23377.20,23302.92
+2026-03-01,Operations,Supplies,expense,16936.84,15939.00,16323.43
+2026-03-01,IT,Cloud hosting,expense,100703.16,93508.80,89641.87
+2026-03-01,IT,Software licenses,expense,60548.30,55255.20,51639.05
+2026-03-01,IT,Contractors,expense,43117.91,41441.40,39032.06
+2026-03-01,IT,Hardware,expense,20220.40,18064.20,17665.60
+2026-03-01,HR,Salaries and benefits,expense,165334.61,164703.00,155150.64
+2026-03-01,HR,Recruiting,expense,31244.39,32940.60,31786.09
+2026-03-01,HR,Training,expense,13825.25,14876.40,14513.64
+2026-03-01,HR,Employee programs,expense,9559.84,9563.40,9419.45
+2026-03-01,G&A,Salaries and benefits,expense,138397.80,140263.20,143538.76
+2026-03-01,G&A,Professional fees,expense,49519.89,48879.60,45095.05
+2026-03-01,G&A,Insurance,expense,25789.22,25502.40,26292.02
+2026-03-01,G&A,Office and facilities,expense,39165.09,40378.80,41174.20
+2026-03-01,G&A,Bank and card fees,expense,8557.27,8500.80,8025.14
+2026-04-01,Marketing,Paid media,expense,113677.00,97536.00,96983.32
+2026-04-01,Marketing,Events and sponsorships,expense,48186.23,41656.00,38778.92
+2026-04-01,Marketing,Agency fees,expense,31436.86,28448.00,27454.04
+2026-04-01,Marketing,Content production,expense,21005.23,19304.00,17808.52
+2026-04-01,Marketing,Marketing software,expense,13161.11,12192.00,11719.21
+2026-04-01,Sales,Partner rebates,revenue,24016.38,26416.00,27442.24
+2026-04-01,Sales,Cost recoveries,revenue,13941.64,14224.00,13758.28
+2026-04-01,Sales,Salaries and commissions,expense,217099.94,213360.00,212039.88
+2026-04-01,Sales,Travel and entertainment,expense,37574.96,36576.00,33508.97
+2026-04-01,Sales,Sales tools,expense,13357.04,14224.00,14261.14
+2026-04-01,Operations,Logistics and freight,expense,127872.43,119888.00,114979.76
+2026-04-01,Operations,Warehouse leases,expense,66184.94,65024.00,64537.22
+2026-04-01,Operations,Contract labor,expense,50868.07,47752.00,48657.90
+2026-04-01,Operations,Equipment maintenance,expense,24410.04,22352.00,20595.32
+2026-04-01,Operations,Supplies,expense,16113.99,15240.00,15169.76
+2026-04-01,IT,Cloud hosting,expense,98416.60,89408.00,80581.80
+2026-04-01,IT,Software licenses,expense,59503.79,52832.00,54215.47
+2026-04-01,IT,Contractors,expense,43021.37,39624.00,39660.64
+2026-04-01,IT,Hardware,expense,17890.50,17272.00,16395.20
+2026-04-01,HR,Salaries and benefits,expense,156743.63,157480.00,156229.35
+2026-04-01,HR,Recruiting,expense,30098.50,31496.00,31604.49
+2026-04-01,HR,Training,expense,13755.78,14224.00,14422.31
+2026-04-01,HR,Employee programs,expense,9187.64,9144.00,9198.39
+2026-04-01,G&A,Salaries and benefits,expense,131551.93,134112.00,131152.99
+2026-04-01,G&A,Professional fees,expense,45232.99,46736.00,46915.72
+2026-04-01,G&A,Insurance,expense,24170.21,24384.00,23148.47
+2026-04-01,G&A,Office and facilities,expense,35832.16,38608.00,38483.49
+2026-04-01,G&A,Bank and card fees,expense,7663.42,8128.00,7660.69
+2026-05-01,Marketing,Paid media,expense,113792.36,97920.00,94276.19
+2026-05-01,Marketing,Events and sponsorships,expense,47606.98,41820.00,38408.28
+2026-05-01,Marketing,Agency fees,expense,33086.41,28560.00,29426.29
+2026-05-01,Marketing,Content production,expense,21838.27,19380.00,18311.39
+2026-05-01,Marketing,Marketing software,expense,13490.84,12240.00,12271.42
+2026-05-01,Sales,Partner rebates,revenue,24700.83,26520.00,24999.74
+2026-05-01,Sales,Cost recoveries,revenue,15396.09,14280.00,13242.83
+2026-05-01,Sales,Salaries and commissions,expense,214443.43,214200.00,193751.38
+2026-05-01,Sales,Travel and entertainment,expense,35680.89,36720.00,37445.83
+2026-05-01,Sales,Sales tools,expense,13797.97,14280.00,14600.56
+2026-05-01,Operations,Logistics and freight,expense,124531.58,120360.00,117347.21
+2026-05-01,Operations,Warehouse leases,expense,71005.33,65280.00,63220.36
+2026-05-01,Operations,Contract labor,expense,52297.88,47940.00,47276.91
+2026-05-01,Operations,Equipment maintenance,expense,24569.80,22440.00,20286.12
+2026-05-01,Operations,Supplies,expense,16534.60,15300.00,14879.11
+2026-05-01,IT,Cloud hosting,expense,98518.32,89760.00,91445.68
+2026-05-01,IT,Software licenses,expense,59092.07,53040.00,51298.89
+2026-05-01,IT,Contractors,expense,41771.99,39780.00,40375.91
+2026-05-01,IT,Hardware,expense,19011.21,17340.00,17834.78
+2026-05-01,HR,Salaries and benefits,expense,144123.58,158100.00,153776.75
+2026-05-01,HR,Recruiting,expense,31124.83,31620.00,30731.02
+2026-05-01,HR,Training,expense,12982.80,14280.00,13922.16
+2026-05-01,HR,Employee programs,expense,8930.42,9180.00,8623.26
+2026-05-01,G&A,Salaries and benefits,expense,131133.31,134640.00,139364.02
+2026-05-01,G&A,Professional fees,expense,47194.38,46920.00,48543.04
+2026-05-01,G&A,Insurance,expense,23757.71,24480.00,22567.51
+2026-05-01,G&A,Office and facilities,expense,39286.22,38760.00,38185.07
+2026-05-01,G&A,Bank and card fees,expense,7880.01,8160.00,8154.76
+2026-06-01,Marketing,Paid media,expense,118761.89,103219.20,95364.30
+2026-06-01,Marketing,Events and sponsorships,expense,48557.04,44083.20,40019.76
+2026-06-01,Marketing,Agency fees,expense,34957.68,30105.60,30352.41
+2026-06-01,Marketing,Content production,expense,23490.12,20428.80,20075.78
+2026-06-01,Marketing,Marketing software,expense,14704.71,12902.40,11862.20
+2026-06-01,Sales,Partner rebates,revenue,26330.88,27955.20,26458.17
+2026-06-01,Sales,Cost recoveries,revenue,15401.46,15052.80,15648.80
+2026-06-01,Sales,Salaries and commissions,expense,224306.99,225792.00,229406.88
+2026-06-01,Sales,Travel and entertainment,expense,37391.40,38707.20,37266.84
+2026-06-01,Sales,Sales tools,expense,14149.57,15052.80,15010.75
+2026-06-01,Operations,Logistics and freight,expense,129490.77,126873.60,123101.36
+2026-06-01,Operations,Warehouse leases,expense,72884.75,68812.80,70997.99
+2026-06-01,Operations,Contract labor,expense,53673.96,50534.40,51252.13
+2026-06-01,Operations,Equipment maintenance,expense,24645.38,23654.40,22100.76
+2026-06-01,Operations,Supplies,expense,16356.34,16128.00,16100.57
+2026-06-01,IT,Cloud hosting,expense,105337.20,94617.60,97528.31
+2026-06-01,IT,Software licenses,expense,62381.67,55910.40,57136.58
+2026-06-01,IT,Contractors,expense,45690.81,41932.80,40627.77
+2026-06-01,IT,Hardware,expense,19911.93,18278.40,18824.35
+2026-06-01,HR,Salaries and benefits,expense,157562.92,166656.00,173304.00
+2026-06-01,HR,Recruiting,expense,30010.34,33331.20,31297.85
+2026-06-01,HR,Training,expense,14639.04,15052.80,13737.14
+2026-06-01,HR,Employee programs,expense,9053.24,9676.80,9932.04
+2026-06-01,G&A,Salaries and benefits,expense,131534.89,141926.40,141275.68
+2026-06-01,G&A,Professional fees,expense,46159.45,49459.20,45890.06
+2026-06-01,G&A,Insurance,expense,25741.48,25804.80,25817.94
+2026-06-01,G&A,Office and facilities,expense,39361.71,40857.60,38718.54
+2026-06-01,G&A,Bank and card fees,expense,8707.86,8601.60,8330.46
+2026-07-01,Marketing,Paid media,expense,114955.73,98688.00,92591.12
+2026-07-01,Marketing,Events and sponsorships,expense,48921.20,42148.00,42787.38
+2026-07-01,Marketing,Agency fees,expense,32771.85,28784.00,29744.57
+2026-07-01,Marketing,Content production,expense,21498.12,19532.00,18044.90
+2026-07-01,Marketing,Marketing software,expense,14372.80,12336.00,12105.45
+2026-07-01,Sales,Partner rebates,revenue,25449.78,26728.00,25112.16
+2026-07-01,Sales,Cost recoveries,revenue,14856.45,14392.00,13217.79
+2026-07-01,Sales,Salaries and commissions,expense,208525.17,215880.00,216386.58
+2026-07-01,Sales,Travel and entertainment,expense,34690.97,37008.00,33683.51
+2026-07-01,Sales,Sales tools,expense,14229.35,14392.00,14842.21
+2026-07-01,Operations,Logistics and freight,expense,129259.67,121304.00,124849.02
+2026-07-01,Operations,Warehouse leases,expense,67411.82,65792.00,68355.15
+2026-07-01,Operations,Contract labor,expense,51978.50,48316.00,50182.60
+2026-07-01,Operations,Equipment maintenance,expense,23843.78,22616.00,22291.28
+2026-07-01,Operations,Supplies,expense,16447.31,15420.00,15830.11
+2026-07-01,IT,Cloud hosting,expense,96392.63,90464.00,89983.79
+2026-07-01,IT,Software licenses,expense,60839.02,53456.00,48400.30
+2026-07-01,IT,Contractors,expense,43144.62,40092.00,41043.26
+2026-07-01,IT,Hardware,expense,19149.38,17476.00,16369.28
+2026-07-01,HR,Salaries and benefits,expense,153733.50,159340.00,144774.54
+2026-07-01,HR,Recruiting,expense,29311.90,31868.00,32400.02
+2026-07-01,HR,Training,expense,13884.61,14392.00,14395.14
+2026-07-01,HR,Employee programs,expense,8856.83,9252.00,9128.51
+2026-07-01,G&A,Salaries and benefits,expense,130401.44,135696.00,126099.44
+2026-07-01,G&A,Professional fees,expense,43615.01,47288.00,44320.48
+2026-07-01,G&A,Insurance,expense,24319.09,24672.00,22496.23
+2026-07-01,G&A,Office and facilities,expense,38059.39,39064.00,38985.99
+2026-07-01,G&A,Bank and card fees,expense,7808.69,8224.00,7985.10
+2026-08-01,Marketing,Paid media,expense,115238.72,99072.00,90704.31
+2026-08-01,Marketing,Events and sponsorships,expense,49851.33,42312.00,43204.24
+2026-08-01,Marketing,Agency fees,expense,34704.78,28896.00,26144.42
+2026-08-01,Marketing,Content production,expense,23457.43,19608.00,19427.21
+2026-08-01,Marketing,Marketing software,expense,14466.96,12384.00,11151.46
+2026-08-01,Sales,Partner rebates,revenue,24866.01,26832.00,24334.03
+2026-08-01,Sales,Cost recoveries,revenue,15545.61,14448.00,14482.37
+2026-08-01,Sales,Salaries and commissions,expense,215114.08,216720.00,202890.45
+2026-08-01,Sales,Travel and entertainment,expense,36516.34,37152.00,34787.95
+2026-08-01,Sales,Sales tools,expense,14800.63,14448.00,14123.28
+2026-08-01,Operations,Logistics and freight,expense,134907.95,121776.00,114422.36
+2026-08-01,Operations,Warehouse leases,expense,71848.65,66048.00,62144.02
+2026-08-01,Operations,Contract labor,expense,51982.25,48504.00,44434.03
+2026-08-01,Operations,Equipment maintenance,expense,23824.86,22704.00,23098.23
+2026-08-01,Operations,Supplies,expense,16530.82,15480.00,15484.75
+2026-08-01,IT,Cloud hosting,expense,98708.97,90816.00,94004.83
+2026-08-01,IT,Software licenses,expense,59587.48,53664.00,55133.56
+2026-08-01,IT,Contractors,expense,45837.47,40248.00,41015.62
+2026-08-01,IT,Hardware,expense,20122.70,17544.00,16636.20
+2026-08-01,HR,Salaries and benefits,expense,150455.56,159960.00,162822.44
+2026-08-01,HR,Recruiting,expense,31509.49,31992.00,32263.41
+2026-08-01,HR,Training,expense,13463.22,14448.00,13072.54
+2026-08-01,HR,Employee programs,expense,8616.97,9288.00,9560.36
+2026-08-01,G&A,Salaries and benefits,expense,135669.72,136224.00,132229.76
+2026-08-01,G&A,Professional fees,expense,45061.59,47472.00,43331.97
+2026-08-01,G&A,Insurance,expense,24391.64,24768.00,24292.73
+2026-08-01,G&A,Office and facilities,expense,38483.52,39216.00,39208.11
+2026-08-01,G&A,Bank and card fees,expense,8239.69,8256.00,7448.99
+2026-09-01,Marketing,Paid media,expense,126981.38,104428.80,98499.04
+2026-09-01,Marketing,Events and sponsorships,expense,49959.44,44599.80,41666.84
+2026-09-01,Marketing,Agency fees,expense,34077.81,30458.40,29632.15
+2026-09-01,Marketing,Content production,expense,24874.25,20668.20,21477.83
+2026-09-01,Marketing,Marketing software,expense,15372.33,13053.60,12853.73
+2026-09-01,Sales,Partner rebates,revenue,26823.11,28282.80,27252.01
+2026-09-01,Sales,Cost recoveries,revenue,16422.25,15229.20,14179.88
+2026-09-01,Sales,Salaries and commissions,expense,214047.85,228438.00,234037.99
+2026-09-01,Sales,Travel and entertainment,expense,37691.17,39160.80,39591.84
+2026-09-01,Sales,Sales tools,expense,14389.99,15229.20,14423.05
+2026-09-01,Operations,Logistics and freight,expense,139050.74,128360.40,119850.20
+2026-09-01,Operations,Warehouse leases,expense,74349.57,69619.20,66099.88
+2026-09-01,Operations,Contract labor,expense,56691.44,51126.60,52237.18
+2026-09-01,Operations,Equipment maintenance,expense,25859.32,23931.60,23269.15
+2026-09-01,Operations,Supplies,expense,18184.71,16317.00,16322.97
+2026-09-01,IT,Cloud hosting,expense,107911.48,95726.40,95540.26
+2026-09-01,IT,Software licenses,expense,64268.07,56565.60,58027.79
+2026-09-01,IT,Contractors,expense,47233.54,42424.20,43950.79
+2026-09-01,IT,Hardware,expense,20533.97,18492.60,17827.61
+2026-09-01,HR,Salaries and benefits,expense,165066.46,168609.00,173944.57
+2026-09-01,HR,Recruiting,expense,31164.26,33721.80,30399.86
+2026-09-01,HR,Training,expense,14987.46,15229.20,15629.66
+2026-09-01,HR,Employee programs,expense,9483.98,9790.20,9423.69
+2026-09-01,G&A,Salaries and benefits,expense,142483.79,143589.60,135177.01
+2026-09-01,G&A,Professional fees,expense,46585.19,50038.80,48728.24
+2026-09-01,G&A,Insurance,expense,24403.79,26107.20,25186.92
+2026-09-01,G&A,Office and facilities,expense,41447.97,41336.40,40428.84
+2026-09-01,G&A,Bank and card fees,expense,8492.57,8702.40,9049.56
+2026-10-01,Marketing,Paid media,expense,113756.46,99840.00,97633.91
+2026-10-01,Marketing,Events and sponsorships,expense,51070.24,42640.00,44025.98
+2026-10-01,Marketing,Agency fees,expense,34508.70,29120.00,26420.92
+2026-10-01,Marketing,Content production,expense,23567.73,19760.00,17989.84
+2026-10-01,Marketing,Marketing software,expense,14555.84,12480.00,12274.18
+2026-10-01,Sales,Partner rebates,revenue,25917.14,27040.00,26441.63
+2026-10-01,Sales,Cost recoveries,revenue,14407.66,14560.00,13949.98
+2026-10-01,Sales,Salaries and commissions,expense,207280.78,218400.00,219733.27
+2026-10-01,Sales,Travel and entertainment,expense,37392.34,37440.00,36572.06
+2026-10-01,Sales,Sales tools,expense,13919.31,14560.00,14517.21
+2026-10-01,Operations,Logistics and freight,expense,127542.16,122720.00,117450.68
+2026-10-01,Operations,Warehouse leases,expense,72802.72,66560.00,59962.42
+2026-10-01,Operations,Contract labor,expense,54804.80,48880.00,46389.67
+2026-10-01,Operations,Equipment maintenance,expense,25746.26,22880.00,21491.42
+2026-10-01,Operations,Supplies,expense,17131.54,15600.00,15747.54
+2026-10-01,IT,Cloud hosting,expense,101297.41,91520.00,89288.56
+2026-10-01,IT,Software licenses,expense,61337.82,54080.00,52531.28
+2026-10-01,IT,Contractors,expense,46874.87,40560.00,41265.64
+2026-10-01,IT,Hardware,expense,20175.76,17680.00,15919.65
+2026-10-01,HR,Salaries and benefits,expense,157756.19,161200.00,155201.58
+2026-10-01,HR,Recruiting,expense,29527.30,32240.00,31069.16
+2026-10-01,HR,Training,expense,12982.35,14560.00,14519.25
+2026-10-01,HR,Employee programs,expense,8470.63,9360.00,8594.23
+2026-10-01,G&A,Salaries and benefits,expense,136290.97,137280.00,142034.19
+2026-10-01,G&A,Professional fees,expense,46864.75,47840.00,43367.26
+2026-10-01,G&A,Insurance,expense,24927.62,24960.00,25079.95
+2026-10-01,G&A,Office and facilities,expense,36521.07,39520.00,40695.66
+2026-10-01,G&A,Bank and card fees,expense,8048.83,8320.00,8197.45
+2026-11-01,Marketing,Paid media,expense,118777.43,100224.00,102272.08
+2026-11-01,Marketing,Events and sponsorships,expense,52919.52,42804.00,38847.64
+2026-11-01,Marketing,Agency fees,expense,33850.82,29232.00,28574.24
+2026-11-01,Marketing,Content production,expense,23646.74,19836.00,19799.20
+2026-11-01,Marketing,Marketing software,expense,14348.93,12528.00,11497.58
+2026-11-01,Sales,Partner rebates,revenue,25081.11,27144.00,27221.30
+2026-11-01,Sales,Cost recoveries,revenue,15673.18,14616.00,15174.32
+2026-11-01,Sales,Salaries and commissions,expense,222312.51,219240.00,218182.37
+2026-11-01,Sales,Travel and entertainment,expense,36529.22,37584.00,34472.68
+2026-11-01,Sales,Sales tools,expense,13806.31,14616.00,13707.29
+2026-11-01,Operations,Logistics and freight,expense,129054.20,123192.00,121385.55
+2026-11-01,Operations,Warehouse leases,expense,69901.57,66816.00,62400.36
+2026-11-01,Operations,Contract labor,expense,52564.16,49068.00,46664.17
+2026-11-01,Operations,Equipment maintenance,expense,24225.63,22968.00,23497.93
+2026-11-01,Operations,Supplies,expense,17467.06,15660.00,14236.46
+2026-11-01,IT,Cloud hosting,expense,99921.20,91872.00,89816.97
+2026-11-01,IT,Software licenses,expense,62286.14,54288.00,51391.45
+2026-11-01,IT,Contractors,expense,47407.64,40716.00,39115.17
+2026-11-01,IT,Hardware,expense,19237.03,17748.00,18282.88
+2026-11-01,HR,Salaries and benefits,expense,158919.95,161820.00,158752.27
+2026-11-01,HR,Recruiting,expense,31707.20,32364.00,30620.43
+2026-11-01,HR,Training,expense,14140.80,14616.00,13702.14
+2026-11-01,HR,Employee programs,expense,8301.59,9396.00,9706.97
+2026-11-01,G&A,Salaries and benefits,expense,135626.32,137808.00,129700.46
+2026-11-01,G&A,Professional fees,expense,45320.95,48024.00,45046.13
+2026-11-01,G&A,Insurance,expense,24222.20,25056.00,23866.94
+2026-11-01,G&A,Office and facilities,expense,37946.41,39672.00,40585.31
+2026-11-01,G&A,Bank and card fees,expense,8025.57,8352.00,8540.39
+2026-12-01,Marketing,Paid media,expense,131296.82,105638.40,102227.05
+2026-12-01,Marketing,Events and sponsorships,expense,53696.41,45116.40,46060.81
+2026-12-01,Marketing,Agency fees,expense,37831.10,30811.20,31919.10
+2026-12-01,Marketing,Content production,expense,24183.40,20907.60,20640.31
+2026-12-01,Marketing,Marketing software,expense,15727.90,13204.80,11998.46
+2026-12-01,Sales,Partner rebates,revenue,28086.51,28610.40,29257.49
+2026-12-01,Sales,Cost recoveries,revenue,15581.23,15405.60,14940.66
+2026-12-01,Sales,Salaries and commissions,expense,215027.32,231084.00,226214.18
+2026-12-01,Sales,Travel and entertainment,expense,36597.46,39614.40,40320.08
+2026-12-01,Sales,Sales tools,expense,14212.40,15405.60,15398.08
+2026-12-01,Operations,Logistics and freight,expense,136421.15,129847.20,119369.31
+2026-12-01,Operations,Warehouse leases,expense,79409.41,70425.60,68971.68
+2026-12-01,Operations,Contract labor,expense,57607.61,51718.80,46872.12
+2026-12-01,Operations,Equipment maintenance,expense,25190.35,24208.80,22120.68
+2026-12-01,Operations,Supplies,expense,17976.33,16506.00,15681.99
+2026-12-01,IT,Cloud hosting,expense,106303.12,96835.20,100578.20
+2026-12-01,IT,Software licenses,expense,65288.87,57220.80,52681.40
+2026-12-01,IT,Contractors,expense,47527.25,42915.60,42312.15
+2026-12-01,IT,Hardware,expense,20818.07,18706.80,18676.66
+2026-12-01,HR,Salaries and benefits,expense,154095.32,170562.00,161257.60
+2026-12-01,HR,Recruiting,expense,32690.26,34112.40,33729.17
+2026-12-01,HR,Training,expense,13721.14,15405.60,14706.53
+2026-12-01,HR,Employee programs,expense,9363.50,9903.60,9037.73
+2026-12-01,G&A,Salaries and benefits,expense,133176.02,145252.80,145980.73
+2026-12-01,G&A,Professional fees,expense,48394.09,50618.40,50190.13
+2026-12-01,G&A,Insurance,expense,25655.06,26409.60,26334.78
+2026-12-01,G&A,Office and facilities,expense,40810.73,41815.20,38118.42
+2026-12-01,G&A,Bank and card fees,expense,8399.67,8803.20,8686.32
