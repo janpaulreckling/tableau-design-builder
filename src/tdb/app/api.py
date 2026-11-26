@@ -190,13 +190,40 @@ class Api:
             template, warnings = self._match(csv_path, mapping, contract, None)
             template["warnings"] = warnings
         except TL.TemplateError as exc:
-            missing = [f"{r['label']} ({contract['roles'][r['role']]})" for r in roles
-                       if r["required"] and not r["column"]]
-            no_fit = (f"No template fits {csv_path.name}. Missing required column(s): {', '.join(missing)}."
-                      if missing else str(exc))
+            unmapped = [r for r in roles if r["required"] and not r["column"]]
+            # stand-ins: unused columns that are not themselves a known template column (as_of_date
+            # is never "the amount"); with none left, the data really lacks the column -> no fit.
+            known = {_norm(c) for spec in TL.load_manifest().values()
+                     for c in [*spec.get("required", []), *spec.get("optional", [])]}
+            free = [c for c in header if c and c not in mapping.values() and _norm(c) not in known]
+            template = self._match_if_user_maps(csv_path, mapping, contract, unmapped, free)
+            if template is None:
+                missing = [f"{r['label']} ({contract['roles'][r['role']]})" for r in unmapped]
+                no_fit = (f"No template fits {csv_path.name}. Missing required column(s): {', '.join(missing)}."
+                          if missing else str(exc))
         return {"ok": True, "rows": rows, "columns": header, "template": template, "no_fit_reason": no_fit,
                 "roles": roles, "default_out_dir": str(Path.home() / "Documents" / "Tableau Design Builder"
                                                        / _norm(csv_path.stem))}
+
+    def _match_if_user_maps(self, csv_path: Path, mapping: dict[str, str], contract: dict[str, Any],
+                            unmapped: list[dict[str, Any]], free: list[str]) -> dict[str, Any] | None:
+        """Required roles the app could not recognise don't sink the file while unused columns remain:
+        the template is matched as if the analyst picks one for each, and the confirm screen asks them to.
+        Value checks are skipped here (the stand-in columns are arbitrary); build re-runs the full match."""
+        if not unmapped or len(free) < len(unmapped):
+            return None
+        provisional = dict(mapping)
+        for r, col in zip(unmapped, free, strict=False):
+            provisional[contract["roles"][r["role"]]] = col
+        try:
+            template, _ = self._match(csv_path, provisional, contract, None)
+        except TL.TemplateError:
+            return None
+        names = ", ".join(r["label"] for r in unmapped)
+        template["reasons"] = [*template["reasons"][:1],
+                               f"once you choose the column for: {names}"]
+        template["warnings"] = [f"Choose which column holds: {names}. The template needs it."]
+        return template
 
     def _match(self, csv_path: Path, mapping: dict[str, str], contract: dict[str, Any],
                override: str | None) -> tuple[dict[str, Any], list[str]]:

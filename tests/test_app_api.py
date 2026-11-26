@@ -164,3 +164,33 @@ def test_header_differing_only_in_case_and_spaces_counts_as_exact(tmp_path: Path
     info = Api().inspect(str(f))
     assert info["ok"] and info["template"], info
     assert {r["role"]: r["confidence"] for r in info["roles"]}["aging"] == "exact"
+
+
+def _erp_export(tmp_path: Path) -> Path:
+    """A cash export from another ERP: synonyms, title case, one role named so nothing recognises it."""
+    src = Path(__file__).resolve().parents[1] / "examples/cash_close_review/input/cash_items.csv"
+    rows = list(csv.reader(src.open(encoding="utf-8-sig")))
+    rename = {"source_id": "Payment ID", "amount_usd": "Amount", "customer": "Payer Name",
+              "match_tier": "Matching Method", "aging_bucket": "Aging Bucket", "age_days": "Days Open"}
+    rows[0] = [rename.get(h, h) for h in rows[0]]
+    f = tmp_path / "erp_cash_export.csv"
+    with f.open("w", newline="") as fh:
+        csv.writer(fh).writerows(rows)
+    return f
+
+
+def test_unrecognised_required_column_is_left_for_the_analyst_to_map(tmp_path: Path) -> None:
+    f = _erp_export(tmp_path)
+    info = Api().inspect(str(f))
+    assert info["ok"] and info["template"] and info["no_fit_reason"] is None, info
+    tier = next(r for r in info["roles"] if r["role"] == "tier")
+    assert tier["confidence"] == "missing" and "Matching Method" in tier["candidates"]
+    assert any("Match tier" in w for w in info["template"]["warnings"])
+
+    roles = {r["role"]: r["column"] for r in info["roles"] if r["column"]}
+    unmapped = Api().build(str(f), roles, _form(tmp_path / "out_missing"))
+    assert unmapped["ok"] is False
+
+    roles["tier"] = "Matching Method"
+    res = Api().build(str(f), roles, _form(tmp_path / "out"))
+    assert res.get("ok") is not False and res["validation"]["ok"], res
