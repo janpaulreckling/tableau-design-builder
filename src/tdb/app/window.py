@@ -41,6 +41,7 @@ def prepare_frozen_env() -> None:
     os.environ.setdefault("TDB_HOME", str(bundle))
     support = Path.home() / "Library" / "Application Support" / TITLE if sys.platform == "darwin" else Path.home() / f".{TITLE}"
     os.environ.setdefault("TDB_WORK", str(support / "work"))
+    Path(os.environ["TDB_WORK"]).mkdir(parents=True, exist_ok=True)
 
 
 def run() -> None:
