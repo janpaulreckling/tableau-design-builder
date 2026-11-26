@@ -8,6 +8,7 @@ from __future__ import annotations
 import csv
 import hashlib
 from collections import Counter, defaultdict
+from collections.abc import Callable, Collection
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -85,6 +86,7 @@ class DataContractError(ValueError):
 
 def load_config(path: Path) -> dict[str, Any]:
     cfg: dict[str, Any] = yaml.safe_load(path.read_text())
+    kind_of(cfg, source=path.name)  # an unknown kind fails here, not later in the cash path
     return cfg
 
 
@@ -155,23 +157,13 @@ def load(dataset_path: Path, force_fixture: bool = False) -> VerifiedData:
                  "product", "category", "region", "department", "account"):
         if role in available:
             vd.dimensions[role] = _order([r[roles[role]] for r in items], orders.get(role))
-    kind = cfg.get("kind")
-    if kind in ("sales", "variance"):
-        vd.periods = max(1, len(_months(vd)))
-    if kind == "ops":
-        vd.periods = max(1, len({t.created.strftime("%Y-%m") for t in sla.classify_rows(items, roles, cfg)
-                                 if t.created}))
-        for role in ("priority", "category", "agent"):
-            if role in available:
-                vd.dimensions[role] = _order([r[roles[role]] for r in items], cfg.get(role + "_order"))
-    if kind == "ops":
-        _derive_ops_metrics(vd, cfg)
-    elif kind == "sales":
-        _derive_sales_metrics(vd, cfg)
-    elif kind == "variance":
-        _derive_variance_metrics(vd, cfg)
-    else:
-        _derive_metrics(vd, cfg)
+    kind = kind_of(cfg)
+    if kind.months_from is not None:
+        vd.periods = max(1, len(kind.months_from(vd)))
+    for role in kind.extra_dimensions:
+        if role in available:
+            vd.dimensions[role] = _order([r[roles[role]] for r in items], cfg.get(role + "_order"))
+    kind.derive(vd, cfg)
     for key, spec in cfg.get("metrics", {}).items():  # presentation flags from the contract
         if key in vd.metrics:
             m = vd.metrics[key]
@@ -182,7 +174,7 @@ def load(dataset_path: Path, force_fixture: bool = False) -> VerifiedData:
 
 def _reconcile(vd: VerifiedData) -> dict[str, Any]:
     """verified only when a control figure exists and ties; never claimed otherwise."""
-    if vd.config.get("kind") == "ops":
+    if kind_of(vd.config).name == "ops":
         return _reconcile_ops(vd)
     amount = vd.metrics["cash_usd"].value if "cash_usd" in vd.metrics else round(
         sum(vd.amount(r) for r in vd.items), 2)
@@ -416,3 +408,35 @@ def queue(vd: VerifiedData) -> list[Row]:
         vd.review_rows(),
         key=lambda r: (sev.get(r[sc], 99), -int(r[ac] or 0), -vd.amount(r)),
     )
+
+
+def _ops_months(vd: VerifiedData) -> set[str]:
+    return {t.created.strftime("%Y-%m") for t in sla.classify_rows(vd.items, vd.roles, vd.config) if t.created}
+
+
+@dataclass(frozen=True)
+class Kind:
+    """What a dataset contract's `kind` switches: its metrics, how periods are counted, extra breakdown roles,
+    and whether it has one fixed template (no A/B/C design choice). Add a kind here, nowhere else in data/jobs;
+    the workbook CSV columns a kind adds live in derive.DERIVED."""
+    name: str
+    derive: Callable[[VerifiedData, dict[str, Any]], None]
+    months_from: Callable[[VerifiedData], Collection[str]] | None = None
+    extra_dimensions: tuple[str, ...] = ()
+    one_layout: bool = True
+
+
+KINDS: dict[str, Kind] = {k.name: k for k in (
+    Kind("cash", _derive_metrics, one_layout=False),
+    Kind("sales", _derive_sales_metrics, _months),
+    Kind("variance", _derive_variance_metrics, _months),
+    Kind("ops", _derive_ops_metrics, _ops_months, ("priority", "category", "agent")),
+)}
+
+
+def kind_of(cfg: dict[str, Any], source: str = "the dataset contract") -> Kind:
+    """The contract's kind (default cash). An unknown kind is a clear error, never a silent cash build."""
+    name = cfg.get("kind") or "cash"
+    if name not in KINDS:
+        raise DataContractError(f"{source}: unknown kind '{name}'. Known kinds: {', '.join(KINDS)}.")
+    return KINDS[name]

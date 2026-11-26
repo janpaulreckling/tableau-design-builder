@@ -179,7 +179,7 @@ def run(d: Path) -> None:
         (d / "analysis.json").write_text(json.dumps(analysis, indent=1, default=str))
         _check_cancel(d)
 
-        if vd.config.get("kind") in ("sales", "variance", "ops"):
+        if D.kind_of(vd.config).one_layout:
             _finish_sales(d, req, vd, analysis, timings, t_start)
             return
 

@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Any
 
 from . import sla
-from .data import adverse_variance, parse_number
+from .data import adverse_variance, kind_of, parse_number
 
 TOP_N = 10
 TOP_ACCENT = 3
@@ -28,10 +28,13 @@ OPS_DERIVED = ["created_date", "resolution_hours", "sla_target_hours", "sla_stat
                "is_breached"]
 
 
+# columns each kind adds to the workbook's CSV copy; one entry per kind in data.KINDS (a test checks this)
+DERIVED: dict[str, list[str]] = {"cash": [], "sales": ["product_rank", "product_tier"],
+                                 "variance": ["account_rank", "account_tier"], "ops": OPS_DERIVED}
+
+
 def derived_columns(kind: str | None) -> list[str]:
-    return {"sales": ["product_rank", "product_tier"],
-            "variance": ["account_rank", "account_tier"],
-            "ops": OPS_DERIVED}.get(kind or "", [])
+    return DERIVED[kind_of({"kind": kind}).name]
 
 
 def rank_names(totals: dict[str, float]) -> dict[str, int]:
