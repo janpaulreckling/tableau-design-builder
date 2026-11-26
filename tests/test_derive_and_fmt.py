@@ -5,6 +5,9 @@ from __future__ import annotations
 import csv
 import re
 from pathlib import Path
+from xml.etree import ElementTree as ET
+
+import pytest
 
 from tdb import data as D
 from tdb import derive, fmt, paths
@@ -76,3 +79,30 @@ def test_arrow_only_with_a_named_comparison_period() -> None:
 def test_tableau_expressions_are_balanced() -> None:
     for f in (fmt.tableau_money("[x]"), fmt.tableau_smoney("[x]"), fmt.tableau_pct("[x]", signed=True)):
         assert f.count("(") == f.count(")") and len(re.findall(r"\bIF\b", f)) == len(re.findall(r"\bEND\b", f))
+
+
+@pytest.mark.parametrize("name", ["sales_growth", "finance_variance"])
+def test_every_worksheet_field_reference_is_declared_in_its_dependencies(name: str) -> None:
+    """A field a sheet uses (rows, cols, encodings, filters, sorts, slices, style rules, tooltips) that its
+    <datasource-dependencies> does not declare makes Tableau Desktop render an empty sheet."""
+    root = ET.parse(ROOT / "templates" / f"{name}.twb").getroot()
+    for ws in root.iter("worksheet"):
+        view = ws.find("table/view")
+        assert view is not None
+        declared: set[str] = set()
+        for dep in view.findall("datasource-dependencies"):
+            declared |= {c.get("name", "").strip("[]") for c in dep.findall("column")}
+            declared |= {c.get("name", "").strip("[]") for c in dep.findall("column-instance")}
+        body = ET.tostring(ws, encoding="unicode")
+        body = re.sub(r"<datasource-dependencies.*?</datasource-dependencies>", "", body, flags=re.S)
+        used = set(re.findall(r"\[federated\.[^\]]+\]\.\[([^\]]+)\]", body))
+        used = {u for u in used if not u.startswith(":")}
+        assert used <= declared, f"{ws.get('name')}: undeclared {sorted(used - declared)}"
+
+
+def test_sales_top_products_sheet_colours_by_a_calc_not_the_filter_field() -> None:
+    ws = next(w for w in ET.parse(ROOT / "templates" / "sales_growth.twb").getroot().iter("worksheet")
+              if w.get("name") == "Top 10 products")
+    color = ws.find("table/panes/pane/encodings/color")
+    assert color is not None and "Calc_top_flag" in (color.get("column") or "")
+    assert "product_tier" in ET.tostring(ws.find("table/view/filter"), encoding="unicode")  # filter by the CSV tier

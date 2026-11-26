@@ -113,6 +113,11 @@ calc("Calc_latest_lbl", "Latest month (label)", "string", "measure", "nominal",
 calc("Calc_prior_lbl", "Prior month (label)", "string", "measure", "nominal",
      "MIN(LEFT(DATENAME('month',DATEADD('month',-1,[Calc_latest_m])), 3) + \" \" "
      "+ STR(YEAR(DATEADD('month',-1,[Calc_latest_m]))))")
+# The colour comes from a calculated flag over the CSV tier, as in finance_variance (where the raw tier column is
+# used only by the filter); a base column that is filter, colour and tooltip at once rendered an empty sheet.
+calc("Calc_top_flag", "Top 3 flag", "string", "dimension", "nominal",
+     'IF [product_tier] = "Top 3" THEN "Top 3" ELSE "Other top 10" END')
+
 # Rank and top-N come from the CSV (product_tier, written by src/tdb/derive.py), not from table calculations.
 
 # fixed instances of base columns
@@ -199,7 +204,7 @@ def lines(*runs: str) -> str:
 
 PALETTES = {
     "Calc_flag_latest": [("Latest month", ACCENT), ("Earlier months", SLATE)],
-    "tier": [("Top 3", ACCENT), ("Other top 10", SLATE)],
+    "Calc_top_flag": [("Top 3", ACCENT), ("Other top 10", SLATE)],
     "Calc_one": [("Revenue", SLATE)],
 }
 
@@ -214,7 +219,7 @@ CHART_STYLE = ("<style-rule element='cell'><format attr='font-family' value='Tab
                "<format attr='font-size' value='10' /><format attr='color' value='#475569' />{cellfmt}</style-rule>"
                "<style-rule element='header'><format attr='border-style' value='none' /></style-rule>"
                "<style-rule element='label'><format attr='font-family' value='Tableau Book' />"
-               "<format attr='font-size' value='10' /><format attr='color' value='#475569' /></style-rule>"
+               "<format attr='font-size' value='10' /><format attr='color' value='#475569' />{labelfmt}</style-rule>"
                "<style-rule element='gridline'><format attr='line-visibility' value='off' /></style-rule>"
                "<style-rule element='table-div'><format attr='line-visibility' scope='rows' value='off' />"
                "<format attr='line-visibility' scope='cols' value='off' /></style-rule>"
@@ -225,7 +230,7 @@ CHART_STYLE = ("<style-rule element='cell'><format attr='font-family' value='Tab
 def sheet(name: str, *, used: list[str], mark: str, encodings: str, rows: str = "", cols: str = "",
           title: str = "", subtitle: str = "", tooltip: str = "", label: str = "", palette: str = "",
           filters: str = "", sort: str = "", slices: str = "", axis_hide: str = "", mark_style: str = "",
-          table_bg: str = "", cell_fmt: str = "") -> str:
+          table_bg: str = "", cell_fmt: str = "", label_fmt: str = "") -> str:
     """One <worksheet>. `used` = column keys the sheet uses (base keys or calculated names)."""
     columns = {inst(k)[0] for k in used}
     dep = "".join(column_xml(n) for n in deps_of(columns)) + "".join(instance_xml(k) for k in used)
@@ -239,7 +244,7 @@ def sheet(name: str, *, used: list[str], mark: str, encodings: str, rows: str = 
         style = f"<style><style-rule element='table'><format attr='background-color' value='{table_bg}' /></style-rule></style>"
     elif mark != "Text":
         pal = f"<style-rule element='mark'>{palette}</style-rule>" if palette else ""
-        style = ("<style>" + pal + axis_hide + CHART_STYLE.format(cellfmt=cell_fmt) + "</style>")
+        style = ("<style>" + pal + axis_hide + CHART_STYLE.format(cellfmt=cell_fmt, labelfmt=label_fmt) + "</style>")
     return (
         f"    <worksheet name='{esc(name)}'>\n      {head}\n      <table>\n        <view>\n"
         f"          <datasources><datasource caption='{DS_CAPTION}' name='{DS}' /></datasources>\n"
@@ -292,6 +297,11 @@ def top_filter() -> str:
             f"{members}</groupfilter></filter>")
 
 
+# 'Sep 25' instead of 'September 2025' (custom date formats start with '*', cf. '*m/d/yyyy' on a month-truncated
+# field in Tableau's Superstore sample; discrete headers take it in the label rule)
+MONTH_FMT = f"<format attr='text-format' field='{ref('month')}' value='*mmm yy' />"
+
+
 def worksheets() -> str:
     out = []
     out.append(kpi_sheet("KPI revenue", "Calc_rev_txt", "Revenue",
@@ -313,19 +323,19 @@ def worksheets() -> str:
         rows=ref("rev"), cols=ref("month"), title="Monthly revenue",
         subtitle="Revenue per month, latest month highlighted · click a bar below to filter",
         tooltip=month_tip, label=bar_label("rev", 9), palette=palette_xml("Calc_flag_latest", True),
-        axis_hide=hide_axis("rows"), mark_style=MARK_BAR, cell_fmt=K_FMT))
+        axis_hide=hide_axis("rows"), mark_style=MARK_BAR, cell_fmt=K_FMT, label_fmt=MONTH_FMT))
 
     prod_tip = tooltip(run(f"&lt;{ref('product')}&gt;", INK, "Tableau Semibold", 11), NL,
-                       run(f"&lt;{ref('rev')}&gt; revenue (&lt;{ref('tier')}&gt;)", "#475569", "Tableau Book", 10),
+                       run(f"&lt;{ref('rev')}&gt; revenue (&lt;{ref('Calc_top_flag')}&gt;)", "#475569", "Tableau Book", 10),
                        NL, run('<![CDATA[<Sheet name="Tooltip_Product_Trend" maxwidth="320" maxheight="150" '
                                'filter="<All Fields>">]]>', MUTED, "Tableau Book", 9))
     out.append(sheet(
-        "Top 10 products", used=["product", "rev", "tier"], mark="Bar",
-        encodings=(f"<color column='{ref('tier')}' /><text column='{ref('rev')}' />"
-                   f"<tooltip column='{ref('tier')}' /><tooltip column='{ref('rev')}' />"),
+        "Top 10 products", used=["product", "rev", "tier", "Calc_top_flag"], mark="Bar",
+        encodings=(f"<color column='{ref('Calc_top_flag')}' /><text column='{ref('rev')}' />"
+                   f"<tooltip column='{ref('Calc_top_flag')}' /><tooltip column='{ref('rev')}' />"),
         rows=ref("product"), cols=ref("rev"), title="Top 10 products by revenue",
         subtitle="Top 3 highlighted · click a bar to filter the monthly trend",
-        tooltip=prod_tip, label=bar_label("rev"), palette=palette_xml("tier", True),
+        tooltip=prod_tip, label=bar_label("rev"), palette=palette_xml("Calc_top_flag", True),
         filters=top_filter(),
         sort=f"<sort class='computed' column='{ref('product')}' direction='DESC' using='{ref('rev')}' />",
         slices=f"<slices><column>{ref('tier')}</column></slices>",
@@ -346,7 +356,7 @@ def worksheets() -> str:
         "Tooltip_Product_Trend", used=["month", "rev", "Calc_one"], mark="Bar",
         encodings=f"<color column='{ref('Calc_one')}' />", rows=ref("rev"), cols=ref("month"),
         palette=palette_xml("Calc_one", True), axis_hide=hide_axis("rows"),
-        mark_style="<format attr='size' value='0.85' />", cell_fmt=K_FMT))
+        mark_style="<format attr='size' value='0.85' />", cell_fmt=K_FMT, label_fmt=MONTH_FMT))
     return "".join(out)
 
 
@@ -441,7 +451,7 @@ def windows() -> str:
 def datasource() -> str:
     cols = "".join(f"<column datatype='{dt}' name='{n}' ordinal='{i}' />" for i, (n, dt) in enumerate(CSV_COLUMNS))
     all_cols = "".join(column_xml(n) for n in [*BASE, *CALCS])
-    instances = "".join(f"      {instance_xml(k)}\n" for k in ("Calc_flag_latest", "tier", "Calc_one"))
+    instances = "".join(f"      {instance_xml(k)}\n" for k in ("Calc_flag_latest", "Calc_top_flag", "Calc_one"))
     pal = "".join(palette_xml(k, False) for k in PALETTES)
     return (
         f"    <datasource caption='{DS_CAPTION}' inline='true' name='{DS}' version='18.1'>\n"
