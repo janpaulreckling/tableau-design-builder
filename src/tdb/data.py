@@ -228,13 +228,14 @@ def _derive_ops_metrics(vd: VerifiedData, cfg: dict[str, Any]) -> None:
 
 
 def _months(vd: VerifiedData) -> dict[str, float]:
-    """Revenue per calendar month ('YYYY-MM'), from the date and amount roles. Blank dates are skipped."""
+    """Revenue per calendar month ('YYYY-MM'), from the date and amount roles. Dates go through the shared
+    parser (ISO and US m/d/Y, with or without a time); blank or unreadable dates are skipped."""
     out: dict[str, float] = defaultdict(float)
     dc = vd.roles["date"]
     for r in vd.items:
-        d = (r[dc] or "").strip()
-        if d:
-            out[d[:7]] += vd.amount(r)
+        ts = sla.parse_ts(r[dc])
+        if ts is not None:
+            out[f"{ts.year}-{ts.month:02d}"] += vd.amount(r)
     return dict(out)
 
 

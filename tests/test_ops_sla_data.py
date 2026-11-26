@@ -328,7 +328,7 @@ def test_renamed_copy_keeps_time_of_day_in_ticket_timestamps(tmp_path: Path) -> 
     A._write_renamed(src, dest, {"ticket_id": "Ticket", "created_at": "Opened At", "resolved_at": "Closed At"},
                      list(ROLES.values()))
     rows = list(csv.DictReader(dest.open(newline="", encoding="utf-8")))
-    assert rows[0]["created_at"] == "3/31/2026 14:05" and rows[0]["resolved_at"] == "4/1/2026 09:30"
+    assert rows[0]["created_at"] == "2026-03-31 14:05" and rows[0]["resolved_at"] == "2026-04-01 09:30"  # ISO, time kept
     assert rows[1]["resolved_at"] == "" and rows[1]["priority"] == ""
 
 

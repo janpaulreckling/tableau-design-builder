@@ -31,7 +31,7 @@ NUMERIC = {"amount_usd": "number", "age_days": "whole number", "revenue_usd": "n
 # template columns that must hold a date or timestamp (2026-03-31, 2026-03-31 14:05, 3/31/2026)
 DATES = {"order_date", "period", "created_at", "resolved_at"}
 
-TIMESTAMPS = {"created_at", "resolved_at"}  # date columns that stay as written (time of day matters)
+TIMESTAMPS = {"created_at", "resolved_at"}  # written as ISO timestamps, time of day kept (SLA hours need it)
 
 # role -> analyst-facing label for datasets/cash_recon.yaml; other contracts carry their own `labels:`
 LABELS = {
@@ -123,6 +123,14 @@ def _iso_date(raw: str | None) -> str | None:
     (None when it is not a date or timestamp)."""
     ts = sla.parse_ts(raw)
     return ts.date().isoformat() if ts else None
+
+
+def _iso_ts(raw: str | None) -> str | None:
+    """'3/31/2026 14:05' -> '2026-03-31 14:05' (seconds kept when present); None when not a timestamp."""
+    ts = sla.parse_ts(raw)
+    if ts is None:
+        return None
+    return ts.strftime("%Y-%m-%d %H:%M:%S" if ts.second else "%Y-%m-%d %H:%M")
 
 
 def _header(csv_path: Path) -> tuple[list[str], int]:
@@ -242,8 +250,9 @@ def _write_renamed(src: Path, dest: Path, mapping: dict[str, str], target_cols: 
         pad = [""] * len(blank)
         # Tableau reads a column as numeric only if every value is a plain number: '$2,082.08' -> 2082.08
         numeric = [i for i, h in enumerate(new_header) if h in NUMERIC]
-        # ticket timestamps keep their time of day: the SLA hours are computed from them
+        # ticket timestamps keep their time of day (the SLA hours are computed from them), but in one ISO form
         dates = [i for i, h in enumerate(new_header) if h in DATES and h not in TIMESTAMPS]
+        stamps = [i for i, h in enumerate(new_header) if h in TIMESTAMPS]
         for row in reader:
             if any(c.strip() for c in row):
                 row = row + [""] * (len(header) - len(row))
@@ -251,6 +260,8 @@ def _write_renamed(src: Path, dest: Path, mapping: dict[str, str], target_cols: 
                     row[i] = _plain_number(row[i], NUMERIC[new_header[i]])
                 for i in dates:  # '3/31/2026' -> '2026-03-31' so Tableau reads a date
                     row[i] = _iso_date(row[i]) or row[i]
+                for i in stamps:  # '3/31/2026 14:05' -> '2026-03-31 14:05'; blank resolved_at stays blank
+                    row[i] = _iso_ts(row[i]) or row[i]
                 writer.writerow(row + pad)
     return blank
 
