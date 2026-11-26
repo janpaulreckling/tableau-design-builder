@@ -78,11 +78,20 @@ def build_native(job: Path) -> dict[str, Any]:
         "template": {k: tm[k] for k in ("name", "use_case", "chosen_by", "reasons", "warnings")},
         "template_sha256": _sha(src), "working_copy": str(working_copy), "data_dir": str(data_dir),
         "validation": check, "validation_summary": twb_validate.summary(check),
-        "design_previews": "compare.html (designs A/B/C); `tdb choose <job> A|B|C` rebuilds one inside this template",
+        "design_previews": ("compare.html (designs A/B/C); `tdb choose <job> A|B|C` rebuilds one inside this template"
+                            if (job / "compare.html").exists() else ""),
         "dropped_interactions": [], "tableau_rendering": "UNVERIFIED", "created_at": time.time(),
     }
     (out_dir / "handoff.json").write_text(json.dumps(result, indent=1))
-    (out_dir / "handoff.md").write_text(_native_markdown(result))
+    from . import templates as TL
+    spec = TL.load_manifest().get(tm["name"], {})
+    vfile = job / "verification.json"
+    metrics = json.loads(vfile.read_text()).get("metrics", {}) if vfile.exists() else {}
+    req_file = job / "request.json"
+    labels = ({k: (m["label"], m["unit"]) for k, m in D.load_config(Path(json.loads(req_file.read_text())["dataset"]))
+               ["metrics"].items()} if req_file.exists() and metrics else {})
+    shown = [f"{labels[k][0]}: {D.fmt_value(float(v), labels[k][1])}" for k, v in metrics.items() if k in labels]
+    (out_dir / "handoff.md").write_text(_native_markdown(result, spec, shown))
     from .jobs import log, write_status
     if not check["ok"]:
         log(job, f"native template workbook {working_copy.name}: {result['validation_summary']}")
@@ -93,7 +102,18 @@ def build_native(job: Path) -> dict[str, Any]:
     return result
 
 
-def _native_markdown(r: dict[str, Any]) -> str:
+def _rationale_md(spec: dict[str, Any]) -> list[str]:
+    rat = (spec.get("design") or {}).get("rationale") or {}
+    if not rat:
+        return []
+    out = ["", "## Design rationale", "", f"- **Why this template:** {rat.get('why', '')}"]
+    out += [f"- **Chart:** {c}" for c in rat.get("charts", [])]
+    out += [f"- **Colour:** {rat.get('colour', '')}", f"- **Interaction:** {rat.get('interaction', '')}"]
+    return out
+
+
+def _native_markdown(r: dict[str, Any], spec: dict[str, Any] | None = None,
+                     numbers: list[str] | None = None) -> str:
     t = r["template"]
     lines = [f"# {r['label']}", "",
              f"**Template `{t['name']}`** - {t['use_case']} (chosen: {t['chosen_by']}).", "",
@@ -108,11 +128,21 @@ def _native_markdown(r: dict[str, Any]) -> str:
     notes = {"no_hidden_zones": "hidden pop-up panels are shown by a toggle button on the dashboard",
              "floating_zones": "floating objects on the dashboard", "canvas_px": "fixed dashboard size"}
     lines += [f"- {k} (info): {v} - {notes.get(k, '')}" for k, v in r["validation"]["info"].items()]
-    lines += ["", "## Other layouts", "", f"- {r['design_previews']}", "",
-              "## Runtime verification checklist (Tableau Desktop)", "",
+    lines += _rationale_md(spec or {})
+    if r["design_previews"] and "compare.html" in r["design_previews"]:
+        lines += ["", "## Other layouts", "", f"- {r['design_previews']}"]
+    lines += ["", "## Verification checklist (Tableau Desktop)", "",
+              "**Numbers**", ""]
+    lines += [f"- [ ] {c}" for c in ((spec or {}).get("design") or {}).get("verify", [])]
+    if numbers:
+        lines += ["- [ ] Expected values from the CSV: " + "; ".join(numbers)]
+    lines += ["", "**Filter actions**", "",
+              "- [ ] Clicking a bar filters the charts the action targets; clicking it again (or a blank area) restores all rows",
+              "- [ ] The KPI cards do not change when a bar is selected", "",
+              "**Layout**", "",
               "- [ ] Workbook opens without data-source errors (no prompt to locate the CSV)",
-              "- [ ] KPI cards equal the verified metrics in verification.json",
-              "- [ ] Clicking a bar filters the other charts; clearing restores all rows",
+              "- [ ] Every card sits inside the fixed canvas with no clipped axis labels or overlapping zones",
+              "- [ ] Accent colour appears only on the marks named under Colour above",
               "- [ ] Then run `tdb mark-verified <job> --notes \"...\"`", ""]
     return "\n".join(lines)
 

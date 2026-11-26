@@ -146,10 +146,15 @@ def load(dataset_path: Path, force_fixture: bool = False) -> VerifiedData:
         fingerprint=digest.hexdigest()[:16],
     )
     orders = {"severity": cfg.get("severity_order"), "aging": cfg.get("aging_order")}
-    for role in ("status", "tier", "exception", "severity", "aging", "source", "customer"):
+    for role in ("status", "tier", "exception", "severity", "aging", "source", "customer",
+                 "product", "category", "region"):
         if role in available:
             vd.dimensions[role] = _order([r[roles[role]] for r in items], orders.get(role))
-    _derive_metrics(vd, cfg)
+    if cfg.get("kind") == "sales":
+        vd.periods = max(1, len(_months(vd)))
+        _derive_sales_metrics(vd, cfg)
+    else:
+        _derive_metrics(vd, cfg)
     vd.reconciliation = _reconcile(vd)
     return vd
 
@@ -173,6 +178,50 @@ def _reconcile(vd: VerifiedData) -> dict[str, Any]:
         return {"status": "verified", "detail": ["Recomputed metrics match the close summary table."]}
     return {"status": "not_reconciled", "detail": [
         "No control total was provided, so the figures were not reconciled to an outside number."]}
+
+
+def _months(vd: VerifiedData) -> dict[str, float]:
+    """Revenue per calendar month ('YYYY-MM'), from the date and amount roles. Blank dates are skipped."""
+    out: dict[str, float] = defaultdict(float)
+    dc = vd.roles["date"]
+    for r in vd.items:
+        d = (r[dc] or "").strip()
+        if d:
+            out[d[:7]] += vd.amount(r)
+    return dict(out)
+
+
+def _prior_month(ym: str) -> str:
+    y, m = int(ym[:4]), int(ym[5:7])
+    return f"{y - 1}-12" if m == 1 else f"{y}-{m - 1:02d}"
+
+
+def _derive_sales_metrics(vd: VerifiedData, cfg: dict[str, Any]) -> None:
+    """Sales metrics, all recomputed from the order rows. growth = latest month vs the calendar month
+    before it; it is left out when that month has no revenue, never shown as 0."""
+    items = vd.items
+    revenue = round(sum(vd.amount(r) for r in items), 2)
+    cost_col = vd.roles.get("cost")
+    has_cost = bool(cost_col) and any((r.get(cost_col or "") or "").strip() for r in items)
+    cost = round(sum(parse_number(r[cost_col]) for r in items), 2) if has_cost and cost_col else 0.0
+    id_col = vd.roles.get("id")
+    ids = {(r.get(id_col or "") or "").strip() for r in items} - {""}
+    months = _months(vd)
+    growth: float | None = None
+    if months:
+        latest = max(months)
+        prior = months.get(_prior_month(latest), 0.0)
+        growth = round((months[latest] - prior) / prior, 4) if abs(prior) > 0.005 else None
+    derived: dict[str, float | None] = {
+        "sum_amount": revenue, "orders": float(len(ids) or len(items)),
+        "margin": round((revenue - cost) / revenue, 4) if has_cost and abs(revenue) > 0.005 else None,
+        "mom_growth": growth,
+    }
+    for key, spec in cfg["metrics"].items():
+        value = derived[spec["derive"]]
+        if value is None:
+            continue  # not computable from this file (no cost column, one month only)
+        vd.metrics[key] = Metric(key, spec["label"], spec["unit"], value, "derived")
 
 
 def _derive_metrics(vd: VerifiedData, cfg: dict[str, Any]) -> None:

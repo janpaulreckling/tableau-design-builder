@@ -178,6 +178,10 @@ def run(d: Path) -> None:
         (d / "analysis.json").write_text(json.dumps(analysis, indent=1, default=str))
         _check_cancel(d)
 
+        if vd.config.get("kind") == "sales":
+            _finish_sales(d, req, vd, analysis, timings, t_start)
+            return
+
         # 3. designs
         write_status(d, step="designs")
         t = time.perf_counter()
@@ -235,6 +239,26 @@ def run(d: Path) -> None:
     except Exception as exc:
         write_status(d, state="failed", error=str(exc), finished_at=time.time())
         log(d, "FAILED " + traceback.format_exc())
+
+
+def _finish_sales(d: Path, req: dict[str, Any], vd: D.VerifiedData, analysis: dict[str, Any],
+                  timings: dict[str, float], t_start: float) -> None:
+    """Sales contracts have one layout (the template's own): no A/B/C design previews, just the
+    verified metrics and the workbook."""
+    if req["mode"] != "auto":
+        raise RuntimeError("the sales_growth template ships one layout; run it with --mode auto")
+    write_status(d, step="verify")
+    metrics = {k: m.value for k, m in vd.metrics.items()}
+    (d / "verification.json").write_text(json.dumps(
+        {"ok": True, "problems": [], "metrics": metrics, "reconciliation": vd.reconciliation}, indent=1))
+    from . import handoff
+    handoff.build_native(d)
+    timings["total"] = time.perf_counter() - t_start
+    write_status(d, state="handoff_ready", step=None, finished_at=time.time(), timings=timings,
+                 recommended=None, chosen="template", recommendation="")
+    log(d, f"done state=handoff_ready total={timings['total']:.3f}s")
+    sent = notify("Tableau Design Builder", f"Job {d.name}: workbook from template {analysis['template']['name']}")
+    log(d, f"cmux notification sent={sent}")
 
 
 def verify_previews(payloads: dict[str, dict[str, Any]], vd: D.VerifiedData) -> dict[str, Any]:

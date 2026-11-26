@@ -22,13 +22,14 @@ from .. import data as D
 from .. import handoff, jobs, paths, twb_validate
 from .. import templates as TL
 
-DATASET = paths.ROOT / "datasets" / "cash_recon.yaml"
 TABLEAU_DESKTOP_BUNDLE = "com.tableausoftware.tableaudesktop"
 MAX_UNMAPPED = 2  # required roles the analyst may map by hand before the file counts as "no fit"
 # template columns whose values must parse, checked before the pipeline runs: column -> kind
-NUMERIC = {"amount_usd": "number", "age_days": "whole number"}
+NUMERIC = {"amount_usd": "number", "age_days": "whole number", "revenue_usd": "number",
+           "cost_usd": "number", "units": "whole number"}
+DATES = {"order_date"}  # template columns that must hold a date (ISO 2026-03-31 or 3/31/2026)
 
-# role -> analyst-facing label (the role keys are those of datasets/cash_recon.yaml)
+# role -> analyst-facing label for datasets/cash_recon.yaml; other contracts carry their own `labels:`
 LABELS = {
     "id": "Item ID", "date": "Cash date", "amount": "Amount (USD)", "customer": "Customer",
     "source": "Source", "status": "Match status", "tier": "Match tier", "exception_code": "Exception code",
@@ -50,6 +51,17 @@ SYNONYMS: dict[str, list[str]] = {
     "severity": ["priority", "risk"],
     "age_days": ["age", "days_open", "days_outstanding", "aging_days", "days_old"],
     "aging_bucket": ["aging", "age_bucket", "age_group", "aging_group", "bucket"],
+    # sales_growth
+    "order_id": ["order", "order_no", "order_number", "orderid", "invoice_id", "invoice_no", "transaction_id"],
+    "order_date": ["date", "order_dt", "ordered_at", "order_datetime", "sale_date", "sales_date", "invoice_date",
+                   "purchase_date", "transaction_date"],
+    "product": ["product_name", "sku", "item", "item_name", "product_title", "description"],
+    "category": ["product_category", "product_group", "department", "segment"],
+    "region": ["sales_region", "territory", "market", "country", "area"],
+    "revenue_usd": ["revenue", "sales", "sales_usd", "net_sales", "net_revenue", "total_sales", "sales_amount",
+                    "amount", "line_total", "total"],
+    "cost_usd": ["cost", "cogs", "cost_of_goods", "cost_of_goods_sold", "unit_cost_total", "total_cost"],
+    "units": ["quantity", "qty", "unit_count", "units_sold", "items"],
 }
 
 
@@ -65,8 +77,24 @@ def _fail(msg: str) -> dict[str, Any]:
     return {"ok": False, "error": msg}
 
 
-def _contract() -> dict[str, Any]:
-    return D.load_config(DATASET)
+def _contract(template: str) -> dict[str, Any]:
+    """The dataset contract (roles, labels) the template reads its data through."""
+    return D.load_config(TL.contract_path(template))
+
+
+def _label(contract: dict[str, Any], role: str) -> str:
+    return str((contract.get("labels") or {}).get(role) or LABELS.get(role, role))
+
+
+def _iso_date(raw: str | None) -> str | None:
+    """'2026-03-31', '2026-03-31 14:05:00' or '3/31/2026' -> '2026-03-31'; None when it is not a date."""
+    v = (raw or "").strip()
+    for text, fmt in ((v[:10], "%Y-%m-%d"), (v, "%m/%d/%Y")):
+        try:
+            return datetime.strptime(text, fmt).date().isoformat()
+        except ValueError:
+            continue
+    return None
 
 
 def _header(csv_path: Path) -> tuple[list[str], int]:
@@ -83,9 +111,11 @@ def _header(csv_path: Path) -> tuple[list[str], int]:
     return header, rows
 
 
-def _check_types(csv_path: Path, mapping: dict[str, str]) -> None:
-    """Fail early, in plain English, when a mapped numeric column holds text (e.g. 'Widget' as the amount)."""
-    checks = {user: (col, NUMERIC[col]) for col, user in mapping.items() if col in NUMERIC}
+def _check_types(csv_path: Path, mapping: dict[str, str], contract: dict[str, Any]) -> None:
+    """Fail early, in plain English, when a mapped numeric column holds text (e.g. 'Widget' as the amount)
+    or a mapped date column holds something that is not a date."""
+    checks = {user: (col, NUMERIC.get(col, "date")) for col, user in mapping.items()
+              if col in NUMERIC or col in DATES}
     if not checks:
         return
     with csv_path.open(newline="", encoding="utf-8-sig") as f:
@@ -93,19 +123,23 @@ def _check_types(csv_path: Path, mapping: dict[str, str]) -> None:
             for user, (col, kind) in checks.items():
                 if not (row.get(user) or "").strip():
                     continue
-                try:
-                    v = D.parse_number(row.get(user))
-                    ok = kind == "number" or v.is_integer()
-                except ValueError:
-                    ok = False
+                if kind == "date":
+                    ok = _iso_date(row.get(user)) is not None
+                    kind = "date such as 2026-03-31"
+                else:
+                    try:
+                        v = D.parse_number(row.get(user))
+                        ok = kind == "number" or v.is_integer()
+                    except ValueError:
+                        ok = False
                 if not ok:
-                    raise _UserError(f"Column '{user}' is mapped to {LABELS.get(_role_of(col), col)}, which "
-                                     f"needs a {kind}, but row {n} contains '{row.get(user)}'. "
+                    raise _UserError(f"Column '{user}' is mapped to {_label(contract, _role_of(contract, col))}, "
+                                     f"which needs a {kind}, but row {n} contains '{row.get(user)}'. "
                                      "Choose a different column or fix the file.")
 
 
-def _role_of(col: str) -> str:
-    return next((r for r, c in _contract()["roles"].items() if c == col), col)
+def _role_of(contract: dict[str, Any], col: str) -> str:
+    return next((r for r, c in contract["roles"].items() if c == col), col)
 
 
 def _propose(header: list[str], contract: dict[str, Any], required: set[str]) -> list[dict[str, Any]]:
@@ -135,15 +169,17 @@ def _propose(header: list[str], contract: dict[str, Any], required: set[str]) ->
     for role, col in roles.items():
         chosen, conf = plan[role]
         cands = ([chosen] if chosen and conf == "synonym" else []) + free
-        out.append({"role": role, "label": LABELS.get(role, role), "required": col in required,
+        out.append({"role": role, "label": _label(contract, role), "required": col in required,
                     "column": chosen, "confidence": conf, "candidates": cands})
     return out
 
 
-def _required_columns() -> set[str]:
+def _required_columns(template: str | None = None) -> set[str]:
+    """Required columns of one template, or of every template when none is named."""
     cols: set[str] = set()
-    for spec in TL.load_manifest().values():
-        cols.update(spec.get("required", []))
+    for name, spec in TL.load_manifest().items():
+        if template in (None, name):
+            cols.update(spec.get("required", []))
     return cols
 
 
@@ -177,11 +213,14 @@ def _write_renamed(src: Path, dest: Path, mapping: dict[str, str], target_cols: 
         pad = [""] * len(blank)
         # Tableau reads a column as numeric only if every value is a plain number: '$2,082.08' -> 2082.08
         numeric = [i for i, h in enumerate(new_header) if h in NUMERIC]
+        dates = [i for i, h in enumerate(new_header) if h in DATES]
         for row in reader:
             if any(c.strip() for c in row):
                 row = row + [""] * (len(header) - len(row))
                 for i in numeric:
                     row[i] = _plain_number(row[i], NUMERIC[new_header[i]])
+                for i in dates:  # '3/31/2026' -> '2026-03-31' so Tableau reads a date
+                    row[i] = _iso_date(row[i]) or row[i]
                 writer.writerow(row + pad)
     return blank
 
@@ -225,37 +264,56 @@ class Api:
 
     def _inspect(self, csv_path: Path) -> dict[str, Any]:
         header, rows = _header(csv_path)
-        contract = _contract()
-        required = _required_columns()
-        roles = _propose(header, contract, required)
-        mapping = {contract["roles"][r["role"]]: r["column"] for r in roles if r["column"]}
-        template: dict[str, Any] | None = None
-        no_fit: str | None = None
-        try:
-            template, warnings = self._match(csv_path, mapping, contract, None)
-            template["warnings"] = warnings
-        except TL.TemplateError as exc:
+        # Try every template with its own contract: which one reads this file?
+        fits: list[tuple[int, int, str, list[dict[str, Any]], dict[str, Any], dict[str, Any]]] = []
+        near: list[tuple[int, int, str, list[dict[str, Any]], dict[str, Any], dict[str, Any]]] = []
+        known = {_norm(c) for spec in TL.load_manifest().values()
+                 for c in [*spec.get("required", []), *spec.get("optional", [])]}
+        closest: tuple[int, int, str, list[dict[str, Any]], dict[str, Any]] | None = None
+        for idx, name in enumerate(TL.load_manifest()):
+            contract = _contract(name)
+            roles = _propose(header, contract, _required_columns(name))
+            mapping = {contract["roles"][r["role"]]: r["column"] for r in roles if r["column"]}
             unmapped = [r for r in roles if r["required"] and not r["column"]]
+            if closest is None or len(unmapped) < closest[0]:
+                closest = (len(unmapped), idx, name, roles, contract)
+            try:
+                hit, warnings = self._match(csv_path, mapping, contract, name)
+                hit["warnings"] = warnings
+                hit["reasons"] = [x for x in hit["reasons"] if x != "chosen with --template"]
+                fits.append((-len(mapping), idx, name, roles, contract, hit))
+                continue
+            except TL.TemplateError:
+                pass
             # stand-ins: unused columns that are not themselves a known template column (as_of_date
             # is never "the amount"); with none left, the data really lacks the column -> no fit.
-            known = {_norm(c) for spec in TL.load_manifest().values()
-                     for c in [*spec.get("required", []), *spec.get("optional", [])]}
             free = [c for c in header if c and c not in mapping.values() and _norm(c) not in known]
-            template = self._match_if_user_maps(csv_path, mapping, contract, unmapped, free)
-            if template is None:
-                missing = [f"{r['label']} ({contract['roles'][r['role']]})" for r in unmapped]
-                no_fit = (f"No template fits {csv_path.name}. Missing required column(s): {', '.join(missing)}."
-                          if missing else str(exc))
+            tpl = self._match_if_user_maps(csv_path, name, mapping, contract, unmapped, free)
+            if tpl is not None:
+                near.append((len(unmapped), idx, name, roles, contract, tpl))
+        pool = sorted(fits, key=lambda t: t[:2]) or sorted(near, key=lambda t: t[:2])
+        template: dict[str, Any] | None = None
+        no_fit: str | None = None
+        if pool:
+            _, _, chosen, roles, contract, template = pool[0]
+        else:
+            assert closest is not None
+            _, _, chosen, roles, contract = closest
+            unmapped = [r for r in roles if r["required"] and not r["column"]]
+            missing = [f"{r['label']} ({contract['roles'][r['role']]})" for r in unmapped]
+            no_fit = (f"No template fits {csv_path.name}. Missing required column(s): {', '.join(missing)}."
+                      if missing else f"No template fits {csv_path.name}.")
         return {"ok": True, "rows": rows, "columns": header, "template": template, "no_fit_reason": no_fit,
-                "roles": roles, "default_out_dir": str(Path.home() / "Documents" / "Tableau Design Builder"
-                                                       / _norm(csv_path.stem))}
+                "roles": roles, "contract": chosen,
+                "default_out_dir": str(Path.home() / "Documents" / "Tableau Design Builder" / _norm(csv_path.stem))}
 
-    def _match_if_user_maps(self, csv_path: Path, mapping: dict[str, str], contract: dict[str, Any],
+    def _match_if_user_maps(self, csv_path: Path, template: str, mapping: dict[str, str], contract: dict[str, Any],
                             unmapped: list[dict[str, Any]], free: list[str]) -> dict[str, Any] | None:
         """Required roles the app could not recognise don't sink the file while unused columns remain:
         the template is matched as if the analyst picks one for each, and the confirm screen asks them to.
         Value checks are skipped here (the stand-in columns are arbitrary); build re-runs the full match."""
-        required = [r for r in contract["roles"] if contract["roles"][r] in _required_columns()]
+        req_cols = _required_columns(template)
+        required = [r for r in contract["roles"] if contract["roles"][r] in req_cols]
         # Only a near-fit qualifies: most required roles recognised, at most MAX_UNMAPPED left to the analyst.
         # A file about something else (sales, HR) must still end in "no template fits".
         if not unmapped or len(unmapped) > MAX_UNMAPPED or len(free) < len(unmapped) \
@@ -265,14 +323,14 @@ class Api:
         for r, col in zip(unmapped, free, strict=False):
             provisional[contract["roles"][r["role"]]] = col
         try:
-            template, _ = self._match(csv_path, provisional, contract, None)
+            tpl, _ = self._match(csv_path, provisional, contract, template)
         except TL.TemplateError:
             return None
         names = ", ".join(r["label"] for r in unmapped)
-        template["reasons"] = [f"{len(required) - len(unmapped)} of {len(required)} required columns recognised",
-                               f"choose the column for: {names}"]
-        template["warnings"] = [f"Choose which column holds: {names}. The template needs it."]
-        return template
+        tpl["reasons"] = [f"{len(required) - len(unmapped)} of {len(required)} required columns recognised",
+                          f"choose the column for: {names}"]
+        tpl["warnings"] = [f"Choose which column holds: {names}. The template needs it."]
+        return tpl
 
     def _match(self, csv_path: Path, mapping: dict[str, str], contract: dict[str, Any],
                override: str | None) -> tuple[dict[str, Any], list[str]]:
@@ -300,8 +358,6 @@ class Api:
 
     def _build(self, csv_path: Path, roles: dict[str, str], form: dict[str, Any]) -> dict[str, Any]:
         header, _rows = _header(csv_path)
-        contract = _contract()
-        required = _required_columns()
         audience = str(form.get("audience") or "").strip()
         decision = str(form.get("decision") or "").strip()
         if not audience or not decision:
@@ -318,31 +374,43 @@ class Api:
             except ValueError as exc:
                 raise _UserError(f"The control total '{ct}' is not a number.") from exc
 
-        # roles: {role: user header}; every role needs a header that exists in the CSV
+        # roles: {role: user header}; the template (and so the contract) is the one the roles belong to
+        override = str(form["template"]) if form.get("template") else None
+        if override and override not in TL.load_manifest():
+            raise _UserError(f"Unknown template '{override}'; available: {', '.join(sorted(TL.load_manifest()))}.")
+        ranked = []
+        for idx, name in enumerate(TL.load_manifest()):
+            if override and name != override:
+                continue
+            c = _contract(name)
+            req = _required_columns(name)
+            lacking = [r for r, col in c["roles"].items() if col in req and not roles.get(r)]
+            foreign = [r for r in roles if r not in c["roles"]]
+            ranked.append((len(lacking), len(foreign), idx, name, c, req))
+        _, _, _, tname, contract, required = min(ranked, key=lambda t: t[:3])
         mapping: dict[str, str] = {}  # template column -> user header
         for role, col in contract["roles"].items():
             chosen = roles.get(role)
             if chosen:
                 if chosen not in header:
-                    raise _UserError(f"Column '{chosen}' (for {LABELS.get(role, role)}) is not in the CSV.")
+                    raise _UserError(f"Column '{chosen}' (for {_label(contract, role)}) is not in the CSV.")
                 mapping[col] = chosen
         used = list(mapping.values())
         dupes = sorted({h for h in used if used.count(h) > 1})
         if dupes:
             raise _UserError(f"Column(s) {', '.join(dupes)} are mapped to more than one field.")
-        absent = [f"{LABELS.get(r, r)} ({c})" for r, c in contract["roles"].items()
+        absent = [f"{_label(contract, r)} ({c})" for r, c in contract["roles"].items()
                   if c in required and c not in mapping]
         if absent:
             raise _UserError(f"Required column(s) missing: {', '.join(absent)}. Map each one to a column "
                              "in your file, or add it to the CSV and try again.")
 
-        _check_types(csv_path, mapping)
+        _check_types(csv_path, mapping, contract)
 
         job_root = paths.work_dir() / "app" / datetime.now().strftime("%Y%m%d-%H%M%S-%f")
         data_dir = job_root / "data"
-        override = str(form["template"]) if form.get("template") else None
         try:
-            tpl, tpl_warnings = self._match(csv_path, mapping, contract, override)
+            tpl, tpl_warnings = self._match(csv_path, mapping, contract, tname)
         except TL.TemplateError as exc:
             raise _UserError(str(exc)) from exc
         data_file = tpl["data_file"]
@@ -367,7 +435,7 @@ class Api:
         dataset_path.write_text(yaml.safe_dump(cfg, sort_keys=False))
 
         job_id = jobs.submit(brief_path, dataset_path, mode="auto", foreground=True,
-                             template=override or tpl["name"])
+                             template=tname)
         jd = jobs.job_dir(job_id)
         st = jobs.read_status(jd)
         if st.get("state") != "handoff_ready":
