@@ -1,0 +1,12 @@
+title: Accounts receivable aging review
+audience: Controller and the credit and collections team reviewing open invoices before the weekly cash call
+primary_decision: How much of our receivables is late, how late, and which customers do we call first?
+context: >
+  Reviewed weekly from the ERP's open-invoice export. The controller wants open AR, the share past due,
+  the money more than 60 days past due, DSO, the aging buckets, the customers with the most overdue money,
+  and what is coming due for the cash forecast.
+wants:
+  - open AR by aging bucket
+  - top overdue customers
+  - money coming due
+display: {width: 1280, height: 860, medium: desktop}

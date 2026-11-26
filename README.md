@@ -16,6 +16,11 @@ Demo: the November close of the sibling project `~/vibecode/cash-reconciliation-
 2026-11-26). The KPI cards show the same figures the app reconciles: 750 tickets, 6.9 h, 58 open, 13.2%.
 The filter actions still need a manual click-through.*
 
+![ar_aging template opened in Tableau Desktop](docs/screenshots/ar_aging.png)
+
+*`ar_aging` from a 556-row ledger sample (paid and open invoices, credit notes), opened unchanged in Tableau Desktop
+2026.2 on 2026-11-26: $3.39M open AR, 51.1% overdue, $674.8K over 60 days, DSO 77 days, the same figures as the app.*
+
 **How it was built and validated (AI-assisted, CIS 9655 principles):** [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md)
 
 **See input vs. output without installing anything:** [`examples/`](examples/README.md) holds the brief,
@@ -148,7 +153,7 @@ The output folder receives three files:
 
 The workbook's data connection points at that folder, so Tableau opens it without asking for the CSV.
 
-The app tries every template's contract against the file and uses the one that fits: a sales file (order date, revenue, product; common headers such as `Date`, `Sales`, `SKU` are recognised, and `$1,200.50`, `(20.00)` and `3/14/2026` are read) gets `sales_growth`, a budget-vs-actual file (period, department, actual, budget; `Month`, `Dept`, `Actuals`, `Plan` work) gets `finance_variance`, a support-ticket export (ticket id, created, resolved; `Case ID`, `Opened`, `Closed` work) gets `ops_sla`, a cash file gets `finance_close`. For sales the control total is checked against the revenue total, for budget files against the actual total. Every `handoff.md` ends with a **Design rationale** (why this template, chart types, colour) and a **Verification checklist** (how to check the numbers, filter actions and layout in Tableau Desktop).
+The app tries every template's contract against the file and uses the one that fits: a sales file (order date, revenue, product; common headers such as `Date`, `Sales`, `SKU` are recognised, and `$1,200.50`, `(20.00)` and `3/14/2026` are read) gets `sales_growth`, a budget-vs-actual file (period, department, actual, budget; `Month`, `Dept`, `Actuals`, `Plan` work) gets `finance_variance`, a support-ticket export (ticket id, created, resolved; `Case ID`, `Opened`, `Closed` work) gets `ops_sla`, an open-invoice export (invoice id, customer, invoice and due date, open amount; `Invoice No`, `Balance`, `Due Date`, `Status` work) gets `ar_aging`, a cash file gets `finance_close`. For sales the control total is checked against the revenue total, for budget files against the actual total. Every `handoff.md` ends with a **Design rationale** (why this template, chart types, colour) and a **Verification checklist** (how to check the numbers, filter actions and layout in Tableau Desktop).
 
 Reconciliation is reported as **verified** only when you enter a control total and the recomputed amounts tie to it. Without a control total it says **not reconciled**; when they do not tie it says **failed**.
 
@@ -175,6 +180,7 @@ The packaged app stores its jobs in `~/Library/Application Support/Tableau Desig
 | `finance_close.twb` | Month-end cash reconciliation close | `recipes/close_v9.py`: the close_v9 card layout, recoloured to one accent and with dataset-specific text made generic. The recipe reads its base workbook from the sibling repo at a pinned commit; the committed `.twb` works without it. |
 | `sales_growth.twb` | Sales and e-commerce growth: revenue, gross margin, month-over-month growth, top products | `recipes/sales_growth.py`, written from scratch (`.venv/bin/python recipes/sales_growth.py`). 1280x860: header, four KPI cards, monthly revenue, top-10 products and revenue by category as horizontal bars. One accent (`#D9531E`) marks the latest month and the top 3 products; there is no categorical palette. Clicking a bar filters the monthly trend. Sample: `examples/sales_growth` (`scripts/make_sales_sample.py`, deterministic). |
 | `finance_variance.twb` | Budget vs actual variance by department and account | `recipes/finance_variance.py`, written from scratch (`.venv/bin/python recipes/finance_variance.py`). 1280x860: header, four KPI cards (actual, budget, variance $, variance %), monthly actual columns labelled with their variance to budget, variance by department and top-10 accounts as horizontal bars. One accent (`#D9531E`) marks UNFAVORABLE variance only (expense over budget, revenue under budget; the `higher_is_better` list in `datasets/budget_actuals.yaml` drives the sign logic); favorable bars are grey. Clicking a department filters the monthly chart and the accounts. Sample: `examples/finance_variance` (`scripts/make_variance_sample.py`, deterministic). |
+| `ar_aging.twb` | Accounts receivable aging: open AR, overdue share, money over 60 days past due, DSO, who to call | `recipes/ar_aging.py`, written from scratch (`.venv/bin/python recipes/ar_aging.py`). 1280x860: header, four KPI cards, open AR by days past due (Current, 1-30, 31-60, 61-90, 90+), the top 10 overdue customers and the money coming due by days to due date. Paid rows, credit notes, the as-of date, buckets, customer ranks and the DSO switch are computed in Python (`src/tdb/receivables.py`) and written into the job's CSV copy. One accent (`#D9531E`) marks the 61+ buckets and the top 3 overdue customers. Clicking a bucket filters the customers; clicking a customer filters the buckets and the coming-due view. Sample: `examples/ar_aging` (`scripts/make_ar_aging_sample.py`, deterministic). Static render checked in Tableau Desktop 2026.2 on 2026-11-26; filter actions not yet clicked through. |
 | `ops_sla.twb` | Support SLA: ticket volume, median resolution time, open backlog, SLA breach rate | `recipes/ops_sla.py`, written from scratch (`.venv/bin/python recipes/ops_sla.py`). 1280x860: header, four KPI cards, SLA breach rate by month with a 10% ceiling line, breach rate by category, median resolution hours by priority with the SLA target as a line. Per-ticket target, status (Met / Breached / Open) and flags are computed in Python (`src/tdb/sla.py`) and written into the job's CSV copy. One accent (`#D9531E`) marks months and categories above the ceiling and priorities over target. Clicking a category or priority filters the other views. Sample: `examples/ops_sla` (`scripts/make_sla_sample.py`, deterministic). Static render checked in Tableau Desktop 2026.2 on 2026-11-26 (screenshot above); filter actions not yet clicked through. |
 
 Each manifest entry also names its dataset contract (`contract:` in `templates/templates.yaml`, a file in
@@ -187,7 +193,13 @@ qualify for `finance_close`. `finance_variance` needs `period`, `department`, `a
 `ops_sla` needs `ticket_id`, `created_at` and `resolved_at` (blank = open); `priority`, `category`, `agent` and `sla_hours`
 are optional. Its control total is the ticket count.
 
-Planned next: `ar_aging` and `pnl_margin` (plans in progress).
+`ar_aging` needs `invoice_id`, `customer`, `invoice_date`, `due_date` and `open_amount` (negative = credit note);
+`invoice_amount`, `payment_terms`, `collector`, `invoice_status`, `paid_date` and `as_of_date` are optional. Paid rows
+(status Paid/Closed/Cleared, or a paid date) never count in aging or Open AR. The fourth card shows DSO (open AR over the
+last 90 days of invoicing) when the file holds paid invoices and invoice amounts; otherwise it shows the average days
+past due and says why. Its control total is the sum of `open_amount` over the unpaid rows.
+
+Planned next: `pnl_margin` (plan in progress).
 
 ## Layout build into the working copy (`src/tdb/twb_build.py`, `tdb choose` only)
 
@@ -270,8 +282,8 @@ Generated workbooks avoid two things that render differently online: dropdown fi
   roles and its own design set.
 - The layout build reuses existing sheets only; it never creates worksheets. It is tuned
   to one template family (text-file connection `federated.cash`, a status column).
-- The template library holds four blueprints (`finance_close`, `sales_growth`, `finance_variance`, `ops_sla`). Matching in the CLI compares exact
-  column names; the desktop app also maps common synonyms. `sales_growth`, `finance_variance` and `ops_sla` have one layout (no A/B/C previews) and
+- The template library holds five blueprints (`finance_close`, `sales_growth`, `finance_variance`, `ops_sla`, `ar_aging`). Matching in the CLI
+  compares exact column names; the desktop app also maps common synonyms. All but `finance_close` have one layout (no A/B/C previews) and
   run in `--mode auto` only.
 - Tableau runtime behaviour is checked by opening the copy (`tdb inspect-tableau`), never
   in the background. Headless checks cannot prove rendering.

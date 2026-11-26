@@ -21,7 +21,7 @@ itself saved.
 
 | Principle | Where it lives |
 |---|---|
-| **Data and task abstraction** (Munzner) | Each template has a dataset contract (`datasets/*.yaml`) that names semantic roles (date, amount, budget, department) and the business task (`kind: cash`, `sales`, `variance`). Template matching uses roles, not file names. |
+| **Data and task abstraction** (Munzner) | Each template has a dataset contract (`datasets/*.yaml`) that names semantic roles (date, amount, budget, department) and the business task (`kind: cash`, `sales`, `variance`, `ops`, `receivables`). Template matching uses roles, not file names. |
 | **Spatial position first** (Cleveland & McGill) | Main comparisons are horizontal bars on a common zero baseline; KPI cards carry the exact numbers. |
 | **Single-accent pop-out** (preattentive processing) | One accent colour marks only what needs action: unfavorable variance, the top 3 products, unmatched cash. Tests check that every colour in a template is a neutral or the one accent. |
 | **Brushing & linking** (coordinated multiple views) | Filter actions run from the breakdown charts to the other views; the KPI cards never filter, so the headline stays stable. |
@@ -30,7 +30,7 @@ itself saved.
 
 ## Validation
 
-1. **Automated tests:** 125 pytest cases, plus ruff and mypy in strict mode. They cover:
+1. **Automated tests:** 229 pytest cases, plus ruff and mypy in strict mode. They cover:
    - template routing,
    - sign and scaling rules,
    - deterministic top-N ranking,

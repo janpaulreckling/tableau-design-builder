@@ -125,3 +125,11 @@ def test_reconciliation_sums_open_amount_over_unpaid_rows(tmp_path: Path) -> Non
     vd.control_total = total + 1
     assert D._reconcile(vd)["status"] == "failed"
     assert D.fmt(vd.metrics["kpi4_days"]).endswith(" days")
+
+
+def test_every_fourth_card_context_fits_on_the_card() -> None:
+    """Tableau Desktop cut 'Days of sales outstanding, last 90 days of invo..' at 1280x860."""
+    texts = [R.DSO_CONTEXT, "DSO needs paid invoices in the file", "DSO needs invoices from the last 90 days",
+             "DSO needs the invoice amount column"]
+    src = (ROOT / "src" / "tdb" / "receivables.py").read_text(encoding="utf-8")
+    assert all(t in src for t in texts) and max(len(t) for t in texts) <= R.CONTEXT_MAX

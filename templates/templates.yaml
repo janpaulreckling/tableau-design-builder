@@ -114,3 +114,30 @@ templates:
         - "Median resolution equals the median of resolution_hours over resolved tickets."
         - "SLA breach rate equals Breached / (Met + Breached) from the sla_status column; open tickets still within target are not counted."
         - "Clicking a category leaves the four KPI cards unchanged."
+  ar_aging:
+    file: ar_aging.twb
+    use_case: Accounts receivable aging (open AR, overdue share, 61+ exposure, DSO, who to call)
+    audience: Controller, credit and collections team, CFO
+    dashboard: AR aging dashboard
+    data_file: open_invoices.csv
+    contract: open_invoices.yaml   # aging rules: paid rows, credit notes, as-of date, buckets, the DSO switch
+    kpis: [open AR, overdue share, over 60 days past due, DSO or average days past due]
+    required: [invoice_id, customer, invoice_date, due_date, open_amount]
+    optional: [invoice_amount, payment_terms, collector, invoice_status, paid_date, as_of_date]
+    design:
+      layout: header, four KPI cards, full-width open AR by days past due, then the top 10 overdue customers and the money coming due (F-pattern)
+      palette: muted slate; burnt orange #D9531E is the only accent and marks money that needs a call (61+ days past due, the top 3 overdue customers)
+      source: recipes/ar_aging.py (generated from scratch; regenerate with that recipe)
+      rationale:
+        why: "The data has an open amount and a due date per invoice, so the question is how much is owed, how late it is, and which customers to call first."
+        charts:
+          - "KPI cards: open AR, the overdue share, the money over 60 days past due, and DSO (or the average days past due when the file has no paid invoices to measure sales against; the card says why)."
+          - "Open AR by days past due as columns in bucket order on a zero baseline, so the shape of the ledger is read left (current) to right (oldest)."
+          - "Top 10 overdue customers as horizontal bars sorted by overdue amount, and the money not yet due by days to due date as columns, for the cash forecast."
+        colour: "One accent (#D9531E) on muted slate. The accent marks only the buckets 61+ days past due and the three largest overdue customers; everything else is grey. There is no red/green. Credit notes and paid invoices are never netted into a bucket."
+        interaction: "Clicking a bucket filters the customer list; clicking a customer filters the buckets and the coming-due view (dashboard filter actions); the KPI cards always show the full file."
+      verify:
+        - "Open AR equals the sum of open_amount over unpaid rows with a positive amount; the bucket columns add up to it."
+        - "Overdue share equals the open amount past its due date (as of the as-of date) divided by Open AR."
+        - "The fourth card reads DSO when the file holds paid invoices, else Avg days past due with the reason in grey."
+        - "Clicking a customer leaves the four KPI cards unchanged."

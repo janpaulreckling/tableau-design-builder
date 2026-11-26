@@ -1,0 +1,203 @@
+{
+ "title": "Accounts receivable aging review",
+ "audience": "Controller and the credit and collections team reviewing open invoices before the weekly cash call",
+ "primary_decision": "How much of our receivables is late, how late, and which customers do we call first?",
+ "profile": "executive",
+ "profile_scores": {
+  "operator": 0,
+  "executive": 3,
+  "diagnostic": 0
+ },
+ "profile_cues": {
+  "operator": [],
+  "executive": [
+   "controller"
+  ],
+  "diagnostic": []
+ },
+ "display": {
+  "width": 1280,
+  "height": 860,
+  "medium": "desktop"
+ },
+ "wants": [
+  {
+   "text": "open AR by aging bucket",
+   "supported": false,
+   "reason": "no field for aging in the data"
+  },
+  {
+   "text": "top overdue customers",
+   "supported": false,
+   "reason": "no field for due_date in the data"
+  },
+  {
+   "text": "money coming due",
+   "supported": true,
+   "reason": "fields present: n/a"
+  }
+ ],
+ "metric_definitions": [
+  {
+   "key": "open_ar",
+   "label": "Open AR",
+   "unit": "usd",
+   "provenance": "derived",
+   "note": ""
+  },
+  {
+   "key": "overdue_pct",
+   "label": "Overdue share",
+   "unit": "pct",
+   "provenance": "derived",
+   "note": ""
+  },
+  {
+   "key": "risk_usd",
+   "label": "Over 60 days past due",
+   "unit": "usd",
+   "provenance": "derived",
+   "note": ""
+  },
+  {
+   "key": "kpi4_days",
+   "label": "DSO",
+   "unit": "days",
+   "provenance": "derived",
+   "note": "Based on the last 90 days of invoicing"
+  }
+ ],
+ "dimensions": {
+  "status": 3,
+  "customer": 40
+ },
+ "missing_fields": [
+  "invoice_id",
+  "payout_id",
+  "due_date"
+ ],
+ "data_issues": [],
+ "raw": {
+  "title": "Accounts receivable aging review",
+  "audience": "Controller and the credit and collections team reviewing open invoices before the weekly cash call",
+  "primary_decision": "How much of our receivables is late, how late, and which customers do we call first?",
+  "context": "Reviewed weekly from the ERP's open-invoice export. The controller wants open AR, the share past due, the money more than 60 days past due, DSO, the aging buckets, the customers with the most overdue money, and what is coming due for the cash forecast.\n",
+  "wants": [
+   "open AR by aging bucket",
+   "top overdue customers",
+   "money coming due"
+  ],
+  "display": {
+   "width": 1280,
+   "height": 860,
+   "medium": "desktop"
+  }
+ },
+ "data_source": "examples/ar_aging/input",
+ "is_fixture": false,
+ "dataset_fingerprint": "a23ec2dd4b9b3151",
+ "template": {
+  "name": "ar_aging",
+  "path": "templates/ar_aging.twb",
+  "dashboard": "AR aging dashboard",
+  "data_file": "open_invoices.csv",
+  "use_case": "Accounts receivable aging (open AR, overdue share, 61+ exposure, DSO, who to call)",
+  "chosen_by": "auto",
+  "matched_required": [
+   "invoice_id",
+   "customer",
+   "invoice_date",
+   "due_date",
+   "open_amount"
+  ],
+  "matched_optional": [
+   "invoice_amount",
+   "payment_terms",
+   "collector",
+   "invoice_status",
+   "paid_date",
+   "as_of_date"
+  ],
+  "reasons": [
+   "all 5 required columns present (invoice_id, customer, invoice_date, due_date, open_amount)",
+   "6/6 optional columns present"
+  ],
+  "warnings": [],
+  "ranking": [
+   {
+    "name": "ar_aging",
+    "missing_required": [],
+    "matched_required": [
+     "invoice_id",
+     "customer",
+     "invoice_date",
+     "due_date",
+     "open_amount"
+    ],
+    "matched_optional": [
+     "invoice_amount",
+     "payment_terms",
+     "collector",
+     "invoice_status",
+     "paid_date",
+     "as_of_date"
+    ],
+    "optional_total": 6
+   },
+   {
+    "name": "ops_sla",
+    "missing_required": [
+     "ticket_id",
+     "created_at",
+     "resolved_at"
+    ],
+    "matched_required": [],
+    "matched_optional": [],
+    "optional_total": 4
+   },
+   {
+    "name": "sales_growth",
+    "missing_required": [
+     "order_date",
+     "revenue_usd",
+     "product"
+    ],
+    "matched_required": [],
+    "matched_optional": [],
+    "optional_total": 5
+   },
+   {
+    "name": "finance_variance",
+    "missing_required": [
+     "period",
+     "department",
+     "actual_usd",
+     "budget_usd"
+    ],
+    "matched_required": [],
+    "matched_optional": [],
+    "optional_total": 3
+   },
+   {
+    "name": "finance_close",
+    "missing_required": [
+     "source_id",
+     "amount_usd",
+     "status",
+     "match_tier",
+     "exception_reason",
+     "age_days",
+     "aging_bucket"
+    ],
+    "matched_required": [
+     "customer"
+    ],
+    "matched_optional": [
+     "as_of_date"
+    ],
+    "optional_total": 5
+   }
+  ]
+ },
+ "workbook_data": "work/jobs/20261126-065104-66bf/workbook_data"
+}

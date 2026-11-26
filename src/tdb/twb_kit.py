@@ -194,11 +194,15 @@ class Kit:
             f"          </pane>\n        </panes>\n        <rows>{rows}</rows>\n        <cols>{cols}</cols>\n"
             "      </table>\n    </worksheet>\n")
 
-    def kpi_sheet(self, name: str, value: str, label: str, context: list[str], extra: list[str]) -> str:
+    def kpi_sheet(self, name: str, value: str, label: str, context: list[str], extra: list[str],
+                  label_field: str = "") -> str:
+        """A KPI card: big value, label, grey context line. `label_field` takes the label from a calc (a card whose
+        title is decided per build, e.g. DSO vs average days past due); it must also be listed in `extra`."""
         keys = [value, *extra]
         enc = "".join(f"<text column='{self.ref(k)}' />" for k in keys)
+        title = self.field(label_field) if label_field else esc(label)
         lab = ("<customized-label>" + formatted(
-            lines(run(self.field(value), INK, "Tableau Bold", 26), run(esc(label), INK, "Tableau Semibold", 10),
+            lines(run(self.field(value), INK, "Tableau Bold", 26), run(title, INK, "Tableau Semibold", 10),
                   run("".join(context), MUTED, "Tableau Book", 9))) + "</customized-label>")
         return self.sheet(name, used=keys, mark="Text", encodings=enc, label=lab, table_bg="#ffffff",
                           mark_style="<format attr='mark-labels-show' value='true' />"

@@ -1,0 +1,16 @@
+{
+ "ok": true,
+ "problems": [],
+ "metrics": {
+  "open_ar": 3385376.06,
+  "overdue_pct": 0.5113324928516213,
+  "risk_usd": 674795.53,
+  "kpi4_days": 77
+ },
+ "reconciliation": {
+  "status": "not_reconciled",
+  "detail": [
+   "No control total was provided, so the open amounts were not reconciled to an outside number."
+  ]
+ }
+}

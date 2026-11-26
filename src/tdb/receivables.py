@@ -33,7 +33,8 @@ CREDIT, PAID, NO_DUE = "Credit", "Paid", "No due date"
 PAID_WORDS = {"paid", "closed", "cleared", "settled", "fully paid", "yes", "true", "1"}
 DSO_WINDOW_DAYS = 90
 DSO_LABEL, AVG_LABEL = "DSO", "Avg days past due"
-DSO_CONTEXT = "Days of sales outstanding, last 90 days of invoicing"
+DSO_CONTEXT = "Based on the last 90 days of invoicing"
+CONTEXT_MAX = 40  # characters that fit on a KPI card's grey line at 1280x860 (checked in Tableau Desktop)
 
 
 def _num(raw: str | None) -> float:
@@ -154,7 +155,7 @@ def kpi4(invoices: list[Invoice], as_of: date | None, has_invoiced: bool) -> Kpi
         billed = sum(i.invoiced for i in invoices if i.invoice_date and start < i.invoice_date <= as_of)
         if billed > 0:
             return Kpi4(DSO_LABEL, DSO_CONTEXT, int(round(open_ar / billed * DSO_WINDOW_DAYS)))
-        why = "DSO needs invoices dated in the last 90 days"
+        why = "DSO needs invoices from the last 90 days"
     elif not any(i.paid for i in invoices):
         why = "DSO needs paid invoices in the file"
     else:
@@ -162,7 +163,7 @@ def kpi4(invoices: list[Invoice], as_of: date | None, has_invoiced: bool) -> Kpi
     overdue = [i for i in invoices if i.overdue > 0]
     total = sum(i.overdue for i in overdue)
     days = int(round(sum(i.overdue * (i.days_past_due or 0) for i in overdue) / total)) if total else 0
-    return Kpi4(AVG_LABEL, f"Overdue invoices, weighted by amount · {why}", days)
+    return Kpi4(AVG_LABEL, why, days)  # the label already says what the number is; the line says why
 
 
 def due_window(inv: Invoice) -> str:

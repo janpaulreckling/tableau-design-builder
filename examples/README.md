@@ -102,4 +102,24 @@ categories and agents, about 8% still open at the end. No real company data.
 | `output/verification.json` | Metrics recomputed from the CSV: 750 tickets, median 6.9 h, 58 open, 13.2% SLA breach rate |
 
 The accent marks SLA problems only: months and categories above the 10% breach ceiling, priorities whose median resolution
-exceeds their target. The workbook has not been opened in Tableau Desktop yet (handoff status UNVERIFIED).
+exceeds their target. Opened in Tableau Desktop 2026.2 on 2026-11-26: it renders as generated (screenshot in
+`docs/screenshots/ops_sla.png`); the filter actions still need a manual click-through.
+
+## `ar_aging/`: accounts receivable aging review (synthetic data)
+
+**Business question:** how much of our receivables is late, how late, and which customers do we call first?
+
+**Data:** 556 synthetic ledger rows as of 2026-11-30 (`scripts/make_ar_aging_sample.py`, fixed seed): 335 paid invoices,
+214 open ones spread over the aging buckets (some partly paid), 7 credit notes, 40 customers, four collectors. Most of
+the money over 60 days past due sits with a few customers. No real company data.
+
+| File | What it is |
+|---|---|
+| `input/open_invoices.csv` | One row per invoice or credit note: dates, open and invoice amount, terms, collector, status, paid date, as-of date |
+| `output/tableau/ar_aging.twb` | The generated workbook from the `ar_aging` template; reads `open_invoices.csv` (with the derived aging columns) from the same folder |
+| `output/tableau/handoff.md` | Why this template, design rationale, validation result and the verification checklist |
+| `output/verification.json` | Metrics recomputed from the CSV: $3.39M open AR, 51.1% overdue, $674.8K over 60 days, DSO 77 days |
+
+The accent marks money that needs a call only: the 61-90 and 90+ buckets and the three largest overdue customers. Paid
+rows and credit notes are never netted into a bucket. Opened in Tableau Desktop 2026.2 on 2026-11-26: it renders as
+generated (`docs/screenshots/ar_aging.png`); the filter actions still need a manual click-through.

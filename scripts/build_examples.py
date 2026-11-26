@@ -39,6 +39,8 @@ EXAMPLES = {
                          ["budget_actuals.csv"], ["analysis.json", "verification.json"]),
     "ops_sla": (ROOT / "briefs" / "ops_sla_support_lead.yaml", ROOT / "datasets" / "support_tickets.yaml",
                 ["support_tickets.csv"], ["analysis.json", "verification.json"]),
+    "ar_aging": (ROOT / "briefs" / "ar_aging_controller.yaml", ROOT / "datasets" / "open_invoices.yaml",
+                 ["open_invoices.csv"], ["analysis.json", "verification.json"]),
 }
 
 

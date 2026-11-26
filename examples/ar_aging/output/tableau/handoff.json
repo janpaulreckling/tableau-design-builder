@@ -1,0 +1,46 @@
+{
+ "label": "TABLEAU WORKBOOK - template layout, rendering UNVERIFIED",
+ "template": {
+  "name": "ar_aging",
+  "use_case": "Accounts receivable aging (open AR, overdue share, 61+ exposure, DSO, who to call)",
+  "chosen_by": "auto",
+  "reasons": [
+   "all 5 required columns present (invoice_id, customer, invoice_date, due_date, open_amount)",
+   "6/6 optional columns present"
+  ],
+  "warnings": []
+ },
+ "template_sha256": "5446e2cefca37963",
+ "working_copy": "work/jobs/20261126-065104-66bf/tableau/ar_aging.twb",
+ "data_dir": "work/jobs/20261126-065104-66bf/workbook_data",
+ "validation": {
+  "ok": true,
+  "checks": {
+   "well_formed_xml": true,
+   "datatypes_valid": true,
+   "formulas_balanced": true,
+   "no_dropdown_filters": true,
+   "no_static_colour_override": true,
+   "fields_declared": true,
+   "kpi_cards_never_filtered": true,
+   "fields_in_csv": true,
+   "zone_ids_unique": true,
+   "zones_reference_existing_sheets": true,
+   "in_bounds": true,
+   "no_overlaps": true
+  },
+  "info": {
+   "no_hidden_zones": true,
+   "floating_zones": 0,
+   "canvas_px": [
+    1280,
+    860
+   ]
+  }
+ },
+ "validation_summary": "PASSED",
+ "design_previews": "",
+ "dropped_interactions": [],
+ "tableau_rendering": "UNVERIFIED",
+ "created_at": 1795693864.8446422
+}

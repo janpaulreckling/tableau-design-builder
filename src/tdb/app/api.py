@@ -27,9 +27,9 @@ MAX_UNMAPPED = 2  # required roles the analyst may map by hand before the file c
 # template columns whose values must parse, checked before the pipeline runs: column -> kind
 NUMERIC = {"amount_usd": "number", "age_days": "whole number", "revenue_usd": "number",
            "cost_usd": "number", "units": "whole number", "actual_usd": "number", "budget_usd": "number",
-           "prior_year_usd": "number", "sla_hours": "number"}
+           "prior_year_usd": "number", "sla_hours": "number", "open_amount": "number", "invoice_amount": "number"}
 # template columns that must hold a date or timestamp (2026-03-31, 2026-03-31 14:05, 3/31/2026)
-DATES = {"order_date", "period", "created_at", "resolved_at"}
+DATES = {"order_date", "period", "created_at", "resolved_at", "invoice_date", "due_date", "paid_date", "as_of_date"}
 
 TIMESTAMPS = {"created_at", "resolved_at"}  # written as ISO timestamps, time of day kept (SLA hours need it)
 
@@ -82,10 +82,24 @@ SYNONYMS: dict[str, list[str]] = {
     "priority": ["severity", "urgency"],
     "agent": ["assignee", "owner", "assigned_to", "handler"],
     "sla_hours": ["sla", "sla_target", "target_hours"],
+    # ar_aging (open invoices)
+    "invoice_id": ["invoice", "invoice_no", "invoice_number", "inv_no", "document_no", "document_number", "doc_no"],
+    "invoice_date": ["inv_date", "document_date", "doc_date", "invoice_dt", "billing_date", "date"],
+    "due_date": ["due", "payment_due", "due_dt", "net_due_date", "payment_due_date"],
+    "open_amount": ["outstanding", "balance", "amount_due", "residual", "open_balance", "balance_due",
+                    "amount_outstanding", "amount_remaining", "remaining_amount"],
+    "invoice_amount": ["amount", "invoice_total", "original_amount", "gross_amount", "total_amount", "total"],
+    "payment_terms": ["terms", "payment_term", "credit_terms"],
+    "collector": ["collector_name", "ar_owner", "account_manager", "credit_controller", "owner"],
 }
 # extra synonyms that only apply to contracts of one kind (so e.g. a sales file's 'type' is never read as category)
 KIND_SYNONYMS: dict[str, dict[str, list[str]]] = {
     "ops": {"category": ["type", "issue_type", "queue", "topic", "complaint_type"]},
+    # 'status' and 'paid' are scoped to receivables so they never claim an ops or cash column
+    "receivables": {"invoice_status": ["status", "payment_status", "paid", "is_paid", "state"],
+                    "paid_date": ["paid_on", "date_paid", "payment_date", "cleared_date", "clearing_date"],
+                    "as_of_date": ["as_of", "run_date", "report_date", "snapshot_date", "aging_date"],
+                    "customer": ["debtor", "customer_id", "bill_to", "sold_to"]},
 }
 
 

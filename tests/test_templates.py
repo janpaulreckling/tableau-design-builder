@@ -54,7 +54,7 @@ def test_missing_required_column_fails_with_its_name(tmp_path: Path) -> None:
 
 
 def test_unknown_override_lists_available_templates() -> None:
-    with pytest.raises(templates.TemplateError, match="available: finance_close"):
+    with pytest.raises(templates.TemplateError, match="available: .*finance_close"):
         templates.match(ITEMS, override="nope")
 
 
@@ -153,7 +153,7 @@ def tdb(*args: str, work: Path) -> subprocess.CompletedProcess[str]:
 
 def test_cli_unknown_template_exits_nonzero(tmp_path: Path) -> None:
     r = tdb("run", "briefs/cash_recon_review_analyst.yaml", "--template", "nope", "--foreground", work=tmp_path)
-    assert r.returncode != 0 and "available: finance_close" in r.stderr
+    assert r.returncode != 0 and "available: " in r.stderr and "finance_close" in r.stderr
 
 
 def run_on_csv(tmp_path: Path, drop: tuple[str, ...] = (), bom: bool = False) -> subprocess.CompletedProcess[str]:

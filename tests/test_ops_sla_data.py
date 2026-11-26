@@ -14,7 +14,6 @@ import yaml
 
 from tdb import data as D
 from tdb import derive, paths, sla
-from tdb import templates as TL
 from tdb.app import api as A
 from tdb.app.api import Api
 
@@ -390,7 +389,7 @@ def test_new_synonyms_leave_existing_template_mappings_unchanged() -> None:
     baseline: dict[str, dict[str, str]] = json.loads(
         (paths.ROOT / "tests" / "fixtures" / "ops_sla" / "synonym_baseline.json").read_text())
     extras = ["type", "id", "date", "key", "queue", "topic", "priority", "owner", "closed", "created"]
-    existing = [n for n in TL.load_manifest() if n != "ops_sla"]
+    existing = sorted({k.split("|")[0] for k in baseline})  # the templates that existed when it was frozen
     seen = set()
     for name in existing:
         contract = A._contract(name)
