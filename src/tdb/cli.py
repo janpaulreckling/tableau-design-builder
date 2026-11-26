@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import importlib
 import json
 import subprocess
 import sys
@@ -149,6 +150,15 @@ def cmd_ref(a: argparse.Namespace) -> None:
         print(f"{len(r.notes)} references, cache hits={r.hits} misses={r.misses}, {r.seconds:.3f}s")
 
 
+def cmd_app(_a: argparse.Namespace) -> None:
+    try:
+        run = importlib.import_module("tdb.app.window").run
+    except (ImportError, AttributeError) as exc:
+        raise SystemExit(f"The desktop app is not available: {exc}. "
+                         "Install its dependencies with the 'app' extra (pywebview).") from exc
+    run()
+
+
 def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser(prog="tdb", description="Tableau Design Builder")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -192,6 +202,7 @@ def main(argv: list[str] | None = None) -> None:
     g.add_argument("--workbook")
     ra.add_argument("--meta", help="YAML file with title, creator, audience, decision, layout, tags, ...")
     ref.set_defaults(func=cmd_ref)
+    sub.add_parser("app", help="open the desktop app (drop a CSV, get a validated .twb)").set_defaults(func=cmd_app)
     a = p.parse_args(argv)
     a.func(a)
 
