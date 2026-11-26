@@ -22,3 +22,6 @@ dist/
 build/
 *.spec
 .DS_Store
+
+# third-party reference workbooks (Tableau Public, Exchange accelerators, #RWFD): local only, never committed
+benchmarks/raw_twb/
