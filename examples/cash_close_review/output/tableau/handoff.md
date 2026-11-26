@@ -19,6 +19,7 @@ Result: **PASSED**
 - datatypes_valid: True
 - formulas_balanced: True
 - no_dropdown_filters: True
+- no_static_colour_override: True
 - fields_in_csv: True
 - zone_ids_unique: True
 - zones_reference_existing_sheets: True

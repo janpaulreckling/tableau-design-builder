@@ -63,6 +63,17 @@ def validate(twb: Path, csv_dir: Path | None = None, portable: bool = False) -> 
                         if z.get("mode") == "checkdropdown"})
     checks["no_dropdown_filters"] = dropdowns or True
 
+    # A static mark colour in a pane that also maps colour through <encodings> overrides the palette (every mark one colour).
+    overrides = []
+    for ws in root.iter("worksheet"):
+        for pane in ws.iter("pane"):
+            if pane.find("encodings/color") is None:
+                continue
+            if any(f.get("attr") == "color" for sr in pane.iter("style-rule") if sr.get("element") == "mark"
+                   for f in sr.findall("format")):
+                overrides.append(str(ws.get("name")))
+    checks["no_static_colour_override"] = sorted(set(overrides)) or True
+
     # fields that exist in the CSV the workbook reads
     conns = [c for c in root.iter("connection") if c.get("class") == "textscan"]
     missing: list[str] = []

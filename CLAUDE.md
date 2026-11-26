@@ -44,3 +44,23 @@ Claude is the Technical Implementation Partner. The user is Product Owner and Bu
   (rebuild with `.venv/bin/python scripts/build_examples.py`).
 - Keep `README.md` current: business problem, time-saved metrics, UI/UX design principles, a Mermaid diagram
   (`Input -> Processing -> Template Match -> QA Check -> Tableau Output`) and setup instructions.
+
+## 7. Dashboard design rules (every template; source: ~/.claude/plans/2026-11-25-dashboard-standard-spec.md)
+- **Layout:** fixed 1280x860, background #F4F6F9, white tiled cards (1px #E5E7EB), no floating zones. Header row,
+  then at most 4 KPI cards, then at most 3 views (overview -> breakdown -> details on demand). No raw detail tables on the canvas.
+- **Encoding (Munzner, Cleveland):** main comparisons as position on a common zero-based scale (horizontal bars for
+  categories); no stacked bars for exact group comparisons.
+- **Colour (Cairo, Tufte):** muted slate/grey plus ONE accent, used only for what needs action (unfavorable variance,
+  top 3, SLA breach). Colour-blind safe, never red/green alone. The same meaning carries through KPIs, legend and charts. No gridlines, borders or 3D for decoration.
+- **Numbers:** $K/$M scaling via `src/tdb/fmt.py`; signed deltas; a ▲/▼ only next to a named comparison period.
+- **Interaction (Riche, brushing & linking):** filter actions from breakdown charts to the other views; KPI cards never filter.
+- **Every build ships** a design rationale (why this template, chart types and colours) and a Desktop verification checklist.
+
+## 8. Tableau XML guardrails (learned in Tableau Desktop)
+- Copy XML idioms from `templates/finance_close.twb` (saved by Desktop). Do not invent attribute names.
+- Rank/top-N goes into the job's CSV copy (`src/tdb/derive.py`), never into RANK table calcs.
+- A colour/tooltip flag must be an aggregate measure calc with a `usr:` instance. A row-level dimension calc on
+  `<encodings>` over a filter-only column blanks the whole sheet.
+- Every field a worksheet references must be declared in its `<datasource-dependencies>`.
+- Discrete palettes map through `<encodings><color column=...>`; no static `<format attr='color'>` overriding them.
+- Tableau Public: no `checkdropdown` filter cards; `mark-labels-mode='all'` next to `mark-labels-cull='false'`.

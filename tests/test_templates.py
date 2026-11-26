@@ -260,3 +260,21 @@ def test_bar_labels_are_never_culled(name: str) -> None:
     for rule in re.findall(r"<style-rule element='mark'>.*?</style-rule>", text, flags=re.S):
         if "mark-labels-cull" in rule:
             assert "attr='mark-labels-mode' value='all'" in rule
+
+
+def test_validator_rejects_static_mark_colour_over_a_palette(tmp_path: Path) -> None:
+    """A static <format attr='color'> on marks overrides the colour encoding; every bar would get one colour."""
+    for name in ("finance_close", "sales_growth", "finance_variance"):
+        assert twb_validate.validate(ROOT / "templates" / f"{name}.twb")["checks"]["no_static_colour_override"] is True
+    text = TEMPLATE.read_text()
+    i = text.find("<color column=")
+    j = text.find("<style-rule element='mark'>", i)
+    k = text.find("</panes>", i)
+    assert i > 0 and 0 < j < k  # a pane with a colour encoding and its own mark style rule
+    rule = "<style-rule element='mark'>"
+    p = tmp_path / TEMPLATE.name
+    p.write_text(text[:j] + rule + "<format attr='color' value='#D9531E' />" + text[j + len(rule):])
+    for f in (ROOT / "examples").glob("cash_close_review/output/tableau/*.csv"):
+        (tmp_path / f.name).write_bytes(f.read_bytes())
+    r = twb_validate.validate(p)
+    assert r["checks"]["no_static_colour_override"] not in (True, [])

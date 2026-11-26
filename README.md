@@ -10,6 +10,8 @@ touches the workbook.
 Demo: the November close of the sibling project `~/vibecode/cash-reconciliation-engine`
 (58 payments, $210,423.98).
 
+**How it was built and validated (AI-assisted, CIS 9655 principles):** [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md)
+
 **See input vs. output without installing anything:** [`examples/`](examples/README.md) holds the brief,
 the CSVs, the HTML previews and the generated `.twb` from one real run.
 
