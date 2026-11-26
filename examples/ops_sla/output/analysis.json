@@ -1,0 +1,183 @@
+{
+ "title": "Support SLA review",
+ "audience": "Head of support and team leads reviewing resolution times and SLA breaches",
+ "primary_decision": "Where are we breaching SLA, and which categories and priorities drive it?",
+ "profile": "operator",
+ "profile_scores": {
+  "operator": 0,
+  "executive": 0,
+  "diagnostic": 0
+ },
+ "profile_cues": {
+  "operator": [],
+  "executive": [],
+  "diagnostic": []
+ },
+ "display": {
+  "width": 1280,
+  "height": 860,
+  "medium": "desktop"
+ },
+ "wants": [
+  {
+   "text": "SLA breach rate by month",
+   "supported": true,
+   "reason": "fields present: n/a"
+  },
+  {
+   "text": "SLA breach rate by category",
+   "supported": true,
+   "reason": "fields present: n/a"
+  },
+  {
+   "text": "resolution time by priority against target",
+   "supported": false,
+   "reason": "no field for severity in the data"
+  }
+ ],
+ "metric_definitions": [
+  {
+   "key": "tickets",
+   "label": "Tickets",
+   "unit": "count",
+   "provenance": "derived",
+   "note": ""
+  },
+  {
+   "key": "median_hours",
+   "label": "Median resolution",
+   "unit": "hours",
+   "provenance": "derived",
+   "note": ""
+  },
+  {
+   "key": "open_backlog",
+   "label": "Open backlog",
+   "unit": "count",
+   "provenance": "derived",
+   "note": ""
+  },
+  {
+   "key": "sla_breach_pct",
+   "label": "SLA breach rate",
+   "unit": "pct",
+   "provenance": "derived",
+   "note": ""
+  }
+ ],
+ "dimensions": {
+  "category": 6,
+  "priority": 4,
+  "agent": 7
+ },
+ "missing_fields": [
+  "invoice_id",
+  "owner",
+  "payout_id",
+  "due_date"
+ ],
+ "data_issues": [],
+ "raw": {
+  "title": "Support SLA review",
+  "audience": "Head of support and team leads reviewing resolution times and SLA breaches",
+  "primary_decision": "Where are we breaching SLA, and which categories and priorities drive it?",
+  "context": "Reviewed weekly. The support lead wants ticket volume, resolution time, the open backlog and the share of tickets that missed their SLA target, by month, category and priority.\n",
+  "wants": [
+   "SLA breach rate by month",
+   "SLA breach rate by category",
+   "resolution time by priority against target"
+  ],
+  "display": {
+   "width": 1280,
+   "height": 860,
+   "medium": "desktop"
+  }
+ },
+ "data_source": "examples/ops_sla/input",
+ "is_fixture": false,
+ "dataset_fingerprint": "e7417691e1efc747",
+ "template": {
+  "name": "ops_sla",
+  "path": "templates/ops_sla.twb",
+  "dashboard": "SLA dashboard",
+  "data_file": "support_tickets.csv",
+  "use_case": "Support SLA (ticket volume, resolution time, open backlog, SLA breaches)",
+  "chosen_by": "auto",
+  "matched_required": [
+   "ticket_id",
+   "created_at",
+   "resolved_at"
+  ],
+  "matched_optional": [
+   "priority",
+   "category",
+   "agent",
+   "sla_hours"
+  ],
+  "reasons": [
+   "all 3 required columns present (ticket_id, created_at, resolved_at)",
+   "4/4 optional columns present"
+  ],
+  "warnings": [],
+  "ranking": [
+   {
+    "name": "ops_sla",
+    "missing_required": [],
+    "matched_required": [
+     "ticket_id",
+     "created_at",
+     "resolved_at"
+    ],
+    "matched_optional": [
+     "priority",
+     "category",
+     "agent",
+     "sla_hours"
+    ],
+    "optional_total": 4
+   },
+   {
+    "name": "sales_growth",
+    "missing_required": [
+     "order_date",
+     "revenue_usd",
+     "product"
+    ],
+    "matched_required": [],
+    "matched_optional": [
+     "category"
+    ],
+    "optional_total": 5
+   },
+   {
+    "name": "finance_variance",
+    "missing_required": [
+     "period",
+     "department",
+     "actual_usd",
+     "budget_usd"
+    ],
+    "matched_required": [],
+    "matched_optional": [],
+    "optional_total": 3
+   },
+   {
+    "name": "finance_close",
+    "missing_required": [
+     "source_id",
+     "amount_usd",
+     "customer",
+     "status",
+     "match_tier",
+     "exception_reason",
+     "age_days",
+     "aging_bucket"
+    ],
+    "matched_required": [],
+    "matched_optional": [],
+    "optional_total": 5
+   }
+  ]
+ },
+ "workbook_data": "work/jobs/20261126-062043-bad2/workbook_data"
+}

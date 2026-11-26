@@ -203,6 +203,17 @@
     "optional_total": 5
    },
    {
+    "name": "ops_sla",
+    "missing_required": [
+     "ticket_id",
+     "created_at",
+     "resolved_at"
+    ],
+    "matched_required": [],
+    "matched_optional": [],
+    "optional_total": 4
+   },
+   {
     "name": "sales_growth",
     "missing_required": [
      "order_date",

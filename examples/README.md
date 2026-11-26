@@ -86,3 +86,20 @@ contains no real customers.
 | `output/verification.json` | Metrics recomputed from the CSV (actual, budget, variance, variance %, net unfavorable variance) |
 
 The accent colour marks unfavorable variance only: an expense above budget or revenue below it. The workbook has not been opened in Tableau Desktop yet (handoff status UNVERIFIED).
+
+## `ops_sla/`: support SLA review (synthetic data)
+
+**Business question:** where are we breaching SLA, and which categories and priorities drive it?
+
+**Data:** 750 synthetic tickets created over 12 months of 2026 (`scripts/make_sla_sample.py`, fixed seed), four priorities, several
+categories and agents, about 8% still open at the end. No real company data.
+
+| File | What it is |
+|---|---|
+| `input/support_tickets.csv` | One row per ticket: created and resolved timestamps, priority, category, agent, optional SLA hours |
+| `output/tableau/ops_sla.twb` | The generated workbook from the `ops_sla` template; reads `support_tickets.csv` (with the derived SLA columns) from the same folder |
+| `output/tableau/handoff.md` | Why this template, design rationale, validation result and the verification checklist |
+| `output/verification.json` | Metrics recomputed from the CSV: 750 tickets, median 6.9 h, 58 open, 13.2% SLA breach rate |
+
+The accent marks SLA problems only: months and categories above the 10% breach ceiling, priorities whose median resolution
+exceeds their target. The workbook has not been opened in Tableau Desktop yet (handoff status UNVERIFIED).

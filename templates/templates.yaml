@@ -87,3 +87,30 @@ templates:
         - "Variance card equals Actual minus Budget; Variance % equals that difference divided by Budget."
         - "A department bar equals the sum over its rows of (actual - budget) for expense rows and (budget - actual) for revenue rows."
         - "Clicking a department leaves the four KPI cards unchanged."
+  ops_sla:
+    file: ops_sla.twb
+    use_case: Support SLA (ticket volume, resolution time, open backlog, SLA breaches)
+    audience: Head of support, team leads and operations managers
+    dashboard: SLA dashboard
+    data_file: support_tickets.csv
+    contract: support_tickets.yaml   # SLA rules: target hours by priority, breach ceiling, censoring of open tickets
+    kpis: [tickets, median resolution hours, open backlog, SLA breach rate]
+    required: [ticket_id, created_at, resolved_at]
+    optional: [priority, category, agent, sla_hours]
+    design:
+      layout: header, four KPI cards, full-width SLA breach rate by month, then breach rate by category and median resolution time by priority (F-pattern)
+      palette: muted slate; burnt orange #D9531E is the only accent and marks SLA problems only (breach rate above the ceiling, median over the SLA target)
+      source: recipes/ops_sla.py (generated from scratch; regenerate with that recipe)
+      rationale:
+        why: "The data has a created and a resolved time per ticket, so the question is how fast tickets are closed, how many wait, and where the SLA is missed."
+        charts:
+          - "KPI cards: tickets, median resolution hours (the median, because a few very long tickets distort an average), open backlog, and SLA breach rate against a 10% ceiling."
+          - "SLA breach rate by month as columns on a zero baseline with the ceiling as a reference line, so the months above it are read against one line, not estimated."
+          - "Breach rate by category and median resolution by priority as horizontal bars from a zero baseline; the priority bars carry the SLA target as a line on each bar."
+        colour: "One accent (#D9531E) on muted slate. The accent marks only months and categories above the breach ceiling and priorities whose median exceeds their target; everything else is grey. There is no red/green."
+        interaction: "Clicking a category or a priority bar filters the monthly chart and the other breakdown (dashboard filter actions); the KPI cards always show the full file."
+      verify:
+        - "Tickets card equals the number of rows in the CSV; Open backlog equals the rows with a blank resolved_at."
+        - "Median resolution equals the median of resolution_hours over resolved tickets."
+        - "SLA breach rate equals Breached / (Met + Breached) from the sla_status column; open tickets still within target are not counted."
+        - "Clicking a category leaves the four KPI cards unchanged."

@@ -142,7 +142,7 @@ The output folder receives three files:
 
 The workbook's data connection points at that folder, so Tableau opens it without asking for the CSV.
 
-The app tries every template's contract against the file and uses the one that fits: a sales file (order date, revenue, product; common headers such as `Date`, `Sales`, `SKU` are recognised, and `$1,200.50`, `(20.00)` and `3/14/2026` are read) gets `sales_growth`, a budget-vs-actual file (period, department, actual, budget; `Month`, `Dept`, `Actuals`, `Plan` work) gets `finance_variance`, a cash file gets `finance_close`. For sales the control total is checked against the revenue total, for budget files against the actual total. Every `handoff.md` ends with a **Design rationale** (why this template, chart types, colour) and a **Verification checklist** (how to check the numbers, filter actions and layout in Tableau Desktop).
+The app tries every template's contract against the file and uses the one that fits: a sales file (order date, revenue, product; common headers such as `Date`, `Sales`, `SKU` are recognised, and `$1,200.50`, `(20.00)` and `3/14/2026` are read) gets `sales_growth`, a budget-vs-actual file (period, department, actual, budget; `Month`, `Dept`, `Actuals`, `Plan` work) gets `finance_variance`, a support-ticket export (ticket id, created, resolved; `Case ID`, `Opened`, `Closed` work) gets `ops_sla`, a cash file gets `finance_close`. For sales the control total is checked against the revenue total, for budget files against the actual total. Every `handoff.md` ends with a **Design rationale** (why this template, chart types, colour) and a **Verification checklist** (how to check the numbers, filter actions and layout in Tableau Desktop).
 
 Reconciliation is reported as **verified** only when you enter a control total and the recomputed amounts tie to it. Without a control total it says **not reconciled**; when they do not tie it says **failed**.
 
@@ -169,6 +169,7 @@ The packaged app stores its jobs in `~/Library/Application Support/Tableau Desig
 | `finance_close.twb` | Month-end cash reconciliation close | `recipes/close_v9.py`: the close_v9 card layout, recoloured to one accent and with dataset-specific text made generic. The recipe reads its base workbook from the sibling repo at a pinned commit; the committed `.twb` works without it. |
 | `sales_growth.twb` | Sales and e-commerce growth: revenue, gross margin, month-over-month growth, top products | `recipes/sales_growth.py`, written from scratch (`.venv/bin/python recipes/sales_growth.py`). 1280x860: header, four KPI cards, monthly revenue, top-10 products and revenue by category as horizontal bars. One accent (`#D9531E`) marks the latest month and the top 3 products; there is no categorical palette. Clicking a bar filters the monthly trend. Sample: `examples/sales_growth` (`scripts/make_sales_sample.py`, deterministic). |
 | `finance_variance.twb` | Budget vs actual variance by department and account | `recipes/finance_variance.py`, written from scratch (`.venv/bin/python recipes/finance_variance.py`). 1280x860: header, four KPI cards (actual, budget, variance $, variance %), monthly actual columns labelled with their variance to budget, variance by department and top-10 accounts as horizontal bars. One accent (`#D9531E`) marks UNFAVORABLE variance only (expense over budget, revenue under budget; the `higher_is_better` list in `datasets/budget_actuals.yaml` drives the sign logic); favorable bars are grey. Clicking a department filters the monthly chart and the accounts. Sample: `examples/finance_variance` (`scripts/make_variance_sample.py`, deterministic). |
+| `ops_sla.twb` | Support SLA: ticket volume, median resolution time, open backlog, SLA breach rate | `recipes/ops_sla.py`, written from scratch (`.venv/bin/python recipes/ops_sla.py`). 1280x860: header, four KPI cards, SLA breach rate by month with a 10% ceiling line, breach rate by category, median resolution hours by priority with the SLA target as a line. Per-ticket target, status (Met / Breached / Open) and flags are computed in Python (`src/tdb/sla.py`) and written into the job's CSV copy. One accent (`#D9531E`) marks months and categories above the ceiling and priorities over target. Clicking a category or priority filters the other views. Sample: `examples/ops_sla` (`scripts/make_sla_sample.py`, deterministic). |
 
 Each manifest entry also names its dataset contract (`contract:` in `templates/templates.yaml`, a file in
 `datasets/`), so the app and the pipeline read the data through the roles, labels and metrics of the template
@@ -177,7 +178,10 @@ that matched. `sales_growth` needs `order_date`, `revenue_usd` and `product`; `c
 qualify for `finance_close`. `finance_variance` needs `period`, `department`, `actual_usd` and `budget_usd`; `account`,
 `account_type` and `prior_year_usd` are optional; neither of the other two samples qualifies for it, and it qualifies for neither of them.
 
-Planned next: `operations_efficiency`, with its own sample dataset.
+`ops_sla` needs `ticket_id`, `created_at` and `resolved_at` (blank = open); `priority`, `category`, `agent` and `sla_hours`
+are optional. Its control total is the ticket count.
+
+Planned next: `ar_aging` and `pnl_margin` (plans in progress).
 
 ## Layout build into the working copy (`src/tdb/twb_build.py`, `tdb choose` only)
 
@@ -260,8 +264,8 @@ Generated workbooks avoid two things that render differently online: dropdown fi
   roles and its own design set.
 - The layout build reuses existing sheets only; it never creates worksheets. It is tuned
   to one template family (text-file connection `federated.cash`, a status column).
-- The template library holds three blueprints (`finance_close`, `sales_growth`, `finance_variance`). Matching in the CLI compares exact
-  column names; the desktop app also maps common synonyms. `sales_growth` and `finance_variance` have one layout (no A/B/C previews) and
+- The template library holds four blueprints (`finance_close`, `sales_growth`, `finance_variance`, `ops_sla`). Matching in the CLI compares exact
+  column names; the desktop app also maps common synonyms. `sales_growth`, `finance_variance` and `ops_sla` have one layout (no A/B/C previews) and
   run in `--mode auto` only.
 - Tableau runtime behaviour is checked by opening the copy (`tdb inspect-tableau`), never
   in the background. Headless checks cannot prove rendering.

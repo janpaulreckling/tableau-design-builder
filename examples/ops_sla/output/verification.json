@@ -1,0 +1,16 @@
+{
+ "ok": true,
+ "problems": [],
+ "metrics": {
+  "tickets": 750.0,
+  "median_hours": 6.9,
+  "open_backlog": 58.0,
+  "sla_breach_pct": 0.1324
+ },
+ "reconciliation": {
+  "status": "not_reconciled",
+  "detail": [
+   "No control total was provided, so the ticket count was not reconciled to an outside number."
+  ]
+ }
+}

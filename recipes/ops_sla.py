@@ -28,7 +28,7 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from tdb import fmt, twb_validate  # noqa: E402
+from tdb import derive, fmt, twb_validate  # noqa: E402
 
 OUT = ROOT / "templates" / "ops_sla.twb"
 FIXTURE = ROOT / "tests" / "fixtures" / "ops_sla"  # small hand-made CSV with all 14 interface columns
@@ -486,7 +486,10 @@ def main() -> None:
     text = build()
     ET.fromstring(text.encode("utf-8"))  # must be well-formed before it is written
     OUT.write_text(text, encoding="utf-8")
-    result = twb_validate.validate(OUT, csv_dir=FIXTURE)
+    sample = ROOT / "examples" / "ops_sla" / "input" / "support_tickets.csv"
+    work = ROOT / "work" / "recipe_data"  # the workbook reads the CSV plus the derived SLA columns
+    derive.enrich(sample, work / sample.name, "ops", CONTRACT)
+    result = twb_validate.validate(OUT, csv_dir=work)
     print(f"wrote {OUT.relative_to(ROOT)}: {twb_validate.summary(result)}")
     if not result["ok"]:
         sys.exit(1)

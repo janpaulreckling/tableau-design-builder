@@ -77,7 +77,7 @@ SYNONYMS: dict[str, list[str]] = {
     "prior_year_usd": ["prior_year", "py", "py_actual", "last_year", "prior_year_actual", "ly"],
     # ops_sla (support tickets)
     "ticket_id": ["id", "ticket", "ticket_number", "case_id", "issue_id", "key"],
-    "created_at": ["created", "created_date", "opened_at", "open_date", "submitted_at", "date"],
+    "created_at": ["created", "opened", "created_date", "opened_at", "open_date", "submitted_at", "date"],
     "resolved_at": ["resolved", "closed_at", "closed_date", "resolved_date", "completed_at", "closed"],
     "priority": ["severity", "urgency"],
     "agent": ["assignee", "owner", "assigned_to", "handler"],

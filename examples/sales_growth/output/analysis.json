@@ -141,6 +141,19 @@
     "optional_total": 5
    },
    {
+    "name": "ops_sla",
+    "missing_required": [
+     "ticket_id",
+     "created_at",
+     "resolved_at"
+    ],
+    "matched_required": [],
+    "matched_optional": [
+     "category"
+    ],
+    "optional_total": 4
+   },
+   {
     "name": "finance_variance",
     "missing_required": [
      "period",
@@ -170,5 +183,5 @@
    }
   ]
  },
- "workbook_data": "work/jobs/20261126-060750-14a7/workbook_data"
+ "workbook_data": "work/jobs/20261126-062043-efed/workbook_data"
 }

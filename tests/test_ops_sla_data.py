@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import json
 import statistics
 from datetime import datetime
 from pathlib import Path
@@ -13,6 +14,7 @@ import yaml
 
 from tdb import data as D
 from tdb import derive, paths, sla
+from tdb import templates as TL
 from tdb.app import api as A
 from tdb.app.api import Api
 
@@ -373,7 +375,6 @@ def test_text_in_sla_hours_is_rejected(tmp_path: Path) -> None:
         A._check_types(f, {"sla_hours": "sla_hours", "created_at": "created_at"}, CFG)
 
 
-@pytest.mark.xfail(reason="manifest entry added at merge", strict=False)
 def test_app_routes_the_sample_to_ops_sla() -> None:
     info = Api().inspect(str(SAMPLE))
     assert info["ok"] and info["template"]["name"] == "ops_sla" and info["no_fit_reason"] is None
@@ -384,33 +385,21 @@ def test_app_routes_the_sample_to_ops_sla() -> None:
 
 def test_new_synonyms_leave_existing_template_mappings_unchanged() -> None:
     """Headers that look like ticket columns (type, id, date, key, ...) sit next to each template's own
-    columns, and the template's own columns are dropped one at a time. The mapping must equal the one the
-    synonym table of the previous commit (bbbd10b) gave, for sales, variance and cash."""
-    import subprocess
-
-    old_src = subprocess.run(["git", "show", "bbbd10b:src/tdb/app/api.py"], capture_output=True, text=True,
-                             cwd=paths.ROOT, check=False).stdout
-    if "SYNONYMS: dict" not in old_src:
-        pytest.skip("git history not available")
-    i = old_src.index("SYNONYMS: dict")
-    ns: dict[str, Any] = {}
-    exec("from __future__ import annotations\n" + old_src[i:old_src.index("\n}\n", i) + 3], ns)  # noqa: S102
-    old_table: dict[str, list[str]] = ns["SYNONYMS"]
+    columns, and the template's own columns are dropped one at a time. The proposed mapping must equal the
+    baseline frozen from the synonym table before ops_sla existed (commit bbbd10b), for sales, variance and cash."""
+    baseline: dict[str, dict[str, str]] = json.loads(
+        (paths.ROOT / "tests" / "fixtures" / "ops_sla" / "synonym_baseline.json").read_text())
     extras = ["type", "id", "date", "key", "queue", "topic", "priority", "owner", "closed", "created"]
-    existing = [n for n in A.TL.load_manifest() if n != "ops_sla"]
-    assert existing
-    saved = A.SYNONYMS
-    try:
-        for name in existing:
-            contract = A._contract(name)
-            required = A._required_columns(name)
-            cols = list(contract["roles"].values())
-            for drop in [None, *cols]:
-                header = [c for c in cols if c != drop] + extras
-                A.SYNONYMS = saved
-                new = {r["role"]: r["column"] for r in A._propose(header, contract, required)}
-                A.SYNONYMS = old_table
-                old = {r["role"]: r["column"] for r in A._propose(header, contract, required)}
-                assert new == old, (name, drop)
-    finally:
-        A.SYNONYMS = saved
+    existing = [n for n in TL.load_manifest() if n != "ops_sla"]
+    seen = set()
+    for name in existing:
+        contract = A._contract(name)
+        required = A._required_columns(name)
+        cols = list(contract["roles"].values())
+        for drop in [None, *cols]:
+            header = [c for c in cols if c != drop] + extras
+            got = {r["role"]: r["column"] for r in A._propose(header, contract, required) if r["column"]}
+            key = f"{name}|{drop or ''}"
+            seen.add(key)
+            assert got == baseline[key], key
+    assert seen == set(baseline)
