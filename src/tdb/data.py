@@ -147,12 +147,16 @@ def load(dataset_path: Path, force_fixture: bool = False) -> VerifiedData:
     )
     orders = {"severity": cfg.get("severity_order"), "aging": cfg.get("aging_order")}
     for role in ("status", "tier", "exception", "severity", "aging", "source", "customer",
-                 "product", "category", "region"):
+                 "product", "category", "region", "department", "account"):
         if role in available:
             vd.dimensions[role] = _order([r[roles[role]] for r in items], orders.get(role))
-    if cfg.get("kind") == "sales":
+    kind = cfg.get("kind")
+    if kind in ("sales", "variance"):
         vd.periods = max(1, len(_months(vd)))
+    if kind == "sales":
         _derive_sales_metrics(vd, cfg)
+    elif kind == "variance":
+        _derive_variance_metrics(vd, cfg)
     else:
         _derive_metrics(vd, cfg)
     vd.reconciliation = _reconcile(vd)
@@ -224,6 +228,40 @@ def _derive_sales_metrics(vd: VerifiedData, cfg: dict[str, Any]) -> None:
         vd.metrics[key] = Metric(key, spec["label"], spec["unit"], value, "derived")
 
 
+def is_unfavorable(actual: float, budget: float, account_type: str, higher_is_better: list[str]) -> bool:
+    """Actual on the wrong side of budget. Accounts whose type is listed in `higher_is_better` (revenue)
+    are unfavorable when actual is below budget; every other account (expense, or no type) when above."""
+    return adverse_variance(actual, budget, account_type, higher_is_better) > 0
+
+
+def adverse_variance(actual: float, budget: float, account_type: str, higher_is_better: list[str]) -> float:
+    """Variance signed so that a positive number is unfavorable (over budget for expenses, under for revenue)."""
+    good_high = account_type.strip().lower() in {v.strip().lower() for v in higher_is_better}
+    return round(budget - actual if good_high else actual - budget, 2)
+
+
+def _derive_variance_metrics(vd: VerifiedData, cfg: dict[str, Any]) -> None:
+    """Budget-vs-actual metrics, recomputed from the rows. variance = actual - budget; the percentage is
+    left out when the budget is zero, never shown as 0."""
+    items = vd.items
+    actual = round(sum(vd.amount(r) for r in items), 2)
+    budget = round(sum(parse_number(r[vd.roles["budget"]]) for r in items), 2)
+    type_col = vd.roles.get("account_type")
+    good_high = list(cfg.get("higher_is_better") or [])
+    adverse = round(sum(adverse_variance(vd.amount(r), parse_number(r[vd.roles["budget"]]),
+                                         (r.get(type_col or "") or ""), good_high) for r in items), 2)
+    derived: dict[str, float | None] = {
+        "sum_amount": actual, "sum_budget": budget, "variance": round(actual - budget, 2),
+        "variance_pct": round((actual - budget) / budget, 4) if abs(budget) > 0.005 else None,
+        "unfavorable": adverse,
+    }
+    for key, spec in cfg["metrics"].items():
+        value = derived[spec["derive"]]
+        if value is None:
+            continue
+        vd.metrics[key] = Metric(key, spec["label"], spec["unit"], value, "derived")
+
+
 def _derive_metrics(vd: VerifiedData, cfg: dict[str, Any]) -> None:
     items = vd.items
     status_col = vd.roles["status"]
@@ -274,7 +312,7 @@ def fmt(metric: Metric) -> str:
 
 def fmt_value(value: float, unit: str) -> str:
     if unit == "usd":
-        return f"${value:,.2f}"
+        return f"-${-value:,.2f}" if value < 0 else f"${value:,.2f}"
     if unit == "pct":
         return f"{value * 100:.1f}%"
     return f"{int(value):,}"

@@ -26,8 +26,9 @@ TABLEAU_DESKTOP_BUNDLE = "com.tableausoftware.tableaudesktop"
 MAX_UNMAPPED = 2  # required roles the analyst may map by hand before the file counts as "no fit"
 # template columns whose values must parse, checked before the pipeline runs: column -> kind
 NUMERIC = {"amount_usd": "number", "age_days": "whole number", "revenue_usd": "number",
-           "cost_usd": "number", "units": "whole number"}
-DATES = {"order_date"}  # template columns that must hold a date (ISO 2026-03-31 or 3/31/2026)
+           "cost_usd": "number", "units": "whole number", "actual_usd": "number", "budget_usd": "number",
+           "prior_year_usd": "number"}
+DATES = {"order_date", "period"}  # template columns that must hold a date (ISO 2026-03-31 or 3/31/2026)
 
 # role -> analyst-facing label for datasets/cash_recon.yaml; other contracts carry their own `labels:`
 LABELS = {
@@ -62,6 +63,15 @@ SYNONYMS: dict[str, list[str]] = {
                     "amount", "line_total", "total"],
     "cost_usd": ["cost", "cogs", "cost_of_goods", "cost_of_goods_sold", "unit_cost_total", "total_cost"],
     "units": ["quantity", "qty", "unit_count", "units_sold", "items"],
+    # finance_variance
+    "period": ["month", "fiscal_month", "fiscal_period", "period_start", "posting_period", "reporting_period",
+               "month_start", "date"],
+    "department": ["dept", "cost_center", "cost_centre", "costcenter", "business_unit", "function", "team"],
+    "account": ["gl_account", "account_name", "gl_account_name", "line_item", "expense_category", "cost_type"],
+    "account_type": ["type", "gl_type", "account_class", "category_type", "pnl_type"],
+    "actual_usd": ["actual", "actuals", "amount_actual", "actual_amount", "actual_spend", "actuals_usd", "spend"],
+    "budget_usd": ["budget", "plan", "target", "budget_amount", "amount_budget", "planned", "plan_usd", "forecast"],
+    "prior_year_usd": ["prior_year", "py", "py_actual", "last_year", "prior_year_actual", "ly"],
 }
 
 

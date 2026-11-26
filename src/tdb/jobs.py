@@ -178,7 +178,7 @@ def run(d: Path) -> None:
         (d / "analysis.json").write_text(json.dumps(analysis, indent=1, default=str))
         _check_cancel(d)
 
-        if vd.config.get("kind") == "sales":
+        if vd.config.get("kind") in ("sales", "variance"):
             _finish_sales(d, req, vd, analysis, timings, t_start)
             return
 
@@ -243,10 +243,10 @@ def run(d: Path) -> None:
 
 def _finish_sales(d: Path, req: dict[str, Any], vd: D.VerifiedData, analysis: dict[str, Any],
                   timings: dict[str, float], t_start: float) -> None:
-    """Sales contracts have one layout (the template's own): no A/B/C design previews, just the
+    """Sales and variance contracts have one layout (the template's own): no A/B/C design previews, just the
     verified metrics and the workbook."""
     if req["mode"] != "auto":
-        raise RuntimeError("the sales_growth template ships one layout; run it with --mode auto")
+        raise RuntimeError(f"the {analysis['template']['name']} template ships one layout; run it with --mode auto")
     write_status(d, step="verify")
     metrics = {k: m.value for k, m in vd.metrics.items()}
     (d / "verification.json").write_text(json.dumps(
