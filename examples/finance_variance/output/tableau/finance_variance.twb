@@ -60,7 +60,7 @@
             <view><breakdown value='auto' /></view>
             <mark class='Text' />
             <encodings><text column='[federated.variance].[usr:Calc_actual_txt:nk]' /><text column='[federated.variance].[usr:Calc_budget_txt:nk]' /></encodings><customized-label><formatted-text><run fontcolor='#0F172A' fontname='Tableau Bold' fontsize='26'>&lt;[federated.variance].[usr:Calc_actual_txt:nk]&gt;</run><run>Æ&#10;</run><run fontcolor='#0F172A' fontname='Tableau Semibold' fontsize='10'>Actual</run><run>Æ&#10;</run><run fontcolor='#64748B' fontname='Tableau Book' fontsize='9'>vs budget &lt;[federated.variance].[usr:Calc_budget_txt:nk]&gt;</run></formatted-text></customized-label>
-            <style><style-rule element='mark'><format attr='mark-labels-show' value='true' /><format attr='mark-labels-cull' value='false' /><format attr='text-align' value='left' /></style-rule></style>
+            <style><style-rule element='mark'><format attr='mark-labels-show' value='true' /><format attr='mark-labels-cull' value='false' /><format attr='mark-labels-mode' value='all' /><format attr='text-align' value='left' /></style-rule></style>
           </pane>
         </panes>
         <rows></rows>
@@ -81,7 +81,7 @@
             <view><breakdown value='auto' /></view>
             <mark class='Text' />
             <encodings><text column='[federated.variance].[usr:Calc_budget_txt:nk]' /></encodings><customized-label><formatted-text><run fontcolor='#0F172A' fontname='Tableau Bold' fontsize='26'>&lt;[federated.variance].[usr:Calc_budget_txt:nk]&gt;</run><run>Æ&#10;</run><run fontcolor='#0F172A' fontname='Tableau Semibold' fontsize='10'>Budget</run><run>Æ&#10;</run><run fontcolor='#64748B' fontname='Tableau Book' fontsize='9'>Plan across all months</run></formatted-text></customized-label>
-            <style><style-rule element='mark'><format attr='mark-labels-show' value='true' /><format attr='mark-labels-cull' value='false' /><format attr='text-align' value='left' /></style-rule></style>
+            <style><style-rule element='mark'><format attr='mark-labels-show' value='true' /><format attr='mark-labels-cull' value='false' /><format attr='mark-labels-mode' value='all' /><format attr='text-align' value='left' /></style-rule></style>
           </pane>
         </panes>
         <rows></rows>
@@ -102,7 +102,7 @@
             <view><breakdown value='auto' /></view>
             <mark class='Text' />
             <encodings><text column='[federated.variance].[usr:Calc_var_txt:nk]' /></encodings><customized-label><formatted-text><run fontcolor='#0F172A' fontname='Tableau Bold' fontsize='26'>&lt;[federated.variance].[usr:Calc_var_txt:nk]&gt;</run><run>Æ&#10;</run><run fontcolor='#0F172A' fontname='Tableau Semibold' fontsize='10'>Variance vs budget</run><run>Æ&#10;</run><run fontcolor='#64748B' fontname='Tableau Book' fontsize='9'>Net cost: expenses less revenue</run></formatted-text></customized-label>
-            <style><style-rule element='mark'><format attr='mark-labels-show' value='true' /><format attr='mark-labels-cull' value='false' /><format attr='text-align' value='left' /></style-rule></style>
+            <style><style-rule element='mark'><format attr='mark-labels-show' value='true' /><format attr='mark-labels-cull' value='false' /><format attr='mark-labels-mode' value='all' /><format attr='text-align' value='left' /></style-rule></style>
           </pane>
         </panes>
         <rows></rows>
@@ -123,7 +123,7 @@
             <view><breakdown value='auto' /></view>
             <mark class='Text' />
             <encodings><text column='[federated.variance].[usr:Calc_var_pct_txt:nk]' /><text column='[federated.variance].[usr:Calc_budget_txt:nk]' /></encodings><customized-label><formatted-text><run fontcolor='#0F172A' fontname='Tableau Bold' fontsize='26'>&lt;[federated.variance].[usr:Calc_var_pct_txt:nk]&gt;</run><run>Æ&#10;</run><run fontcolor='#0F172A' fontname='Tableau Semibold' fontsize='10'>Variance % vs budget</run><run>Æ&#10;</run><run fontcolor='#64748B' fontname='Tableau Book' fontsize='9'>vs budget &lt;[federated.variance].[usr:Calc_budget_txt:nk]&gt;</run></formatted-text></customized-label>
-            <style><style-rule element='mark'><format attr='mark-labels-show' value='true' /><format attr='mark-labels-cull' value='false' /><format attr='text-align' value='left' /></style-rule></style>
+            <style><style-rule element='mark'><format attr='mark-labels-show' value='true' /><format attr='mark-labels-cull' value='false' /><format attr='mark-labels-mode' value='all' /><format attr='text-align' value='left' /></style-rule></style>
           </pane>
         </panes>
         <rows></rows>
@@ -144,7 +144,7 @@
             <view><breakdown value='auto' /></view>
             <mark class='Bar' />
             <encodings><color column='[federated.variance].[usr:Calc_flag_month:nk]' /><lod column='[federated.variance].[usr:Calc_budget:qk]' /><text column='[federated.variance].[usr:Calc_actual_txt:nk]' /><text column='[federated.variance].[usr:Calc_var_txt:nk]' /><tooltip column='[federated.variance].[usr:Calc_actual_txt:nk]' /><tooltip column='[federated.variance].[usr:Calc_budget_txt:nk]' /><tooltip column='[federated.variance].[usr:Calc_var_txt:nk]' /><tooltip column='[federated.variance].[usr:Calc_adverse_txt:nk]' /></encodings><reference-line axis-column='[federated.variance].[usr:Calc_actual:qk]' enable-instant-analytics='false' formula='max' id='refline0' label-type='none' scope='per-cell' value-column='[federated.variance].[usr:Calc_budget:qk]' z-order='1' /><customized-tooltip><formatted-text><run fontcolor='#0F172A' fontname='Tableau Semibold' fontsize='11'>&lt;[federated.variance].[tmn:period:ok]&gt;</run><run>Æ&#10;</run><run fontcolor='#475569' fontname='Tableau Book' fontsize='10'>Actual &lt;[federated.variance].[usr:Calc_actual_txt:nk]&gt; vs budget &lt;[federated.variance].[usr:Calc_budget_txt:nk]&gt;</run><run>Æ&#10;</run><run fontcolor='#475569' fontname='Tableau Book' fontsize='10'>Variance &lt;[federated.variance].[usr:Calc_var_txt:nk]&gt; · unfavorable &lt;[federated.variance].[usr:Calc_adverse_txt:nk]&gt;</run></formatted-text></customized-tooltip><customized-label><formatted-text><run fontcolor='#0F172A' fontname='Tableau Semibold' fontsize='9'>&lt;[federated.variance].[usr:Calc_actual_txt:nk]&gt;</run><run>Æ&#10;</run><run fontcolor='#64748B' fontname='Tableau Book' fontsize='8'>&lt;[federated.variance].[usr:Calc_var_txt:nk]&gt; vs budget</run></formatted-text></customized-label>
-            <style><style-rule element='mark'><format attr='mark-labels-show' value='true' /><format attr='mark-labels-cull' value='false' /><format attr='size' value='0.85' /></style-rule></style>
+            <style><style-rule element='mark'><format attr='mark-labels-show' value='true' /><format attr='mark-labels-cull' value='false' /><format attr='mark-labels-mode' value='all' /><format attr='size' value='0.85' /></style-rule></style>
           </pane>
         </panes>
         <rows>[federated.variance].[usr:Calc_actual:qk]</rows>
@@ -165,7 +165,7 @@
             <view><breakdown value='auto' /></view>
             <mark class='Bar' />
             <encodings><color column='[federated.variance].[usr:Calc_flag_unfav:nk]' /><text column='[federated.variance].[usr:Calc_adverse_txt:nk]' /><tooltip column='[federated.variance].[usr:Calc_adverse_txt:nk]' /><tooltip column='[federated.variance].[usr:Calc_actual_txt:nk]' /><tooltip column='[federated.variance].[usr:Calc_budget_txt:nk]' /></encodings><customized-tooltip><formatted-text><run fontcolor='#0F172A' fontname='Tableau Semibold' fontsize='11'>&lt;[federated.variance].[none:department:nk]&gt;</run><run>Æ&#10;</run><run fontcolor='#475569' fontname='Tableau Book' fontsize='10'>Unfavorable variance &lt;[federated.variance].[usr:Calc_adverse_txt:nk]&gt;</run><run>Æ&#10;</run><run fontcolor='#64748B' fontname='Tableau Book' fontsize='9'>Actual &lt;[federated.variance].[usr:Calc_actual_txt:nk]&gt; vs budget &lt;[federated.variance].[usr:Calc_budget_txt:nk]&gt;</run></formatted-text></customized-tooltip><customized-label><formatted-text><run fontcolor='#0F172A' fontname='Tableau Book' fontsize='10'>&lt;[federated.variance].[usr:Calc_adverse_txt:nk]&gt;</run></formatted-text></customized-label>
-            <style><style-rule element='mark'><format attr='mark-labels-show' value='true' /><format attr='mark-labels-cull' value='false' /><format attr='size' value='0.85' /></style-rule></style>
+            <style><style-rule element='mark'><format attr='mark-labels-show' value='true' /><format attr='mark-labels-cull' value='false' /><format attr='mark-labels-mode' value='all' /><format attr='size' value='0.85' /></style-rule></style>
           </pane>
         </panes>
         <rows>[federated.variance].[none:department:nk]</rows>
@@ -186,7 +186,7 @@
             <view><breakdown value='auto' /></view>
             <mark class='Bar' />
             <encodings><color column='[federated.variance].[usr:Calc_flag_unfav:nk]' /><text column='[federated.variance].[usr:Calc_adverse_txt:nk]' /><tooltip column='[federated.variance].[usr:Calc_adverse_txt:nk]' /><tooltip column='[federated.variance].[usr:Calc_actual_txt:nk]' /><tooltip column='[federated.variance].[usr:Calc_budget_txt:nk]' /></encodings><customized-tooltip><formatted-text><run fontcolor='#0F172A' fontname='Tableau Semibold' fontsize='11'>&lt;[federated.variance].[none:account:nk]&gt;</run><run>Æ&#10;</run><run fontcolor='#475569' fontname='Tableau Book' fontsize='10'>Unfavorable variance &lt;[federated.variance].[usr:Calc_adverse_txt:nk]&gt;</run><run>Æ&#10;</run><run fontcolor='#64748B' fontname='Tableau Book' fontsize='9'>Actual &lt;[federated.variance].[usr:Calc_actual_txt:nk]&gt; vs budget &lt;[federated.variance].[usr:Calc_budget_txt:nk]&gt;</run></formatted-text></customized-tooltip><customized-label><formatted-text><run fontcolor='#0F172A' fontname='Tableau Book' fontsize='10'>&lt;[federated.variance].[usr:Calc_adverse_txt:nk]&gt;</run></formatted-text></customized-label>
-            <style><style-rule element='mark'><format attr='mark-labels-show' value='true' /><format attr='mark-labels-cull' value='false' /><format attr='size' value='0.85' /></style-rule></style>
+            <style><style-rule element='mark'><format attr='mark-labels-show' value='true' /><format attr='mark-labels-cull' value='false' /><format attr='mark-labels-mode' value='all' /><format attr='size' value='0.85' /></style-rule></style>
           </pane>
         </panes>
         <rows>[federated.variance].[none:account:nk]</rows>

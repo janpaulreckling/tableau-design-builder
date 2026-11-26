@@ -112,6 +112,20 @@ def _rationale_md(spec: dict[str, Any]) -> list[str]:
     return out
 
 
+PUBLISH_STEPS = [
+    "Open the `.twb` in Tableau Desktop and confirm the dashboard looks right.",
+    "On the Data Source tab, switch the connection from Live to **Extract** (Tableau Public rejects live CSV connections).",
+    "File > Save As > **Tableau Packaged Workbook (.twbx)**; the extract is bundled under `Data/`.",
+    "Server > Tableau Public > Save to Tableau Public.",
+]
+PUBLISH_CHECK = "- [ ] After publishing to Tableau Public: accent colours and mark labels look the same as in Desktop"
+
+
+def _publish_md() -> list[str]:
+    return ["", "## Publish to Tableau Public (manual, optional)", ""] + [
+        f"{i}. {step}" for i, step in enumerate(PUBLISH_STEPS, 1)]
+
+
 def _native_markdown(r: dict[str, Any], spec: dict[str, Any] | None = None,
                      numbers: list[str] | None = None) -> str:
     t = r["template"]
@@ -143,7 +157,9 @@ def _native_markdown(r: dict[str, Any], spec: dict[str, Any] | None = None,
               "- [ ] Workbook opens without data-source errors (no prompt to locate the CSV)",
               "- [ ] Every card sits inside the fixed canvas with no clipped axis labels or overlapping zones",
               "- [ ] Accent colour appears only on the marks named under Colour above",
-              "- [ ] Then run `tdb mark-verified <job> --notes \"...\"`", ""]
+              PUBLISH_CHECK,
+              "- [ ] Then run `tdb mark-verified <job> --notes \"...\"`"]
+    lines += _publish_md() + [""]
     return "\n".join(lines)
 
 
@@ -306,5 +322,7 @@ def _markdown(r: dict[str, Any]) -> str:
               "- [ ] Zone geometry matches the table (Layout pane x/y/w/h)",
               "- [ ] KPI values equal the HTML preview's verified metrics",
               "- [ ] Each action filters/highlights as described; clearing restores all rows",
-              "- [ ] Then run `tdb mark-verified <job> --notes \"...\"`", ""]
+              PUBLISH_CHECK,
+              "- [ ] Then run `tdb mark-verified <job> --notes \"...\"`"]
+    lines += _publish_md() + [""]
     return "\n".join(lines)

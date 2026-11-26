@@ -237,6 +237,8 @@ def test_build_verified_with_the_exact_actual_total(tmp_path: Path) -> None:
     md = (out / "handoff.md").read_text()
     assert "## Design rationale" in md and "## Verification checklist" in md and "compare.html" not in md
     assert "Clicking a department leaves the four KPI cards unchanged" in md
+    assert "## Publish to Tableau Public" in md and "**Extract**" in md and ".twbx" in md
+    assert "After publishing to Tableau Public: accent colours and mark labels" in md
 
 
 def test_control_total_that_does_not_tie_fails_and_none_is_not_reconciled(tmp_path: Path) -> None:

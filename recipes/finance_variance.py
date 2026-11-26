@@ -258,7 +258,7 @@ def kpi_sheet(name: str, value: str, label: str, context: list[str], extra: list
               run("".join(context), MUTED, "Tableau Book", 9))) + "</customized-label>")
     return sheet(name, used=keys, mark="Text", encodings=enc, label=lab, table_bg="#ffffff",
                  mark_style="<format attr='mark-labels-show' value='true' />"
-                            "<format attr='mark-labels-cull' value='false' /><format attr='text-align' value='left' />")
+                            "<format attr='mark-labels-cull' value='false' /><format attr='mark-labels-mode' value='all' /><format attr='text-align' value='left' />")
 
 
 def bar_label(key: str, size: int = 10) -> str:
@@ -275,7 +275,7 @@ def hide_axis(scope: str, key: str = "Calc_actual") -> str:
 
 
 K_FMT = f"<format attr='text-format' field='{ref('Calc_actual')}' value='{esc(USD_K)}' />"
-MARK_BAR = ("<format attr='mark-labels-show' value='true' /><format attr='mark-labels-cull' value='false' />"
+MARK_BAR = ("<format attr='mark-labels-show' value='true' /><format attr='mark-labels-cull' value='false' /><format attr='mark-labels-mode' value='all' />"
             "<format attr='size' value='0.85' />")
 
 

@@ -241,3 +241,22 @@ def test_unknown_aging_bucket_warns(tmp_path: Path) -> None:
         w.writerows(rows)
     m = templates.match(out)
     assert any("60+ days" in w and "default colours" in w for w in m.warnings), m.warnings
+
+
+def test_validator_rejects_dropdown_filter_cards(tmp_path: Path) -> None:
+    """A checkdropdown filter card renders as a clipped checkbox list on Tableau Public; every template must avoid it."""
+    for name in ("finance_close", "sales_growth", "finance_variance"):
+        assert twb_validate.validate(ROOT / "templates" / f"{name}.twb")["checks"]["no_dropdown_filters"] is True
+    p = broken_copy(tmp_path, '<zone x="62344" y="1628"',
+                    '<zone mode="checkdropdown" param="[federated.cash].[none:status:nk]" x="62344" y="1628"')
+    r = twb_validate.validate(p, portable=True)
+    assert not r["ok"] and r["checks"]["no_dropdown_filters"] == ["[federated.cash].[none:status:nk]"]
+
+
+@pytest.mark.parametrize("name", ["sales_growth", "finance_variance"])
+def test_bar_labels_are_never_culled(name: str) -> None:
+    """Tableau Public dropped some bar labels; every label-showing mark rule also sets mark-labels-mode='all'."""
+    text = (ROOT / "templates" / f"{name}.twb").read_text()
+    for rule in re.findall(r"<style-rule element='mark'>.*?</style-rule>", text, flags=re.S):
+        if "mark-labels-cull" in rule:
+            assert "attr='mark-labels-mode' value='all'" in rule

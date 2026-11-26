@@ -58,6 +58,11 @@ def validate(twb: Path, csv_dir: Path | None = None, portable: bool = False) -> 
                     if calc.get("class") == "tableau" and not _balanced(calc.get("formula") or "")]
     checks["formulas_balanced"] = bad_formulas or True
 
+    # A 'checkdropdown' filter card is a dropdown in Desktop but a clipped checkbox list on Tableau Public.
+    dropdowns = sorted({z.get("param") or z.get("name") or "?" for z in root.iter("zone")
+                        if z.get("mode") == "checkdropdown"})
+    checks["no_dropdown_filters"] = dropdowns or True
+
     # fields that exist in the CSV the workbook reads
     conns = [c for c in root.iter("connection") if c.get("class") == "textscan"]
     missing: list[str] = []

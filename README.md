@@ -229,6 +229,27 @@ background jobs, and checks focus with read-only probes (`lsappinfo front`, `cmu
 - template matching, the `--template` override and its exit codes, the single-accent palette,
   and the workbook validator against deliberately broken copies (`tests/test_templates.py`)
 
+## Publish to Tableau Public
+
+The generator writes a `.twb` with a live CSV connection and never writes `.hyper` extracts. Tableau Public
+rejects live text connections, so publishing is a short manual step (also listed in every job's handoff notes):
+
+1. Open the `.twb` in Tableau Desktop and check the dashboard.
+2. On the Data Source tab, switch from Live to **Extract**.
+3. Save as a packaged workbook (`.twbx`); the extract sits under `Data/`.
+4. Server > Tableau Public > Save to Tableau Public, then check that accent colours and mark labels match Desktop.
+
+Generated workbooks avoid two things that render differently online: dropdown filter cards
+(`mode='checkdropdown'` shows as a clipped checkbox list; the validator rejects it) and culled mark labels
+(bar charts set `mark-labels-mode='all'` next to `mark-labels-cull='false'`).
+
+## Developer notes
+
+- Tableau Desktop rewrites the XML when it saves a workbook. Diff generator output only against generator
+  output, never against a Desktop-saved copy.
+- When scripting Tableau Desktop on macOS, never quit the app (`osascript ... quit`): it closes every open
+  workbook. Close only the specific process IDs you opened.
+
 ## Limits
 
 - Brief understanding is a keyword lexicon: deterministic and explainable, but not language

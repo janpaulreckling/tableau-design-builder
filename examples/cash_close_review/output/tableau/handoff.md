@@ -18,6 +18,7 @@ Result: **PASSED**
 - well_formed_xml: True
 - datatypes_valid: True
 - formulas_balanced: True
+- no_dropdown_filters: True
 - fields_in_csv: True
 - zone_ids_unique: True
 - zones_reference_existing_sheets: True
@@ -58,4 +59,12 @@ Result: **PASSED**
 - [ ] Workbook opens without data-source errors (no prompt to locate the CSV)
 - [ ] Every card sits inside the fixed canvas with no clipped axis labels or overlapping zones
 - [ ] Accent colour appears only on the marks named under Colour above
+- [ ] After publishing to Tableau Public: accent colours and mark labels look the same as in Desktop
 - [ ] Then run `tdb mark-verified <job> --notes "..."`
+
+## Publish to Tableau Public (manual, optional)
+
+1. Open the `.twb` in Tableau Desktop and confirm the dashboard looks right.
+2. On the Data Source tab, switch the connection from Live to **Extract** (Tableau Public rejects live CSV connections).
+3. File > Save As > **Tableau Packaged Workbook (.twbx)**; the extract is bundled under `Data/`.
+4. Server > Tableau Public > Save to Tableau Public.
