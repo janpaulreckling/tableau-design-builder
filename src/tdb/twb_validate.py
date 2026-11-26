@@ -42,6 +42,11 @@ def validate(twb: Path, csv_dir: Path | None = None, portable: bool = False) -> 
         for c in ds.findall("column"):
             if c.get("datatype") not in TYPES:
                 bad_types.append(f"{c.get('name')}: {c.get('datatype')}")
+    for rel in root.iter("relation"):  # the text connection's own column list (CSV schema)
+        for cols in rel.findall("columns"):
+            for c in cols.findall("column"):
+                if c.get("datatype") not in TYPES:
+                    bad_types.append(f"{rel.get('name')}.{c.get('name')}: {c.get('datatype')}")
     for mr in root.iter("metadata-record"):
         if mr.get("class") == "column" and mr.findtext("local-type") not in TYPES:
             bad_types.append(f"{mr.findtext('remote-name')}: {mr.findtext('local-type')}")
@@ -63,7 +68,7 @@ def validate(twb: Path, csv_dir: Path | None = None, portable: bool = False) -> 
         if not f.is_file():
             missing.append(f"data file not found: {f.name}")
             continue
-        with f.open(newline="", encoding="utf-8") as fh:
+        with f.open(newline="", encoding="utf-8-sig") as fh:
             header = set(next(csv.reader(fh), []))
         ws_text = text[text.find("<worksheets>"):] if "<worksheets>" in text else ""
         calc_text = " ".join(c.get("formula") or "" for c in root.iter("calculation"))

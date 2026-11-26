@@ -57,13 +57,17 @@ class VerifiedData:
         return [r for r in self.items if self.is_review(r)]
 
 
+class DataContractError(ValueError):
+    """The CSV lacks a column the dataset contract maps to a role."""
+
+
 def load_config(path: Path) -> dict[str, Any]:
     cfg: dict[str, Any] = yaml.safe_load(path.read_text())
     return cfg
 
 
 def _read_csv(path: Path) -> list[Row]:
-    with path.open(newline="") as fh:
+    with path.open(newline="", encoding="utf-8-sig") as fh:
         return list(csv.DictReader(fh))
 
 
@@ -91,6 +95,10 @@ def load(dataset_path: Path, force_fixture: bool = False) -> VerifiedData:
     available = {role for role, col in roles.items() if col in columns}
     # Roles a dashboard brief commonly asks for that this contract cannot supply.
     wanted_elsewhere = ["invoice_id", "owner", "payout_id", "due_date"]
+    absent = [c for c in roles.values() if c not in columns]
+    if absent:
+        raise DataContractError(f"{src / tables['items']} lacks columns the dataset contract "
+                                f"{dataset_path.name} maps: {', '.join(absent)}")
     missing = [r for r, c in roles.items() if c not in columns] + [
         r for r in wanted_elsewhere if r not in roles
     ]

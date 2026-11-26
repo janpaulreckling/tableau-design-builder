@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import json
 import os
 import re
 import shutil
@@ -93,6 +94,8 @@ def test_template_passes_validation() -> None:
 
 @pytest.mark.parametrize("old,new,check", [
     ("datatype='real' name='[amount_usd]'", "datatype='money' name='[amount_usd]'", "datatypes_valid"),
+    ("<column datatype='string' name='source_id' ordinal", "<column datatype='int' name='source_id' ordinal",
+     "datatypes_valid"),  # the text connection's column list, not the datasource column
     ("name='[match_tier]'", "name='[match_tier_x]'", "fields_in_csv"),
     ("<connection class='textscan' directory='.'", "<connection class='textscan' directory='/Users/x'", "portable_paths"),
 ])
@@ -136,8 +139,8 @@ def test_template_uses_one_accent_colour() -> None:
 
 
 def test_template_has_no_dataset_specific_text() -> None:
-    text = TEMPLATE.read_text()
-    for s in ("November", "Northwind", "/Users/", "View 14", "58 "):
+    text = re.sub(r"source-build='[^']*'", "", TEMPLATE.read_text())  # Tableau's build number is not data
+    for s in ("November", "Nov ", "Northwind", "/Users/", "View 14", "58 ", "2026"):
         assert s not in text, s
 
 
@@ -153,19 +156,53 @@ def test_cli_unknown_template_exits_nonzero(tmp_path: Path) -> None:
     assert r.returncode != 0 and "available: finance_close" in r.stderr
 
 
-def test_cli_dataset_missing_required_column_exits_nonzero(tmp_path: Path) -> None:
+def run_on_csv(tmp_path: Path, drop: tuple[str, ...] = (), bom: bool = False) -> subprocess.CompletedProcess[str]:
+    """Run the auto pipeline against a copy of the example CSV pointed at by a temp dataset contract."""
     data = tmp_path / "data"
-    write_csv(data / "cash_items.csv", drop=("match_tier",))
+    items = write_csv(data / "cash_items.csv", drop=drop)
+    if bom:
+        items.write_bytes(b"\xef\xbb\xbf" + items.read_bytes())
     shutil.copy(ITEMS.parent / "close_status.csv", data / "close_status.csv")
-    ds = tmp_path / "datasets" / "no_tier.yaml"
+    ds = tmp_path / "datasets" / "variant.yaml"
     ds.parent.mkdir()
     ds.write_text((ROOT / "datasets" / "cash_recon.yaml").read_text()
                   .replace("primary_source: ~/vibecode/cash-reconciliation-engine/bi", f"primary_source: {data}")
                   .replace("fallback_source: fixtures/demo_cash", f"fallback_source: {ROOT / 'fixtures' / 'demo_cash'}"))
-    r = tdb("run", "briefs/cash_recon_review_analyst.yaml", "--dataset", str(ds), "--mode", "auto",
-            "--foreground", work=tmp_path / "work")
+    return tdb("run", "briefs/cash_recon_review_analyst.yaml", "--dataset", str(ds), "--mode", "auto",
+               "--foreground", work=tmp_path / "work")
+
+
+@pytest.mark.parametrize("col", ["match_tier", "source", "cash_date", "exception_code"])
+def test_cli_dataset_missing_column_exits_nonzero_with_its_name(tmp_path: Path, col: str) -> None:
+    """A missing column fails the job with a message naming it, never a bare KeyError."""
+    r = run_on_csv(tmp_path, drop=(col,))
     assert r.returncode != 0
-    assert "template match failed" in r.stdout and "match_tier" in r.stdout
+    assert col in r.stdout and "KeyError" not in r.stdout + r.stderr, r.stdout + r.stderr
+
+
+def test_cli_csv_with_byte_order_mark_still_matches(tmp_path: Path) -> None:
+    """Excel's 'CSV UTF-8' export starts with a BOM; the first column must still be recognised."""
+    r = run_on_csv(tmp_path, bom=True)
+    assert r.returncode == 0, r.stdout + r.stderr
+
+
+def test_validation_failure_stops_the_job(tmp_path: Path) -> None:
+    """A template that fails validation must not reach handoff_ready."""
+    from tdb import handoff, jobs
+
+    broken = tmp_path / "finance_close.twb"
+    broken.write_text(TEMPLATE.read_text().replace("datatype='integer' name='[age_days]'",
+                                                   "datatype='int' name='[age_days]'"))
+    assert "datatype='int' name='[age_days]'" in broken.read_text()
+    job = tmp_path / "job"
+    job.mkdir()
+    match = templates.match(ITEMS).to_dict() | {"path": str(broken)}
+    (job / "analysis.json").write_text(json.dumps({"template": match, "data_source": str(ITEMS.parent)}))
+    jobs.write_status(job, state="building")
+    with pytest.raises(RuntimeError, match="validation failed"):
+        handoff.build_native(job)
+    assert json.loads((job / "status.json").read_text())["state"] != "handoff_ready"
+    assert (job / "tableau" / "handoff.json").exists()  # diagnostics are still written
 
 
 # --- aging buckets --------------------------------------------------------------------------

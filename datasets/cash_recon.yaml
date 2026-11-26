@@ -38,5 +38,6 @@ metrics:
   open_ar_usd:       {label: Open AR,             unit: usd,   source_reported: open_ar_usd}
   unapplied_cash_usd: {label: Unapplied cash,     unit: usd,   source_reported: unapplied_cash_usd}
 # The Tableau workbook comes from the template library (templates/templates.yaml), matched on the
-# items CSV header. A `tableau_template: {path, dashboard, permission}` block here would pin a
-# specific workbook instead (the tests use that to pin fixtures/close_v8.twb).
+# items CSV header; `tdb run --template <name>` forces one. A `tableau_template: {path, dashboard,
+# permission}` block here pins the base workbook for `tdb choose` rebuilds only (the tests use it to
+# pin fixtures/close_v8.twb); auto mode always ships the matched template.

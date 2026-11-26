@@ -50,7 +50,7 @@ def load_manifest(manifest: Path = MANIFEST) -> dict[str, dict[str, Any]]:
 
 
 def _read_csv(csv_path: Path) -> tuple[list[str], list[dict[str, str]]]:
-    with csv_path.open(newline="", encoding="utf-8") as f:
+    with csv_path.open(newline="", encoding="utf-8-sig") as f:
         reader = csv.DictReader(f)
         rows = list(reader)
         return [h.strip() for h in (reader.fieldnames or [])], rows

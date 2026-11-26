@@ -44,8 +44,9 @@ def _sha(p: Path) -> str:
 
 
 def _template_cfg(job: Path, cfg: dict[str, Any]) -> dict[str, Any]:
-    """An explicit `tableau_template` in the dataset contract wins (used to pin a fixture in tests);
-    otherwise the template matched for this job."""
+    """Base workbook for `tdb choose` rebuilds: an explicit `tableau_template` in the dataset contract
+    wins (used to pin a fixture in tests); otherwise the template matched for this job. Auto mode
+    (build_native) ignores the pin and always ships the matched template; use --template to force one."""
     pinned: dict[str, Any] = cfg.get("tableau_template") or {}
     if pinned.get("path"):
         return pinned
@@ -83,6 +84,9 @@ def build_native(job: Path) -> dict[str, Any]:
     (out_dir / "handoff.json").write_text(json.dumps(result, indent=1))
     (out_dir / "handoff.md").write_text(_native_markdown(result))
     from .jobs import log, write_status
+    if not check["ok"]:
+        log(job, f"native template workbook {working_copy.name}: {result['validation_summary']}")
+        raise RuntimeError(f"workbook validation failed: {result['validation_summary']}")
     write_status(job, state="handoff_ready", chosen="template", handoff=str(out_dir / "handoff.md"),
                  working_copy=str(working_copy), tableau_rendering="UNVERIFIED")
     log(job, f"native template workbook {working_copy.name}: {result['validation_summary']}")

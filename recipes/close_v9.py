@@ -58,6 +58,7 @@ TEMPLATE_TEXT = [  # (v9 text, generic text): every pair must hit, so a recipe c
     ("Share of all 58 November payments by match tier and outcome", "Share of all payments in the period by match tier and outcome"),
     ("Open items · 14 payments waiting for review", "Open items · payments waiting for review"),
     ("View 14 Open Items", "View Open Items"),
+    (" payment(s), as of Nov 17, 2026</run>", " payment(s)</run>"),
     ("of all November payments", "of all payments in the period"),  # tooltips inherited from the base
     (", November 2026 close", ", period close"),
     ("Where November&apos;s cash went", "Where the period&apos;s cash went"),  # 'Cash waterfall' sheet title
