@@ -118,6 +118,32 @@ Everything a job produces is in `work/jobs/<id>/`: `compare.html`, `preview_A|B|
 `analysis.json` (including the template match), `designs.json`, `verification.json` and `job.log`.
 In auto mode, or after you choose a design, it also holds `tableau/handoff.md|json` and the workbook.
 
+## Desktop app (macOS, for analysts)
+
+Business analysts can use the tool without the terminal or YAML. The desktop app wraps the same pipeline in a native window with three screens:
+
+1. **Data.** Drop a CSV, or click to choose one.
+2. **Confirm.** Shows the matched template and why it fits. Column roles that matched exactly are taken as they are. Roles matched only by a synonym, or missing, are shown for you to confirm. Enter audience, decision, an optional control total and an output folder.
+3. **Result.** Shows the validation summary, the reconciliation status and the KPIs. **Open in Tableau** and **Show in Finder** act on the output folder.
+
+```bash
+uv sync --group app
+uv run tdb app                          # run from source
+uv run python scripts/build_app.py      # -> dist/Tableau Design Builder.app (unsigned, ~25 MB)
+```
+
+The output folder receives three files:
+
+- the workbook;
+- a copy of the CSV with its columns renamed to the template's names (your original file is never modified);
+- `handoff.md`.
+
+The workbook's data connection points at that folder, so Tableau opens it without asking for the CSV.
+
+Reconciliation is reported as **verified** only when you enter a control total and the recomputed amounts tie to it. Without a control total it says **not reconciled**; when they do not tie it says **failed**.
+
+The packaged app stores its jobs in `~/Library/Application Support/Tableau Design Builder/`. Code signing and a Windows build are out of scope for now; macOS Gatekeeper warns on first launch.
+
 ## How it works
 
 | Stage | What happens |
