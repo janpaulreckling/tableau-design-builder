@@ -6,6 +6,7 @@ calculation is addressed, partitioned or re-evaluated after a dashboard filter.
 
 sales    -> product_rank (1 = most revenue), product_tier ("Top 3" | "Other top 10" | "Other")
 variance -> account_rank (1 = largest unfavorable variance), account_tier ("Top 10" | "Other")
+ops      -> created_date, resolution_hours, sla_target_hours, sla_status, is_open, is_met, is_breached (src/tdb/sla.py)
 Ties break on the name, so the output is deterministic. The ranking covers the whole file (it does not
 re-rank when a dashboard filter is applied). The source CSV is never modified.
 """
@@ -17,15 +18,20 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
+from . import sla
 from .data import adverse_variance, parse_number
 
 TOP_N = 10
 TOP_ACCENT = 3
+OPS_RAW_ROLES = ["id", "date", "resolved", "priority", "category", "agent", "sla_hours"]
+OPS_DERIVED = ["created_date", "resolution_hours", "sla_target_hours", "sla_status", "is_open", "is_met",
+               "is_breached"]
 
 
 def derived_columns(kind: str | None) -> list[str]:
     return {"sales": ["product_rank", "product_tier"],
-            "variance": ["account_rank", "account_tier"]}.get(kind or "", [])
+            "variance": ["account_rank", "account_tier"],
+            "ops": OPS_DERIVED}.get(kind or "", [])
 
 
 def rank_names(totals: dict[str, float]) -> dict[str, int]:
@@ -55,6 +61,9 @@ def enrich(src: Path, dest: Path, kind: str | None, cfg: dict[str, Any]) -> list
         header = list(reader.fieldnames or [])
         rows = list(reader)
     roles = cfg["roles"]
+    if kind == "ops":
+        _write_ops(rows, dest, cfg)
+        return extra
     totals: dict[str, float] = defaultdict(float)
     key_col = roles["product"] if kind == "sales" else roles.get("account", "")
     for r in rows:
@@ -81,3 +90,24 @@ def enrich(src: Path, dest: Path, kind: str | None, cfg: dict[str, Any]) -> list
                 row += ["" if rank is None else str(rank), tier(rank)]
             w.writerow(row)
     return extra
+
+
+def _fmt_num(x: float) -> str:
+    return f"{x:g}"
+
+
+def _write_ops(rows: list[dict[str, str]], dest: Path, cfg: dict[str, Any]) -> None:
+    """Support tickets: the seven contract columns (blank when the source lacks an optional one), then the
+    derived columns in the order the workbook expects."""
+    roles = cfg["roles"]
+    raw_cols = [roles.get(r, r) for r in OPS_RAW_ROLES]
+    tickets = sla.classify_rows(rows, roles, cfg)
+    with dest.open("w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh, lineterminator="\n")
+        w.writerow(raw_cols + OPS_DERIVED)
+        for r, t in zip(rows, tickets, strict=True):
+            w.writerow([(r.get(c) or "").strip() for c in raw_cols] + [
+                t.created.date().isoformat() if t.created else "",
+                "" if t.resolution_hours is None else _fmt_num(t.resolution_hours),
+                _fmt_num(t.target), t.status, int(t.is_open), int(t.status == sla.MET),
+                int(t.status == sla.BREACHED)])
