@@ -28,7 +28,8 @@ MAX_UNMAPPED = 2  # required roles the analyst may map by hand before the file c
 NUMERIC = {"amount_usd": "number", "age_days": "whole number", "revenue_usd": "number",
            "cost_usd": "number", "units": "whole number", "actual_usd": "number", "budget_usd": "number",
            "prior_year_usd": "number", "sla_hours": "number"}
-DATES = {"order_date", "period", "created_at", "resolved_at"}  # template columns that must hold a date (ISO 2026-03-31 or 3/31/2026)
+# template columns that must hold a date or timestamp (2026-03-31, 2026-03-31 14:05, 3/31/2026)
+DATES = {"order_date", "period", "created_at", "resolved_at"}
 
 TIMESTAMPS = {"created_at", "resolved_at"}  # date columns that stay as written (time of day matters)
 
