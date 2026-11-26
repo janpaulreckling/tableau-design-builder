@@ -165,10 +165,10 @@ def test_sample_generator_is_deterministic(tmp_path: Path) -> None:
     assert mod.make() == _rows()
 
 
-def test_sla_met_varies_so_the_accent_carries_information() -> None:
+def test_breach_rate_varies_so_the_accent_carries_information() -> None:
     rows = _rows()
     tickets = sla.classify_rows(rows, ROLES, CFG)
-    target = CFG["sla_target_pct"]
+    ceiling = CFG["max_breach_pct"]
     by_cat: dict[str, list[str]] = {}
     by_month: dict[str, list[str]] = {}
     for r, t in zip(rows, tickets, strict=True):
@@ -177,12 +177,12 @@ def test_sla_met_varies_so_the_accent_carries_information() -> None:
 
     def pct(statuses: list[str]) -> float:
         met, br = statuses.count(sla.MET), statuses.count(sla.BREACHED)
-        return met / (met + br)
+        return br / (met + br)  # breach rate
 
     cats = {k: pct(v) for k, v in by_cat.items()}
     months = {k: pct(v) for k, v in by_month.items()}
-    assert 1 <= sum(v < target - 0.05 for v in cats.values()) <= 2 and any(v >= target for v in cats.values())
-    assert any(v < target for v in months.values()) and any(v >= target for v in months.values())
+    assert 1 <= sum(v > ceiling + 0.05 for v in cats.values()) <= 2 and any(v <= ceiling for v in cats.values())
+    assert any(v > ceiling for v in months.values()) and any(v <= ceiling for v in months.values())
 
 
 # --- metrics vs a hand recount ------------------------------------------------------------------
@@ -207,7 +207,7 @@ def _hand_recount() -> dict[str, float]:
             if (as_of - created).total_seconds() / 3600 > target:
                 breached += 1
     return {"tickets": len(rows), "median_hours": round(statistics.median(hours), 2),
-            "open_backlog": open_n, "sla_met_pct": round(met / (met + breached), 4)}
+            "open_backlog": open_n, "sla_breach_pct": round(breached / (met + breached), 4)}
 
 
 def test_compute_metrics_matches_a_hand_recount_on_the_sample() -> None:
@@ -218,20 +218,20 @@ def test_metrics_omit_what_cannot_be_computed() -> None:
     rows = [{"ticket_id": "1", "created_at": "2026-03-01 09:00", "resolved_at": "", "priority": "low",
              "category": "", "agent": "", "sla_hours": ""}]
     m = sla.compute_metrics(rows, ROLES, CFG)
-    assert m["median_hours"] is None and m["sla_met_pct"] is None and m["open_backlog"] == 1.0
+    assert m["median_hours"] is None and m["sla_breach_pct"] is None and m["open_backlog"] == 1.0
 
 
 def test_app_kpis_come_from_the_contract_and_use_hours_formatting() -> None:
     vd = D.load(CONTRACT)
     want = _hand_recount()
-    assert list(vd.metrics) == ["tickets", "median_hours", "open_backlog", "sla_met_pct"]
+    assert list(vd.metrics) == ["tickets", "median_hours", "open_backlog", "sla_breach_pct"]
     assert {k: m.value for k, m in vd.metrics.items()} == want
     assert vd.metrics["median_hours"].unit == "hours"
     assert D.fmt(vd.metrics["median_hours"]) == f"{want['median_hours']:.1f} h"
     assert D.fmt_value(18.5, "hours") == "18.5 h" and D.fmt_value(4.0, "hours") == "4 h"
     assert D.fmt(vd.metrics["tickets"]) == f"{int(want['tickets']):,}"
-    assert vd.metrics["sla_met_pct"].period == "vs 90% target"
-    assert D.fmt_delta(vd.metrics["sla_met_pct"]).endswith("vs 90% target")
+    assert vd.metrics["sla_breach_pct"].period == "vs 10% ceiling"
+    assert D.fmt_delta(vd.metrics["sla_breach_pct"]).endswith("vs 10% ceiling")
     assert vd.periods == 12
     assert vd.dimensions["priority"] == ["high", "low", "normal", "urgent"]
     assert len(vd.dimensions["category"]) >= 5 and len(vd.dimensions["agent"]) >= 6
@@ -262,7 +262,7 @@ def test_enrich_writes_the_interface_column_order_and_values(tmp_path: Path) -> 
     # the workbook's aggregates equal the app's KPIs
     assert sum(int(o["is_open"]) for o in out) == _hand_recount()["open_backlog"]
     met, br = sum(int(o["is_met"]) for o in out), sum(int(o["is_breached"]) for o in out)
-    assert round(met / (met + br), 4) == _hand_recount()["sla_met_pct"]
+    assert round(br / (met + br), 4) == _hand_recount()["sla_breach_pct"]
     hrs = [float(o["resolution_hours"]) for o in out if o["resolution_hours"]]
     assert round(statistics.median(hrs), 2) == _hand_recount()["median_hours"]
     assert {o["sla_target_hours"] for o in out} <= {"4", "8", "24", "72", "2", "12", "48"}

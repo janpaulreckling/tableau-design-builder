@@ -7,7 +7,7 @@ Rules (see datasets/support_tickets.yaml):
 - target hours: the ticket's own sla_hours, else the by-priority table (lower-cased), else the default.
 - Met: resolved within target. Breached: resolved after target, or still open and older than target as of
   the as-of time (latest timestamp in the file). Open: still open and within target (not counted yet).
-- SLA met % = Met / (Met + Breached); omitted when that denominator is 0.
+- SLA breach rate = Breached / (Met + Breached); omitted when that denominator is 0.
 """
 
 from __future__ import annotations
@@ -101,7 +101,7 @@ def classify_rows(rows: Iterable[Mapping[str, str]], roles: Mapping[str, str], c
 
 def compute_metrics(rows: Iterable[Mapping[str, str]], roles: Mapping[str, str],
                     cfg: Mapping[str, Any]) -> dict[str, float | None]:
-    """tickets, median_hours, open_backlog, sla_met_pct (None when not computable)."""
+    """tickets, median_hours, open_backlog, sla_breach_pct (None when not computable)."""
     tickets = classify_rows(rows, roles, cfg)
     hours = [t.resolution_hours for t in tickets if t.resolution_hours is not None]
     met = sum(t.status == MET for t in tickets)
@@ -110,5 +110,5 @@ def compute_metrics(rows: Iterable[Mapping[str, str]], roles: Mapping[str, str],
         "tickets": float(len(tickets)),
         "median_hours": round(statistics.median(hours), 2) if hours else None,
         "open_backlog": float(sum(t.is_open for t in tickets)),
-        "sla_met_pct": round(met / (met + breached), 4) if met + breached else None,
+        "sla_breach_pct": round(breached / (met + breached), 4) if met + breached else None,
     }

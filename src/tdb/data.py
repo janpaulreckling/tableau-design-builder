@@ -218,7 +218,7 @@ def _reconcile_ops(vd: VerifiedData) -> dict[str, Any]:
 
 def _derive_ops_metrics(vd: VerifiedData, cfg: dict[str, Any]) -> None:
     """Support-ticket metrics via src/tdb/sla.py (the same rules the workbook's CSV columns use).
-    median_hours and sla_met_pct are left out when not computable (no resolved tickets), never shown as 0."""
+    median_hours and sla_breach_pct are left out when not computable (no resolved tickets), never shown as 0."""
     derived = sla.compute_metrics(vd.items, vd.roles, cfg)
     for key, spec in cfg["metrics"].items():
         value = derived[spec["derive"]]

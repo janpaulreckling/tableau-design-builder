@@ -1,7 +1,7 @@
 """Generate the synthetic support-ticket sample: examples/ops_sla/input/support_tickets.csv (seeded, reproducible).
 
-~750 tickets created 2026-01..2026-12. SLA met % varies on purpose: Integration and Bug Report sit below the
-90% target, March / August / November are bad months, the rest are above it, so the dashboard's accent carries
+~750 tickets created 2026-01..2026-12. SLA breach rate varies on purpose: Integration and Bug Report sit above the
+10% ceiling, March / August / November are bad months, the rest are below it, so the dashboard's accent carries
 information. ~8% of tickets are still open at the end (stuck tickets from the last months plus the latest days).
 
     .venv/bin/python scripts/make_sla_sample.py
