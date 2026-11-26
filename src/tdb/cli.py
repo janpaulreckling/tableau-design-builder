@@ -155,7 +155,7 @@ def cmd_app(_a: argparse.Namespace) -> None:
         run = importlib.import_module("tdb.app.window").run
     except (ImportError, AttributeError) as exc:
         raise SystemExit(f"The desktop app is not available: {exc}. "
-                         "Install its dependencies with the 'app' extra (pywebview).") from exc
+                         "Install its dependencies with: uv sync --group app (pywebview).") from exc
     run()
 
 

@@ -15,6 +15,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import threading
 import time
 import traceback
 from dataclasses import asdict
@@ -136,7 +137,10 @@ def run(d: Path) -> None:
     def on_term(signum: int, frame: Any) -> None:
         raise Cancelled()
 
-    signal.signal(signal.SIGTERM, on_term)
+    # Python allows signal handlers only on the main thread; the desktop app runs jobs from a worker
+    # thread, where a foreground job is simply not cancellable.
+    if threading.current_thread() is threading.main_thread():
+        signal.signal(signal.SIGTERM, on_term)
     req = json.loads((d / "request.json").read_text())
     t_start = time.perf_counter()
     timings: dict[str, float] = {}

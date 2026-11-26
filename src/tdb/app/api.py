@@ -12,9 +12,6 @@ import csv
 import re
 import shutil
 import subprocess
-import threading
-from collections.abc import Iterator
-from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -136,32 +133,6 @@ def _write_renamed(src: Path, dest: Path, mapping: dict[str, str], target_cols: 
             if any(c.strip() for c in row):
                 writer.writerow(row + [""] * (len(header) - len(row)) + pad)
     return blank
-
-
-@contextmanager
-def _signals_off_main_thread() -> Iterator[None]:
-    """`jobs.run` installs a SIGTERM handler, which Python only allows on the main thread; pywebview
-    calls the API from a worker thread. Skip that one call there (the foreground job is not cancellable)."""
-    if threading.current_thread() is threading.main_thread():
-        yield
-        return
-    real = getattr(jobs, "signal")  # noqa: B009
-    setattr(jobs, "signal", _NoSignal(real))  # noqa: B010
-    try:
-        yield
-    finally:
-        setattr(jobs, "signal", real)  # noqa: B010
-
-
-class _NoSignal:
-    def __init__(self, real: Any) -> None:
-        self._real = real
-
-    def signal(self, *_a: Any, **_k: Any) -> None:
-        return None
-
-    def __getattr__(self, name: str) -> Any:
-        return getattr(self._real, name)
 
 
 class Api:
@@ -311,9 +282,8 @@ class Api:
         dataset_path = job_root / "dataset.yaml"
         dataset_path.write_text(yaml.safe_dump(cfg, sort_keys=False))
 
-        with _signals_off_main_thread():
-            job_id = jobs.submit(brief_path, dataset_path, mode="auto", foreground=True,
-                                 template=override or tpl["name"])
+        job_id = jobs.submit(brief_path, dataset_path, mode="auto", foreground=True,
+                             template=override or tpl["name"])
         jd = jobs.job_dir(job_id)
         st = jobs.read_status(jd)
         if st.get("state") != "handoff_ready":
