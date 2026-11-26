@@ -12,7 +12,7 @@ import pytest
 import yaml
 
 from tdb import data as D
-from tdb import derive, paths, saas
+from tdb import derive, paths, pnl, saas
 
 ROOT = paths.ROOT
 CONTRACT = ROOT / "datasets" / "mrr_by_customer.yaml"
@@ -82,13 +82,14 @@ def test_nrr_grr_short_file_and_segment_from_the_latest_row() -> None:
     nrr, grr = b.retention()
     assert nrr == pytest.approx((180 + 60) / 250) and grr == pytest.approx((100 + 60) / 250)
     assert {r.segment for r in b.rows if r.customer_id == "A"} == {"Mid-Market"}
-    assert b.retention("SMB") == (pytest.approx(60 / 150), pytest.approx(60 / 150))
+    smb_nrr, smb_grr = b.retention("SMB")
+    assert smb_nrr == pytest.approx(60 / 150) and smb_grr == pytest.approx(60 / 150)
     assert b.lost() == {"B": 40, "C": 50} and b.lost_ranks() == {"C": 1, "B": 2}
     assert b.churned_now() == {"C"}
 
 
 def test_twelve_month_window_and_logo_churn() -> None:
-    months = [saas.shift("2025-01", i) for i in range(15)]  # Jan 25 - Mar 26
+    months = [pnl.shift("2025-01", i) for i in range(15)]  # Jan 25 - Mar 26
     rows = [_r(f"K{i}", mo, 100) for i in range(10) for mo in months]
     rows = [r for r in rows if not (r["customer_id"] in {"K0", "K1"} and r["month"] >= "2026-03")]  # two churn in Mar 26
     m = saas.compute_metrics(rows, ROLES, CFG)
@@ -126,7 +127,10 @@ def test_enrich_writes_the_customer_month_table_the_workbook_aggregates(tmp_path
         assert parts == pytest.approx(float(r["net_new_mrr"])) or r["movement"] in ("Start", "Flat")
     assert round(by_month["2026-10"], 2) == m["ending_mrr"]
     assert [mo for mo in b.window if net[mo] < 0] == ["2026-03", "2026-07"]
-    s = lambda col: sum(float(r[col]) for r in rows)  # noqa: E731
+
+    def s(col: str) -> float:
+        return sum(float(r[col]) for r in rows)
+
     assert s("nrr_end") / s("nrr_base") == pytest.approx(m["nrr"])
     assert s("grr_end") / s("nrr_base") == pytest.approx(m["grr"])
     assert s("logo_churned") / s("logo_start") == pytest.approx(m["logo_churn"])
