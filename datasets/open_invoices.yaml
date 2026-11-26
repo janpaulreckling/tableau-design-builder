@@ -1,0 +1,48 @@
+# Dataset contract for the ar_aging template (accounts receivable: how much is owed, how old, who to call).
+# Data is read in place (never copied, never uploaded); the sample below is synthetic.
+name: open_invoices
+label: Synthetic open invoices (sample)
+kind: receivables            # cash (default) | sales | variance | ops | receivables
+primary_source: examples/ar_aging/input
+fallback_source: examples/ar_aging/input
+tables:
+  items: open_invoices.csv   # one row per invoice or credit note (paid invoices may be included; they feed DSO)
+roles:                       # semantic role -> column in items
+  id: invoice_id
+  customer: customer
+  date: invoice_date
+  due: due_date
+  amount: open_amount        # open balance; negative = credit note; 0 for paid rows
+  invoiced: invoice_amount   # optional: original invoice amount (needed for DSO)
+  terms: payment_terms       # optional
+  owner: collector           # optional
+  status: invoice_status     # optional: Paid / Open / Partially paid
+  paid_date: paid_date       # optional: without a status column, a paid date marks the row as paid
+  as_of: as_of_date          # optional: the date the aging is measured on
+labels:                      # analyst-facing names for the app's mapping screen
+  id: Invoice ID
+  customer: Customer
+  date: Invoice date
+  due: Due date
+  amount: Open amount (USD)
+  invoiced: Invoice amount (USD)
+  terms: Payment terms
+  owner: Collector
+  status: Invoice status
+  paid_date: Paid date
+  as_of: As-of date
+# Aging rules (src/tdb/receivables.py applies them per row; the workbook only aggregates the derived columns):
+# - Paid rows (status Paid/Closed/Cleared/Settled, or a paid date without a status) never count in aging,
+#   Open AR or the control total.
+# - As-of date: the as_of_date column, else `as_of` below, else the latest invoice date in the file.
+# - Days past due <= 0 is Current; then 1-30, 31-60, 61-90, 90+. Credit notes get their own bucket "Credit"
+#   and are never netted inside an aging bucket.
+# - The fourth card shows DSO when the file has paid rows and invoice amounts, else average days past due.
+as_of: null
+risk_from_days: 61           # "over 60 days past due": the accent threshold in the KPI, the bucket chart and the flag
+control_hint: "Enter the sum of open_amount over the unpaid rows (credit notes count as negatives, paid rows are ignored)."
+metrics:
+  open_ar:     {label: Open AR,               unit: usd,  derive: open_ar, scaled: true}
+  overdue_pct: {label: Overdue share,         unit: pct,  derive: overdue_pct}
+  risk_usd:    {label: Over 60 days past due, unit: usd,  derive: risk_usd, scaled: true}
+  kpi4_days:   {label: DSO,                   unit: days, derive: kpi4}   # label switches to "Avg days past due"

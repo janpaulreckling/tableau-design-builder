@@ -16,7 +16,7 @@ from typing import Any
 import yaml
 
 from . import fmt as F
-from . import sla
+from . import receivables, sla
 from .paths import resolve
 
 Row = dict[str, str]
@@ -40,7 +40,7 @@ def parse_number(raw: str | None) -> float:
 class Metric:
     key: str
     label: str
-    unit: str  # usd | count | pct
+    unit: str  # usd | count | pct | hours | days
     value: float
     provenance: str  # "derived+reconciled" | "derived" | "source-reported"
     note: str = ""
@@ -177,8 +177,9 @@ def load(dataset_path: Path, force_fixture: bool = False) -> VerifiedData:
 
 def _reconcile(vd: VerifiedData) -> dict[str, Any]:
     """verified only when a control figure exists and ties; never claimed otherwise."""
-    if kind_of(vd.config).name == "ops":
-        return _reconcile_ops(vd)
+    special = kind_of(vd.config).reconcile
+    if special is not None:
+        return special(vd)
     amount = vd.metrics["cash_usd"].value if "cash_usd" in vd.metrics else round(
         sum(vd.amount(r) for r in vd.items), 2)
     if vd.control_total is not None:
@@ -376,6 +377,8 @@ def fmt_value(value: float, unit: str) -> str:
         return f"{value * 100:.1f}%"
     if unit == "hours":
         return f"{value:,.1f}".removesuffix(".0") + " h"
+    if unit == "days":
+        return f"{int(round(value)):,} days"
     return f"{int(value):,}"
 
 
@@ -413,6 +416,35 @@ def queue(vd: VerifiedData) -> list[Row]:
     )
 
 
+def _derive_receivables_metrics(vd: VerifiedData, cfg: dict[str, Any]) -> None:
+    """Open-invoice metrics via src/tdb/receivables.py (the same rules the workbook's CSV columns use).
+    The fourth card is DSO or, when DSO cannot be computed honestly, average days past due; its label and
+    context line come from that decision. Overdue share is left out without open AR, never shown as 0."""
+    m = receivables.compute_metrics(vd.items, vd.roles, cfg)
+    for key, spec in cfg["metrics"].items():
+        if spec["derive"] == "kpi4":
+            k4 = m["kpi4"]
+            vd.metrics[key] = Metric(key, k4.label, spec["unit"], k4.days, "derived", note=k4.context)
+        elif m[spec["derive"]] is not None:
+            vd.metrics[key] = Metric(key, spec["label"], spec["unit"], m[spec["derive"]], "derived")
+
+
+def _reconcile_receivables(vd: VerifiedData) -> dict[str, Any]:
+    """The control total is the plain sum of open_amount over the unpaid rows (credit notes included)."""
+    total = receivables.compute_metrics(vd.items, vd.roles, vd.config)["control_sum"]
+    col = vd.roles["amount"]
+    if vd.control_total is None:
+        return {"status": "not_reconciled", "detail": [
+            "No control total was provided, so the open amounts were not reconciled to an outside number."]}
+    diff = round(total - vd.control_total, 2)
+    if abs(diff) <= 0.005:
+        return {"status": "verified", "detail": [
+            f"Sum of {col} over unpaid rows ({fmt_value(total, 'usd')}) ties to the control total you entered."]}
+    return {"status": "failed", "detail": [
+        f"Sum of {col} over unpaid rows is {fmt_value(total, 'usd')} but the control total you entered is "
+        f"{fmt_value(vd.control_total, 'usd')} (difference {fmt_value(diff, 'usd')})."]}
+
+
 def _ops_months(vd: VerifiedData) -> set[str]:
     return {t.created.strftime("%Y-%m") for t in sla.classify_rows(vd.items, vd.roles, vd.config) if t.created}
 
@@ -427,13 +459,15 @@ class Kind:
     months_from: Callable[[VerifiedData], Collection[str]] | None = None
     extra_dimensions: tuple[str, ...] = ()
     one_layout: bool = True
+    reconcile: Callable[[VerifiedData], dict[str, Any]] | None = None  # None: sum of the amount role
 
 
 KINDS: dict[str, Kind] = {k.name: k for k in (
     Kind("cash", _derive_metrics, one_layout=False),
     Kind("sales", _derive_sales_metrics, _months),
     Kind("variance", _derive_variance_metrics, _months),
-    Kind("ops", _derive_ops_metrics, _ops_months, ("priority", "category", "agent")),
+    Kind("ops", _derive_ops_metrics, _ops_months, ("priority", "category", "agent"), reconcile=_reconcile_ops),
+    Kind("receivables", _derive_receivables_metrics, reconcile=_reconcile_receivables),
 )}
 
 

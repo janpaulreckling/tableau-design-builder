@@ -7,6 +7,7 @@ calculation is addressed, partitioned or re-evaluated after a dashboard filter.
 sales    -> product_rank (1 = most revenue), product_tier ("Top 3" | "Other top 10" | "Other")
 variance -> account_rank (1 = largest unfavorable variance), account_tier ("Top 10" | "Other")
 ops      -> created_date, resolution_hours, sla_target_hours, sla_status, is_open, is_met, is_breached (src/tdb/sla.py)
+receivables -> as_of, days_past_due, aging_bucket, ..., customer_rank, customer_tier, kpi4_* (src/tdb/receivables.py)
 Ties break on the name, so the output is deterministic. The ranking covers the whole file (it does not
 re-rank when a dashboard filter is applied). The source CSV is never modified.
 """
@@ -18,7 +19,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
-from . import sla
+from . import receivables, sla
 from .data import adverse_variance, kind_of, parse_number
 
 TOP_N = 10
@@ -26,11 +27,17 @@ TOP_ACCENT = 3
 OPS_RAW_ROLES = ["id", "date", "resolved", "priority", "category", "agent", "sla_hours"]
 OPS_DERIVED = ["created_date", "resolution_hours", "sla_target_hours", "sla_status", "is_open", "is_met",
                "is_breached"]
+AR_RAW_ROLES = ["id", "customer", "date", "due", "amount", "invoiced", "terms", "owner", "status", "paid_date",
+                "as_of"]
+AR_DERIVED = ["as_of", "days_past_due", "aging_bucket", "bucket_order", "is_open", "open_positive", "overdue_amount",
+              "risk_amount", "risk_flag", "not_due_amount", "due_window", "due_window_order", "customer_overdue", "customer_rank",
+              "customer_tier", "kpi4_label", "kpi4_context", "kpi4_days"]
 
 
 # columns each kind adds to the workbook's CSV copy; one entry per kind in data.KINDS (a test checks this)
 DERIVED: dict[str, list[str]] = {"cash": [], "sales": ["product_rank", "product_tier"],
-                                 "variance": ["account_rank", "account_tier"], "ops": OPS_DERIVED}
+                                 "variance": ["account_rank", "account_tier"], "ops": OPS_DERIVED,
+                                 "receivables": AR_DERIVED}
 
 
 def derived_columns(kind: str | None) -> list[str]:
@@ -66,6 +73,9 @@ def enrich(src: Path, dest: Path, kind: str | None, cfg: dict[str, Any]) -> list
     roles = cfg["roles"]
     if kind == "ops":
         _write_ops(rows, dest, cfg)
+        return extra
+    if kind == "receivables":
+        _write_receivables(rows, dest, cfg)
         return extra
     totals: dict[str, float] = defaultdict(float)
     key_col = roles["product"] if kind == "sales" else roles.get("account", "")
@@ -116,3 +126,32 @@ def _write_ops(rows: list[dict[str, str]], dest: Path, cfg: dict[str, Any]) -> N
                 "" if t.resolution_hours is None else _fmt_num(t.resolution_hours),
                 _fmt_num(t.target), t.status, int(t.is_open), int(t.status == sla.MET),
                 int(t.status == sla.BREACHED)])
+
+
+def _write_receivables(rows: list[dict[str, str]], dest: Path, cfg: dict[str, Any]) -> None:
+    """Open invoices: the eleven contract columns (blank when the source lacks an optional one), then the
+    derived aging columns in the order the workbook expects (src/tdb/receivables.py holds the rules)."""
+    roles = cfg["roles"]
+    raw_cols = [roles.get(r, r) for r in AR_RAW_ROLES]
+    as_of, invoices = receivables.classify_rows(rows, roles, cfg)
+    ranks = rank_names(receivables.customer_overdue(invoices))
+    cust_total = receivables.customer_overdue(invoices)
+    k4 = receivables.kpi4(invoices, as_of, receivables.has_invoice_amounts(rows, roles))
+    risk_from = receivables.risk_from(cfg)
+    order = {b: i + 1 for i, b in enumerate([*receivables.BUCKETS, receivables.CREDIT, receivables.NO_DUE,
+                                             receivables.PAID])}
+    with dest.open("w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh, lineterminator="\n")
+        w.writerow(raw_cols + AR_DERIVED)
+        for r, i in zip(rows, invoices, strict=True):
+            window = receivables.due_window(i)
+            rank = ranks.get(i.customer)
+            w.writerow([(r.get(c) or "").strip() for c in raw_cols] + [
+                as_of.isoformat() if as_of else "",
+                "" if i.days_past_due is None else str(i.days_past_due),
+                i.bucket, order[i.bucket], int(i.open_positive > 0), _fmt_num(i.open_positive),
+                _fmt_num(i.overdue), _fmt_num(i.risk(risk_from)), int(i.risk(risk_from) > 0),
+                _fmt_num(i.not_yet_due), window,
+                receivables.DUE_WINDOWS.index(window) + 1 if window else "",
+                _fmt_num(cust_total.get(i.customer, 0.0)), "" if rank is None else str(rank), sales_tier(rank),
+                k4.label, k4.context, k4.days])
