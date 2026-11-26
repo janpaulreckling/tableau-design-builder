@@ -152,3 +152,15 @@ def test_open_in_tableau_prefers_desktop_then_falls_back(tmp_path: Path, monkeyp
     missing_desktop = True
     assert Api().open_in_tableau(str(twb)) == {"ok": True}
     assert calls[-1] == ["open", str(twb)]
+
+
+def test_header_differing_only_in_case_and_spaces_counts_as_exact(tmp_path: Path) -> None:
+    src = Path(__file__).resolve().parents[1] / "examples/cash_close_review/input/cash_items.csv"
+    rows = list(csv.reader(src.open(encoding="utf-8-sig")))
+    rows[0] = [h.replace("_", " ").title() for h in rows[0]]  # aging_bucket -> "Aging Bucket"
+    f = tmp_path / "titled.csv"
+    with f.open("w", newline="") as fh:
+        csv.writer(fh).writerows(rows)
+    info = Api().inspect(str(f))
+    assert info["ok"] and info["template"], info
+    assert {r["role"]: r["confidence"] for r in info["roles"]}["aging"] == "exact"

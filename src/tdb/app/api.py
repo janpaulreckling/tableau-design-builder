@@ -91,6 +91,11 @@ def _propose(header: list[str], contract: dict[str, Any], required: set[str]) ->
         if col in header:
             plan[role] = (col, "exact")
             continue
+        same = next((h for h in header if h not in claimed and _norm(h) == _norm(col)), None)
+        if same:  # same name up to case, spaces and punctuation ("Aging Bucket" -> aging_bucket)
+            claimed.add(same)
+            plan[role] = (same, "exact")
+            continue
         wanted = {_norm(s) for s in SYNONYMS.get(col, [])}
         hit = next((h for h in header if h not in claimed and _norm(h) in wanted), None)
         if hit:
