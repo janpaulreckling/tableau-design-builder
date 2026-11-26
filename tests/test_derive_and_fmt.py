@@ -105,7 +105,9 @@ def test_sales_top_products_sheet_colours_by_a_calc_not_the_filter_field() -> No
               if w.get("name") == "Top 10 products")
     color = ws.find("table/panes/pane/encodings/color")
     assert color is not None and "Calc_top_flag" in (color.get("column") or "")
-    assert "product_tier" in ET.tostring(ws.find("table/view/filter"), encoding="unicode")  # filter by the CSV tier
+    flt = ws.find("table/view/filter")
+    assert flt is not None
+    assert "product_tier" in ET.tostring(flt, encoding="unicode")  # filter by the CSV tier
 
 
 def test_sales_top_flag_is_declared_like_the_working_aggregate_colour_flag() -> None:
