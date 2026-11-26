@@ -355,7 +355,8 @@ def test_every_synonym_of_the_brief_is_registered() -> None:
             "agent": ["assignee", "owner", "assigned_to", "handler"],
             "sla_hours": ["sla", "sla_target", "target_hours"]}
     for col, names in want.items():
-        assert set(names) <= set(A.SYNONYMS[col])
+        known = set(A.SYNONYMS.get(col, [])) | set(A.KIND_SYNONYMS["ops"].get(col, []))
+        assert set(names) <= known
 
 
 def test_bad_timestamp_is_reported_in_plain_english(tmp_path: Path) -> None:
@@ -377,3 +378,39 @@ def test_app_routes_the_sample_to_ops_sla() -> None:
     info = Api().inspect(str(SAMPLE))
     assert info["ok"] and info["template"]["name"] == "ops_sla" and info["no_fit_reason"] is None
     assert {r["role"]: r["column"] for r in info["roles"]} == ROLES
+
+
+# --- the new synonyms must not change how the other templates read their files -------------------
+
+def test_new_synonyms_leave_existing_template_mappings_unchanged() -> None:
+    """Headers that look like ticket columns (type, id, date, key, ...) sit next to each template's own
+    columns, and the template's own columns are dropped one at a time. The mapping must equal the one the
+    synonym table of the previous commit (bbbd10b) gave, for sales, variance and cash."""
+    import subprocess
+
+    old_src = subprocess.run(["git", "show", "bbbd10b:src/tdb/app/api.py"], capture_output=True, text=True,
+                             cwd=paths.ROOT, check=False).stdout
+    if "SYNONYMS: dict" not in old_src:
+        pytest.skip("git history not available")
+    i = old_src.index("SYNONYMS: dict")
+    ns: dict[str, Any] = {}
+    exec("from __future__ import annotations\n" + old_src[i:old_src.index("\n}\n", i) + 3], ns)  # noqa: S102
+    old_table: dict[str, list[str]] = ns["SYNONYMS"]
+    extras = ["type", "id", "date", "key", "queue", "topic", "priority", "owner", "closed", "created"]
+    existing = [n for n in A.TL.load_manifest() if n != "ops_sla"]
+    assert existing
+    saved = A.SYNONYMS
+    try:
+        for name in existing:
+            contract = A._contract(name)
+            required = A._required_columns(name)
+            cols = list(contract["roles"].values())
+            for drop in [None, *cols]:
+                header = [c for c in cols if c != drop] + extras
+                A.SYNONYMS = saved
+                new = {r["role"]: r["column"] for r in A._propose(header, contract, required)}
+                A.SYNONYMS = old_table
+                old = {r["role"]: r["column"] for r in A._propose(header, contract, required)}
+                assert new == old, (name, drop)
+    finally:
+        A.SYNONYMS = saved

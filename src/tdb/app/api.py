@@ -60,8 +60,7 @@ SYNONYMS: dict[str, list[str]] = {
     "order_date": ["date", "order_dt", "ordered_at", "order_datetime", "sale_date", "sales_date", "invoice_date",
                    "purchase_date", "transaction_date"],
     "product": ["product_name", "sku", "item", "item_name", "product_title", "description"],
-    "category": ["product_category", "product_group", "department", "segment", "type", "issue_type", "queue",
-                 "topic", "complaint_type"],
+    "category": ["product_category", "product_group", "department", "segment"],
     "region": ["sales_region", "territory", "market", "country", "area"],
     "revenue_usd": ["revenue", "sales", "sales_usd", "net_sales", "net_revenue", "total_sales", "sales_amount",
                     "amount", "line_total", "total"],
@@ -83,6 +82,10 @@ SYNONYMS: dict[str, list[str]] = {
     "priority": ["severity", "urgency"],
     "agent": ["assignee", "owner", "assigned_to", "handler"],
     "sla_hours": ["sla", "sla_target", "target_hours"],
+}
+# extra synonyms that only apply to contracts of one kind (so e.g. a sales file's 'type' is never read as category)
+KIND_SYNONYMS: dict[str, dict[str, list[str]]] = {
+    "ops": {"category": ["type", "issue_type", "queue", "topic", "complaint_type"]},
 }
 
 
@@ -183,7 +186,8 @@ def _propose(header: list[str], contract: dict[str, Any], required: set[str]) ->
             claimed.add(same)
             plan[role] = (same, "exact")
             continue
-        wanted = {_norm(s) for s in SYNONYMS.get(col, [])}
+        kind_extra = KIND_SYNONYMS.get(str(contract.get("kind")), {}).get(col, [])
+        wanted = {_norm(s) for s in [*SYNONYMS.get(col, []), *kind_extra]}
         hit = next((h for h in header if h not in claimed and _norm(h) in wanted), None)
         if hit:
             claimed.add(hit)
