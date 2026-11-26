@@ -101,3 +101,4 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border: 2px solid var(
 .kpi dd { margin: 2px 0 0; font-size: 22px; font-weight: 700; }
 pre { margin: 0; white-space: pre-wrap; font-size: 13px; overflow-x: auto; }
 .status-line { font-weight: 700; }
+.kpi dd.kpi-delta { font-size: 12px; font-weight: 400; color: var(--text-2); }

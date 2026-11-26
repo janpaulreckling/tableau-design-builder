@@ -29,5 +29,5 @@ labels:                      # analyst-facing names for the app's mapping screen
 metrics:
   revenue_usd:  {label: Revenue,                      unit: usd,   derive: sum_amount}
   gross_margin: {label: Gross margin,                 unit: pct,   derive: margin}
-  mom_growth:   {label: Revenue growth vs prior month, unit: pct,   derive: mom_growth}
+  mom_growth:   {label: Revenue growth vs prior month, unit: pct,   derive: mom_growth, signed: true, period: vs prior month}
   orders:       {label: Orders,                       unit: count, derive: orders}

@@ -67,7 +67,7 @@ def build_native(job: Path) -> dict[str, Any]:
     analysis = json.loads((job / "analysis.json").read_text())
     tm = analysis["template"]
     src = Path(tm["path"])
-    data_dir = Path(analysis["data_source"])
+    data_dir = Path(analysis.get("workbook_data") or analysis["data_source"])
     out_dir = job / "tableau"
     out_dir.mkdir(exist_ok=True)
     working_copy = out_dir / f"{src.stem}.twb"

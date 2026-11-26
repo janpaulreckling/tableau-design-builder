@@ -1,0 +1,78 @@
+"""Rank/top-N in the CSV copy (not table calculations), and the shared K/M, sign and arrow formatting rules."""
+
+from __future__ import annotations
+
+import csv
+import re
+from pathlib import Path
+
+from tdb import data as D
+from tdb import derive, fmt, paths
+
+ROOT = paths.ROOT
+SALES_CFG = D.load_config(ROOT / "datasets" / "sales_orders.yaml")
+VAR_CFG = D.load_config(ROOT / "datasets" / "budget_actuals.yaml")
+SALES = ROOT / "examples" / "sales_growth" / "input" / "sales_orders.csv"
+VAR = ROOT / "examples" / "finance_variance" / "input" / "budget_actuals.csv"
+
+
+def _rows(p: Path) -> list[dict[str, str]]:
+    return list(csv.DictReader(p.open(encoding="utf-8")))
+
+
+def test_sales_rank_and_tier_are_deterministic_and_match_a_recount(tmp_path: Path) -> None:
+    out1, out2 = tmp_path / "a.csv", tmp_path / "b.csv"
+    assert derive.enrich(SALES, out1, "sales", SALES_CFG) == ["product_rank", "product_tier"]
+    derive.enrich(SALES, out2, "sales", SALES_CFG)
+    assert out1.read_bytes() == out2.read_bytes()
+    rows = _rows(out1)
+    totals: dict[str, float] = {}
+    for r in rows:
+        totals[r["product"]] = totals.get(r["product"], 0.0) + float(r["revenue_usd"])
+    order = sorted(totals, key=lambda n: (-totals[n], n))
+    rank = {r["product"]: int(r["product_rank"]) for r in rows}
+    assert rank == {n: i + 1 for i, n in enumerate(order)}
+    tiers = {r["product"]: r["product_tier"] for r in rows}
+    assert [n for n in order if tiers[n] == "Top 3"] == order[:3]
+    assert [n for n in order if tiers[n] == "Other top 10"] == order[3:10]
+    assert all(tiers[n] == "Other" for n in order[10:])
+    assert len(_rows(SALES)) == len(rows) and "product_rank" not in _rows(SALES)[0]  # source untouched
+
+
+def test_variance_rank_is_by_unfavorable_variance_and_ties_break_on_name(tmp_path: Path) -> None:
+    out = tmp_path / "v.csv"
+    derive.enrich(VAR, out, "variance", VAR_CFG)
+    rows = _rows(out)
+    adv: dict[str, float] = {}
+    for r in rows:
+        adv[r["account"]] = adv.get(r["account"], 0.0) + D.adverse_variance(
+            float(r["actual_usd"]), float(r["budget_usd"]), r["account_type"], ["revenue"])
+    order = sorted(adv, key=lambda n: (-adv[n], n))
+    tiers = {r["account"]: r["account_tier"] for r in rows}
+    assert {n for n in order if tiers[n] == "Top 10"} == set(order[:10])
+    assert sum(1 for t in tiers.values() if t == "Top 10") == 10
+    assert derive.rank_names({"b": 5.0, "a": 5.0, "c": 9.0, "": 99.0}) == {"c": 1, "a": 2, "b": 3}
+
+
+def test_money_scales_to_k_and_m_and_signs() -> None:
+    assert fmt.money(850) == "$850" and fmt.money(525_200) == "$525.2K" and fmt.money(98_000) == "$98K"
+    assert fmt.money(999_949) == "$999.9K" and fmt.money(1_000_000) == "$1M" and fmt.money(1_234_567) == "$1.23M"
+    assert fmt.money(525_200, signed=True) == "+$525.2K" and fmt.money(-85_000, signed=True) == "-$85K"
+    assert fmt.money(-1_500_000) == "-$1.5M" and fmt.money(0, signed=True) == "$0"
+    assert fmt.money(30.5) == "$31"  # half away from zero, like Tableau's ROUND
+
+
+def test_pct_signs() -> None:
+    assert fmt.pct(0.03, signed=True) == "+3.0%" and fmt.pct(-0.0746, signed=True) == "-7.5%"
+    assert fmt.pct(0.0) == "0.0%" and fmt.pct(0.126) == "12.6%"
+
+
+def test_arrow_only_with_a_named_comparison_period() -> None:
+    assert fmt.delta(12_400, "usd", "vs prior month") == "▲ +$12.4K vs prior month"
+    assert fmt.delta(-0.021, "pct", "vs budget") == "▼ -2.1% vs budget"
+    assert fmt.delta(12_400, "usd", None) == "" and fmt.delta(12_400, "usd", "  ") == ""
+
+
+def test_tableau_expressions_are_balanced() -> None:
+    for f in (fmt.tableau_money("[x]"), fmt.tableau_smoney("[x]"), fmt.tableau_pct("[x]", signed=True)):
+        assert f.count("(") == f.count(")") and len(re.findall(r"\bIF\b", f)) == len(re.findall(r"\bEND\b", f))

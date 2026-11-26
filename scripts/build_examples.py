@@ -67,6 +67,11 @@ def build(name: str, brief: Path, dataset: Path, csvs: list[str], output_files: 
     (dest / "input").mkdir(parents=True)
     (dest / "output" / "tableau").mkdir(parents=True)
 
+    # the workbook opens the job's CSV copy (adds the rank columns from src/tdb/derive.py); input/ keeps the raw file
+    wb_data = Path(analysis.get("workbook_data") or data_dir)
+    for f in csvs:
+        shutil.copy(wb_data / f, staged / ("wb_" + f))
+
     shutil.copy(brief, dest / "input" / "brief.yaml")
     for csv in csvs:
         shutil.copy(staged / csv, dest / "input" / csv)
@@ -88,7 +93,7 @@ def build(name: str, brief: Path, dataset: Path, csvs: list[str], output_files: 
     (dest / "output" / "tableau" / twb_src.name).write_text(twb, encoding="utf-8")
     root = ET.fromstring(twb.encode("utf-8"))  # must stay well-formed after the rewrite
     for f in sorted({c.get("filename", "") for c in root.iter("connection") if c.get("class") == "textscan"}):
-        shutil.copy(staged / f, dest / "output" / "tableau" / f)  # the CSVs the workbook opens sit next to it
+        shutil.copy(staged / ("wb_" + f), dest / "output" / "tableau" / f)  # the CSVs the workbook opens sit next to it
 
     result = twb_validate.validate(dest / "output" / "tableau" / twb_src.name, portable=True)
     if not result["ok"]:

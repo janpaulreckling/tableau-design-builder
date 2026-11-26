@@ -25,6 +25,7 @@ from typing import Any
 
 from . import brief as B
 from . import data as D
+from . import derive as DV
 from . import designs as G
 from . import paths, references, render
 from . import templates as TL
@@ -251,6 +252,12 @@ def _finish_sales(d: Path, req: dict[str, Any], vd: D.VerifiedData, analysis: di
     metrics = {k: m.value for k, m in vd.metrics.items()}
     (d / "verification.json").write_text(json.dumps(
         {"ok": True, "problems": [], "metrics": metrics, "reconciliation": vd.reconciliation}, indent=1))
+    # ranks and top-N flags are computed here and written into the workbook's own CSV copy (src/tdb/derive.py)
+    cfg = D.load_config(Path(req["dataset"]))
+    items_name = cfg["tables"]["items"]
+    DV.enrich(vd.source_dir / items_name, d / "workbook_data" / items_name, vd.config.get("kind"), cfg)
+    analysis["workbook_data"] = str(d / "workbook_data")
+    (d / "analysis.json").write_text(json.dumps(analysis, indent=1, default=str))
     from . import handoff
     handoff.build_native(d)
     timings["total"] = time.perf_counter() - t_start

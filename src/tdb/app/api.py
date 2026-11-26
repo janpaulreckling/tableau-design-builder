@@ -457,12 +457,13 @@ class Api:
         twb_out = out_dir / twb_src.name
         twb_out.write_text(handoff._point_at_data(twb_src.read_text(encoding="utf-8"), out_dir),
                            encoding="utf-8")
-        shutil.copy2(data_dir / data_file, out_dir / data_file)
+        wb_data = jd / "workbook_data" / data_file  # the CSV copy the workbook reads (adds rank columns)
+        shutil.copy2(wb_data if wb_data.exists() else data_dir / data_file, out_dir / data_file)
         shutil.copy2(built / "handoff.md", out_dir / "handoff.md")
         check = twb_validate.validate(twb_out, csv_dir=out_dir)
 
         vd = D.load(dataset_path)
-        kpis = [{"label": m.label, "value": D.fmt(m)} for m in vd.metrics.values()
+        kpis = [{"label": m.label, "value": D.fmt(m), "delta": D.fmt_delta(m)} for m in vd.metrics.values()
                 if m.provenance != "not-reported"]
         previews = sorted(jd.glob("preview_*.html"))
         return {"ok": True, "job_id": job_id, "template": tpl["name"], "workbook": str(twb_out),

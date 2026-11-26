@@ -14,6 +14,7 @@ from typing import Any
 
 import yaml
 
+from . import fmt as F
 from .paths import resolve
 
 Row = dict[str, str]
@@ -41,6 +42,9 @@ class Metric:
     value: float
     provenance: str  # "derived+reconciled" | "derived" | "source-reported"
     note: str = ""
+    signed: bool = False  # show a leading + on positive values (variances)
+    scaled: bool = False  # $K / $M scaling instead of full dollars (src/tdb/fmt.py)
+    period: str = ""      # named comparison period ("vs budget"); an arrow is only shown when this is set
 
 
 @dataclass
@@ -159,6 +163,10 @@ def load(dataset_path: Path, force_fixture: bool = False) -> VerifiedData:
         _derive_variance_metrics(vd, cfg)
     else:
         _derive_metrics(vd, cfg)
+    for key, spec in cfg.get("metrics", {}).items():  # presentation flags from the contract
+        if key in vd.metrics:
+            m = vd.metrics[key]
+            m.signed, m.scaled, m.period = bool(spec.get("signed")), bool(spec.get("scaled")), spec.get("period", "")
     vd.reconciliation = _reconcile(vd)
     return vd
 
@@ -236,24 +244,33 @@ def is_unfavorable(actual: float, budget: float, account_type: str, higher_is_be
 
 def adverse_variance(actual: float, budget: float, account_type: str, higher_is_better: list[str]) -> float:
     """Variance signed so that a positive number is unfavorable (over budget for expenses, under for revenue)."""
-    good_high = account_type.strip().lower() in {v.strip().lower() for v in higher_is_better}
+    good_high = is_higher_better(account_type, higher_is_better)
     return round(budget - actual if good_high else actual - budget, 2)
 
 
+def is_higher_better(account_type: str, higher_is_better: list[str]) -> bool:
+    return account_type.strip().lower() in {v.strip().lower() for v in higher_is_better}
+
+
 def _derive_variance_metrics(vd: VerifiedData, cfg: dict[str, Any]) -> None:
-    """Budget-vs-actual metrics, recomputed from the rows. variance = actual - budget; the percentage is
-    left out when the budget is zero, never shown as 0."""
+    """Budget-vs-actual metrics, recomputed from the rows, on NET COST: revenue rows (account types in
+    `higher_is_better`) count as an offset, so actual, budget and variance share one sign logic and the
+    variance equals the net unfavorable variance (same formulas as the workbook's Calc_actual / Calc_budget /
+    Calc_var). The percentage is left out when the net budget is zero, never shown as 0."""
     items = vd.items
-    actual = round(sum(vd.amount(r) for r in items), 2)
-    budget = round(sum(parse_number(r[vd.roles["budget"]]) for r in items), 2)
     type_col = vd.roles.get("account_type")
     good_high = list(cfg.get("higher_is_better") or [])
-    adverse = round(sum(adverse_variance(vd.amount(r), parse_number(r[vd.roles["budget"]]),
-                                         (r.get(type_col or "") or ""), good_high) for r in items), 2)
+    actual = budget = 0.0
+    for r in items:
+        sign = -1.0 if is_higher_better((r.get(type_col or "") or ""), good_high) else 1.0
+        actual += sign * vd.amount(r)
+        budget += sign * parse_number(r[vd.roles["budget"]])
+    actual, budget = round(actual, 2), round(budget, 2)
+    variance = round(actual - budget, 2)
     derived: dict[str, float | None] = {
-        "sum_amount": actual, "sum_budget": budget, "variance": round(actual - budget, 2),
-        "variance_pct": round((actual - budget) / budget, 4) if abs(budget) > 0.005 else None,
-        "unfavorable": adverse,
+        "sum_amount": actual, "sum_budget": budget, "variance": variance,
+        "variance_pct": round(variance / budget, 4) if abs(budget) > 0.005 else None,
+        "unfavorable": variance,
     }
     for key, spec in cfg["metrics"].items():
         value = derived[spec["derive"]]
@@ -307,7 +324,18 @@ def _derive_metrics(vd: VerifiedData, cfg: dict[str, Any]) -> None:
 
 
 def fmt(metric: Metric) -> str:
+    """A KPI card's text. Contracts opt in to signed and $K/$M-scaled figures; the rest keep full precision."""
+    if metric.unit == "pct" and metric.signed:
+        return F.pct(metric.value, signed=True)
+    if metric.unit == "usd" and (metric.scaled or metric.signed):
+        return F.money(metric.value, signed=metric.signed) if metric.scaled else (
+            "+" + fmt_value(metric.value, "usd") if metric.value > 0 else fmt_value(metric.value, "usd"))
     return fmt_value(metric.value, metric.unit)
+
+
+def fmt_delta(metric: Metric) -> str:
+    """'▲ +$525.2K vs budget' for a metric with a named comparison period; '' otherwise (no period, no arrow)."""
+    return F.delta(metric.value, metric.unit, metric.period) if metric.period else ""
 
 
 def fmt_value(value: float, unit: str) -> str:

@@ -327,6 +327,7 @@ function renderResult(r) {
   for (const k of r.kpis || []) {
     const box = el("div", "kpi");
     box.append(el("dt", "", k.label), el("dd", "", k.value));
+    if (k.delta) box.append(el("dd", "kpi-delta", k.delta)); // arrow only when a comparison period is named
     dl.appendChild(box);
   }
   $("warnings-card").hidden = !(r.warnings && r.warnings.length);

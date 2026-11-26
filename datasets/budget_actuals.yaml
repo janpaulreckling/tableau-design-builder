@@ -23,13 +23,14 @@ labels:                      # analyst-facing names for the app's mapping screen
   amount: Actual (USD)
   budget: Budget (USD)
   prior: Prior year (USD)
-# Variance is always actual minus budget. A row is UNFAVORABLE when actual is on the wrong side of budget:
+# Headline actual and budget are NET COST (revenue rows count as an offset), so variance = actual - budget equals
+# the net unfavorable variance. Variance is always actual minus budget on that net cost. A row is UNFAVORABLE when actual is on the wrong side of budget:
 # for the account types listed here higher actual is better (revenue), for every other value (expense, or blank)
 # lower is better. The workbook's formulas are generated from this list; nothing is hard-coded per sheet.
 higher_is_better: [revenue]
 metrics:
-  actual_usd:   {label: Actual,               unit: usd, derive: sum_amount}
-  budget_usd:   {label: Budget,               unit: usd, derive: sum_budget}
-  variance_usd: {label: Variance vs budget,   unit: usd, derive: variance}
-  variance_pct: {label: Variance % vs budget, unit: pct, derive: variance_pct}
-  unfavorable_usd: {label: Net unfavorable variance, unit: usd, derive: unfavorable}
+  actual_usd:   {label: Actual (net cost),   unit: usd, derive: sum_amount, scaled: true}
+  budget_usd:   {label: Budget (net cost),   unit: usd, derive: sum_budget, scaled: true}
+  variance_usd: {label: Variance vs budget,   unit: usd, derive: variance, scaled: true, signed: true, period: vs budget}
+  variance_pct: {label: Variance % vs budget, unit: pct, derive: variance_pct, signed: true, period: vs budget}
+  unfavorable_usd: {label: Net unfavorable variance, unit: usd, derive: unfavorable, scaled: true, signed: true, period: vs budget}

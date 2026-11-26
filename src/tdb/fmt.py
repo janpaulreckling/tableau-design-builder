@@ -1,0 +1,75 @@
+"""One number-formatting rule for the app's KPI cards and the generated Tableau text calculations.
+
+Dollars: below $1,000 whole dollars ($850), from $1,000 thousands with one decimal ($525.2K), from $1,000,000
+millions with two decimals ($1.23M); a trailing ".0" is dropped. Percentages carry one decimal (3.0%).
+`signed` prefixes + for positive values (a variance reads +$525.2K, -$85K). The Tableau expressions built
+here (`tableau_money`, `tableau_pct`) compute the same text as the Python functions, so a number reads the
+same in the app and in the workbook. An arrow is shown only next to a named comparison period.
+"""
+
+from __future__ import annotations
+
+import math
+
+
+def _half_up(x: float, digits: int) -> float:
+    """Round half away from zero, like Tableau's ROUND (Python's round() is banker's rounding)."""
+    f = 10 ** digits
+    return math.copysign(math.floor(abs(x) * f + 0.5) / f, x)
+
+
+def _g(x: float) -> str:
+    """Shortest text of x: 98.0 -> '98', 525.2 -> '525.2' (what Tableau's STR gives for a rounded number)."""
+    return f"{x:g}" if x == int(x) or abs(x) < 1e6 else f"{x:.2f}"
+
+
+def money(value: float, signed: bool = False) -> str:
+    """$850, $525.2K, $1.23M; '-' for negatives, '+' for positives when `signed`."""
+    a = abs(value)
+    if a >= 1_000_000:
+        body = f"${_g(_half_up(a / 1_000_000, 2))}M"
+    elif a >= 1_000:
+        body = f"${_g(_half_up(a / 1_000, 1))}K"
+    else:
+        body = f"${_g(_half_up(a, 0))}"
+    if value < 0:
+        return "-" + body
+    return "+" + body if signed and value > 0 else body
+
+
+def pct(value: float, signed: bool = False) -> str:
+    """`value` is a ratio (0.03 -> '3.0%')."""
+    text = f"{abs(_half_up(value * 100, 1)):.1f}%"
+    if value < 0:
+        return "-" + text
+    return "+" + text if signed and value > 0 else text
+
+
+def delta(value: float, unit: str, period: str | None) -> str:
+    """'▲ +$12.4K vs prior month'. Empty without a named comparison period: no period, no arrow."""
+    if not period or not period.strip():
+        return ""
+    text = pct(value, signed=True) if unit == "pct" else money(value, signed=True)
+    arrow = "▲ " if value > 0 else "▼ " if value < 0 else ""
+    return f"{arrow}{text} {period.strip()}"
+
+
+def tableau_money(e: str) -> str:
+    """Tableau string expression for money(`e`)."""
+    return (f'IF ABS({e}) >= 1000000 THEN "$" + STR(ROUND(ABS({e}) / 1000000, 2)) + "M" '
+            f'ELSEIF ABS({e}) >= 1000 THEN "$" + STR(ROUND(ABS({e}) / 1000, 1)) + "K" '
+            f'ELSE "$" + STR(ROUND(ABS({e}), 0)) END')
+
+
+def tableau_smoney(e: str) -> str:
+    """Tableau string expression for money(`e`, signed=True)."""
+    m = tableau_money(e)
+    return f'IF {e} > 0 THEN "+" + ({m}) ELSEIF {e} < 0 THEN "-" + ({m}) ELSE {m} END'
+
+
+def tableau_pct(e: str, signed: bool = False) -> str:
+    """Tableau string expression for pct(`e`): one decimal, ".0" kept."""
+    r = f"ROUND(ABS({e}) * 100, 1)"
+    body = f'STR({r}) + IF CONTAINS(STR({r}), ".") THEN "" ELSE ".0" END + "%"'
+    plus = '"+" + ' if signed else ""
+    return f'IF {e} > 0 THEN {plus}{body} ELSEIF {e} < 0 THEN "-" + {body} ELSE {body} END'
