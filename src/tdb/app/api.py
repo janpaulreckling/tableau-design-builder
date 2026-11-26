@@ -23,6 +23,7 @@ from .. import handoff, jobs, paths, twb_validate
 from .. import templates as TL
 
 DATASET = paths.ROOT / "datasets" / "cash_recon.yaml"
+TABLEAU_DESKTOP_BUNDLE = "com.tableausoftware.tableaudesktop"
 
 # role -> analyst-facing label (the role keys are those of datasets/cash_recon.yaml)
 LABELS = {
@@ -312,7 +313,10 @@ class Api:
 
     # ---- macOS helpers -------------------------------------------------------------------
     def open_in_tableau(self, path: str) -> dict[str, Any]:
-        return self._open([path], path)
+        # Prefer Tableau Desktop: when Tableau Public is the default .twb app, it opens the workbook
+        # but refuses to save it (Public only saves extracts to the web). Fall back to the default app.
+        desktop = self._open(["-b", TABLEAU_DESKTOP_BUNDLE, path], path)
+        return desktop if desktop.get("ok") else self._open([path], path)
 
     def reveal(self, path: str) -> dict[str, Any]:
         return self._open(["-R", path], path)

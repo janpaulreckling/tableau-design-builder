@@ -127,3 +127,28 @@ def test_build_from_worker_thread(tmp_path: Path) -> None:
 def test_dialogs_without_window() -> None:
     pytest.importorskip("webview")
     assert Api().pick_csv() == {"ok": False, "error": "cancelled"}
+
+
+def test_open_in_tableau_prefers_desktop_then_falls_back(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Tableau Public can open a .twb but not save it locally, so Desktop is asked for by bundle id first."""
+    import subprocess
+
+    from tdb.app import api as api_mod
+
+    twb = tmp_path / "w.twb"
+    twb.write_text("<workbook/>")
+    calls: list[list[str]] = []
+
+    def fake_run(cmd: list[str], **_k: Any) -> None:
+        calls.append(cmd)
+        if "-b" in cmd and missing_desktop:
+            raise subprocess.CalledProcessError(1, cmd)
+
+    monkeypatch.setattr(api_mod.subprocess, "run", fake_run)
+    missing_desktop = False
+    assert Api().open_in_tableau(str(twb)) == {"ok": True}
+    assert calls == [["open", "-b", api_mod.TABLEAU_DESKTOP_BUNDLE, str(twb)]]
+    calls.clear()
+    missing_desktop = True
+    assert Api().open_in_tableau(str(twb)) == {"ok": True}
+    assert calls[-1] == ["open", str(twb)]
