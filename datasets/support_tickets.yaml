@@ -1,0 +1,39 @@
+# Dataset contract for the ops_sla template (support tickets: volume, resolution time, backlog, SLA).
+# Data is read in place (never copied, never uploaded); the sample below is synthetic.
+name: support_tickets
+label: Synthetic support tickets (sample)
+kind: ops                    # cash (default) | sales | variance | ops: which metric set and pipeline path the contract uses
+primary_source: examples/ops_sla/input
+fallback_source: examples/ops_sla/input
+tables:
+  items: support_tickets.csv # one row per ticket
+roles:                       # semantic role -> column in items
+  id: ticket_id
+  date: created_at           # ISO timestamp (2026-03-31 14:05) or date; drives the monthly view
+  resolved: resolved_at      # blank = ticket still open
+  priority: priority
+  category: category
+  agent: agent
+  sla_hours: sla_hours       # optional per-ticket SLA target in hours; blank -> sla_hours_by_priority
+labels:                      # analyst-facing names for the app's mapping screen
+  id: Ticket ID
+  date: Created at
+  resolved: Resolved at
+  priority: Priority
+  category: Category
+  agent: Agent
+  sla_hours: SLA target (hours)
+# SLA rules (src/tdb/sla.py applies them per ticket; the workbook only aggregates the derived flags):
+# - target hours: the ticket's own sla_hours, else this table by lower-cased priority, else default_sla_hours.
+# - Met: resolved within target. Breached: resolved after target, OR still open and already older than target
+#   as of the latest timestamp in the file (the "as-of" time). Open: still open and within target.
+# - SLA met % = Met / (Met + Breached). Open tickets within target are not counted yet (censored).
+sla_hours_by_priority: {urgent: 4, critical: 4, p1: 4, high: 8, p2: 8, normal: 24, medium: 24, p3: 24, low: 72, p4: 72}
+default_sla_hours: 24
+sla_target_pct: 0.9          # dashboard target line; months and categories below it get the accent
+control_hint: "Enter the number of tickets (rows) you expect in this export. The ticket count is what gets reconciled."
+metrics:
+  tickets:      {label: Tickets,             unit: count, derive: tickets}
+  median_hours: {label: Median resolution,   unit: hours, derive: median_hours}
+  open_backlog: {label: Open backlog,        unit: count, derive: open_backlog}
+  sla_met_pct:  {label: SLA met,             unit: pct,   derive: sla_met_pct, period: vs 90% target}
