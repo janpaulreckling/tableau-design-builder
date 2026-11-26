@@ -19,7 +19,7 @@ from typing import Any
 import yaml
 
 from .. import data as D
-from .. import handoff, jobs, paths, twb_validate
+from .. import handoff, jobs, paths, sla, twb_validate
 from .. import templates as TL
 
 TABLEAU_DESKTOP_BUNDLE = "com.tableausoftware.tableaudesktop"
@@ -27,8 +27,11 @@ MAX_UNMAPPED = 2  # required roles the analyst may map by hand before the file c
 # template columns whose values must parse, checked before the pipeline runs: column -> kind
 NUMERIC = {"amount_usd": "number", "age_days": "whole number", "revenue_usd": "number",
            "cost_usd": "number", "units": "whole number", "actual_usd": "number", "budget_usd": "number",
-           "prior_year_usd": "number"}
-DATES = {"order_date", "period"}  # template columns that must hold a date (ISO 2026-03-31 or 3/31/2026)
+           "prior_year_usd": "number", "sla_hours": "number"}
+# template columns that must hold a date or timestamp (2026-03-31, 2026-03-31 14:05, 3/31/2026)
+DATES = {"order_date", "period", "created_at", "resolved_at"}
+
+TIMESTAMPS = {"created_at", "resolved_at"}  # date columns that stay as written (time of day matters)
 
 # role -> analyst-facing label for datasets/cash_recon.yaml; other contracts carry their own `labels:`
 LABELS = {
@@ -72,6 +75,17 @@ SYNONYMS: dict[str, list[str]] = {
     "actual_usd": ["actual", "actuals", "amount_actual", "actual_amount", "actual_spend", "actuals_usd", "spend"],
     "budget_usd": ["budget", "plan", "target", "budget_amount", "amount_budget", "planned", "plan_usd", "forecast"],
     "prior_year_usd": ["prior_year", "py", "py_actual", "last_year", "prior_year_actual", "ly"],
+    # ops_sla (support tickets)
+    "ticket_id": ["id", "ticket", "ticket_number", "case_id", "issue_id", "key"],
+    "created_at": ["created", "created_date", "opened_at", "open_date", "submitted_at", "date"],
+    "resolved_at": ["resolved", "closed_at", "closed_date", "resolved_date", "completed_at", "closed"],
+    "priority": ["severity", "urgency"],
+    "agent": ["assignee", "owner", "assigned_to", "handler"],
+    "sla_hours": ["sla", "sla_target", "target_hours"],
+}
+# extra synonyms that only apply to contracts of one kind (so e.g. a sales file's 'type' is never read as category)
+KIND_SYNONYMS: dict[str, dict[str, list[str]]] = {
+    "ops": {"category": ["type", "issue_type", "queue", "topic", "complaint_type"]},
 }
 
 
@@ -105,14 +119,10 @@ def _label(contract: dict[str, Any], role: str) -> str:
 
 
 def _iso_date(raw: str | None) -> str | None:
-    """'2026-03-31', '2026-03-31 14:05:00' or '3/31/2026' -> '2026-03-31'; None when it is not a date."""
-    v = (raw or "").strip()
-    for text, fmt in ((v[:10], "%Y-%m-%d"), (v, "%m/%d/%Y")):
-        try:
-            return datetime.strptime(text, fmt).date().isoformat()
-        except ValueError:
-            continue
-    return None
+    """'2026-03-31', '2026-03-31 14:05[:00]', '2026-03-31T14:05:00', '3/31/2026[ 14:05]' -> '2026-03-31'
+    (None when it is not a date or timestamp)."""
+    ts = sla.parse_ts(raw)
+    return ts.date().isoformat() if ts else None
 
 
 def _header(csv_path: Path) -> tuple[list[str], int]:
@@ -176,7 +186,8 @@ def _propose(header: list[str], contract: dict[str, Any], required: set[str]) ->
             claimed.add(same)
             plan[role] = (same, "exact")
             continue
-        wanted = {_norm(s) for s in SYNONYMS.get(col, [])}
+        kind_extra = KIND_SYNONYMS.get(str(contract.get("kind")), {}).get(col, [])
+        wanted = {_norm(s) for s in [*SYNONYMS.get(col, []), *kind_extra]}
         hit = next((h for h in header if h not in claimed and _norm(h) in wanted), None)
         if hit:
             claimed.add(hit)
@@ -231,7 +242,8 @@ def _write_renamed(src: Path, dest: Path, mapping: dict[str, str], target_cols: 
         pad = [""] * len(blank)
         # Tableau reads a column as numeric only if every value is a plain number: '$2,082.08' -> 2082.08
         numeric = [i for i, h in enumerate(new_header) if h in NUMERIC]
-        dates = [i for i, h in enumerate(new_header) if h in DATES]
+        # ticket timestamps keep their time of day: the SLA hours are computed from them
+        dates = [i for i, h in enumerate(new_header) if h in DATES and h not in TIMESTAMPS]
         for row in reader:
             if any(c.strip() for c in row):
                 row = row + [""] * (len(header) - len(row))

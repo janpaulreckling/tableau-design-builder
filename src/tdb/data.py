@@ -15,6 +15,7 @@ from typing import Any
 import yaml
 
 from . import fmt as F
+from . import sla
 from .paths import resolve
 
 Row = dict[str, str]
@@ -157,7 +158,15 @@ def load(dataset_path: Path, force_fixture: bool = False) -> VerifiedData:
     kind = cfg.get("kind")
     if kind in ("sales", "variance"):
         vd.periods = max(1, len(_months(vd)))
-    if kind == "sales":
+    if kind == "ops":
+        vd.periods = max(1, len({t.created.strftime("%Y-%m") for t in sla.classify_rows(items, roles, cfg)
+                                 if t.created}))
+        for role in ("priority", "category", "agent"):
+            if role in available:
+                vd.dimensions[role] = _order([r[roles[role]] for r in items], cfg.get(role + "_order"))
+    if kind == "ops":
+        _derive_ops_metrics(vd, cfg)
+    elif kind == "sales":
         _derive_sales_metrics(vd, cfg)
     elif kind == "variance":
         _derive_variance_metrics(vd, cfg)
@@ -173,6 +182,8 @@ def load(dataset_path: Path, force_fixture: bool = False) -> VerifiedData:
 
 def _reconcile(vd: VerifiedData) -> dict[str, Any]:
     """verified only when a control figure exists and ties; never claimed otherwise."""
+    if vd.config.get("kind") == "ops":
+        return _reconcile_ops(vd)
     amount = vd.metrics["cash_usd"].value if "cash_usd" in vd.metrics else round(
         sum(vd.amount(r) for r in vd.items), 2)
     if vd.control_total is not None:
@@ -190,6 +201,30 @@ def _reconcile(vd: VerifiedData) -> dict[str, Any]:
         return {"status": "verified", "detail": ["Recomputed metrics match the close summary table."]}
     return {"status": "not_reconciled", "detail": [
         "No control total was provided, so the figures were not reconciled to an outside number."]}
+
+
+def _reconcile_ops(vd: VerifiedData) -> dict[str, Any]:
+    """Tickets have no amount: the control total is the expected TICKET COUNT."""
+    count = len(vd.items)
+    if vd.control_total is None:
+        return {"status": "not_reconciled", "detail": [
+            "No control total was provided, so the ticket count was not reconciled to an outside number."]}
+    if count == round(vd.control_total) and abs(vd.control_total - round(vd.control_total)) <= 0.005:
+        return {"status": "verified", "detail": [f"Ticket count ({count:,}) ties to the control total you entered."]}
+    return {"status": "failed", "detail": [
+        f"Ticket count is {count:,} but the control total you entered is {vd.control_total:,.0f} "
+        f"(difference {count - vd.control_total:+,.0f})."]}
+
+
+def _derive_ops_metrics(vd: VerifiedData, cfg: dict[str, Any]) -> None:
+    """Support-ticket metrics via src/tdb/sla.py (the same rules the workbook's CSV columns use).
+    median_hours and sla_breach_pct are left out when not computable (no resolved tickets), never shown as 0."""
+    derived = sla.compute_metrics(vd.items, vd.roles, cfg)
+    for key, spec in cfg["metrics"].items():
+        value = derived[spec["derive"]]
+        if value is None:
+            continue
+        vd.metrics[key] = Metric(key, spec["label"], spec["unit"], value, "derived")
 
 
 def _months(vd: VerifiedData) -> dict[str, float]:
@@ -343,6 +378,8 @@ def fmt_value(value: float, unit: str) -> str:
         return f"-${-value:,.2f}" if value < 0 else f"${value:,.2f}"
     if unit == "pct":
         return f"{value * 100:.1f}%"
+    if unit == "hours":
+        return f"{value:,.1f}".removesuffix(".0") + " h"
     return f"{int(value):,}"
 
 
