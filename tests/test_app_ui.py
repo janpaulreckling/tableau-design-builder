@@ -50,5 +50,5 @@ def test_build_script_dry_run() -> None:
     )
     assert proc.returncode == 0, proc.stderr
     out = proc.stdout
-    for needle in ["--windowed", "Tableau Design Builder", "tdb/app/ui", "templates", "tdb.app.api", "launcher.py"]:
+    for needle in ["--windowed", "Tableau Design Builder", "tdb/app/ui", "templates", "library", "datasets", "tdb.app.api", "launcher.py"]:
         assert needle in out, f"missing {needle!r} in dry-run output"

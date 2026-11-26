@@ -26,6 +26,7 @@ DATA = [
     (ROOT / "src" / "tdb" / "app" / "ui", "tdb/app/ui"),
     (ROOT / "templates", "templates"),
     (ROOT / "library", "library"),
+    (ROOT / "datasets", "datasets"),
 ]
 
 
