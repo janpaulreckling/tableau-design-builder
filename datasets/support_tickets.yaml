@@ -27,13 +27,13 @@ labels:                      # analyst-facing names for the app's mapping screen
 # - target hours: the ticket's own sla_hours, else this table by lower-cased priority, else default_sla_hours.
 # - Met: resolved within target. Breached: resolved after target, OR still open and already older than target
 #   as of the latest timestamp in the file (the "as-of" time). Open: still open and within target.
-# - SLA met % = Met / (Met + Breached). Open tickets within target are not counted yet (censored).
+# - SLA breach rate = Breached / (Met + Breached). Open tickets within target are not counted yet (censored).
 sla_hours_by_priority: {urgent: 4, critical: 4, p1: 4, high: 8, p2: 8, normal: 24, medium: 24, p3: 24, low: 72, p4: 72}
 default_sla_hours: 24
-sla_target_pct: 0.9          # dashboard target line; months and categories below it get the accent
+max_breach_pct: 0.10         # ceiling line on the dashboard; months and categories above it get the accent
 control_hint: "Enter the number of tickets (rows) you expect in this export. The ticket count is what gets reconciled."
 metrics:
   tickets:      {label: Tickets,             unit: count, derive: tickets}
   median_hours: {label: Median resolution,   unit: hours, derive: median_hours}
   open_backlog: {label: Open backlog,        unit: count, derive: open_backlog}
-  sla_met_pct:  {label: SLA met,             unit: pct,   derive: sla_met_pct, period: vs 90% target}
+  sla_breach_pct: {label: SLA breach rate,   unit: pct,   derive: sla_breach_pct, period: vs 10% ceiling}
