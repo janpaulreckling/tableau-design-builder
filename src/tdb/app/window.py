@@ -47,8 +47,9 @@ def prepare_frozen_env() -> None:
 def run() -> None:
     prepare_frozen_env()
     import webview
-    from tdb.app.api import Api
     from webview.dom import DOMEventHandler
+
+    from tdb.app.api import Api
 
     index = ui_dir() / "index.html"
     window = webview.create_window(
