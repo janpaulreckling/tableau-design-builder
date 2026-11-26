@@ -11,6 +11,7 @@ templates:
     audience: Controller, cash application team
     dashboard: Close dashboard
     data_file: cash_items.csv
+    contract: cash_recon.yaml   # datasets/<contract>: roles, labels and metrics for this template's data
     kpis: [auto-match rate vs 85% target, cash received, items awaiting review, cash awaiting review]
     required: [source_id, amount_usd, customer, status, match_tier, exception_reason, age_days, aging_bucket]
     optional: [source, cash_date, exception_code, severity, as_of_date]
@@ -22,3 +23,40 @@ templates:
       layout: KPI cards across the top, one full-width chart, two detail charts below (F-pattern)
       palette: muted slate; burnt orange #D9531E is the only accent and marks what needs action
       source: recipes/close_v9.py (close_v9 layout, recoloured; regenerate with that recipe)
+      rationale:
+        why: "The data is a list of payments with a match status, an exception reason and an aging bucket, so the question is what blocks the close and how old it is."
+        charts:
+          - "KPI cards: auto-match rate against its 85% target, cash received, items and cash awaiting review."
+          - "Match rate by tier, exception queue by reason and unmatched-cash aging as horizontal bars: categories compare by length on a zero baseline."
+        colour: "One accent (#D9531E) on muted slate. The accent marks unmatched, blocked and aged cash, the items that need action; there is no categorical palette."
+        interaction: "Clicking a bar filters the other charts; the toggle button opens the open-items table."
+      verify:
+        - "Cash received equals the sum of amount_usd in the CSV."
+        - "Auto-match rate equals auto-matched payments divided by all payments."
+        - "Cash and items awaiting review equal the sums over Matched-needs-review and Unmatched rows."
+  sales_growth:
+    file: sales_growth.twb
+    use_case: Sales and e-commerce growth (revenue, margin, month-over-month growth, top products)
+    audience: Sales leadership, e-commerce and category managers
+    dashboard: Sales growth dashboard
+    data_file: sales_orders.csv
+    contract: sales_orders.yaml
+    kpis: [revenue, gross margin %, revenue growth vs prior month, orders]
+    required: [order_date, revenue_usd, product]
+    optional: [order_id, category, region, cost_usd, units]
+    design:
+      layout: header, four KPI cards, full-width monthly revenue trend, then top-10 products and revenue by category (F-pattern)
+      palette: muted slate; burnt orange #D9531E is the only accent and marks the latest month and the top 3 products
+      source: recipes/sales_growth.py (generated from scratch; regenerate with that recipe)
+      rationale:
+        why: "The data has an order date, revenue and a product, so the questions are how revenue develops over time and which products drive it."
+        charts:
+          - "KPI cards: four headline numbers with context (latest month, month vs prior month). The growth card shows a sign, not an arrow, because it compares two real periods."
+          - "Monthly revenue as bars on a zero baseline: one value per month, the latest month in the accent colour."
+          - "Top 10 products and revenue by category as horizontal bars: long names stay readable, length encodes the value on a common zero baseline, no stacking."
+        colour: "One accent (#D9531E) on muted slate. The accent marks what to read first (latest month, top 3 products); there is no categorical palette and no red/green."
+        interaction: "Clicking a product or category bar filters the monthly trend (dashboard filter action); hovering a product shows its monthly revenue in a tooltip chart."
+      verify:
+        - "Revenue card equals the sum of revenue_usd in the CSV."
+        - "Orders card equals the number of distinct order_id values (rows when order_id is blank)."
+        - "Growth card equals (latest month revenue - prior month revenue) / prior month revenue, read from the trend bars."

@@ -49,6 +49,14 @@ def load_manifest(manifest: Path = MANIFEST) -> dict[str, dict[str, Any]]:
     return out
 
 
+def contract_path(name: str, manifest: Path = MANIFEST) -> Path:
+    """The dataset contract (roles, labels, metrics) a template reads its data through."""
+    spec = load_manifest(manifest).get(name)
+    if spec is None:
+        raise TemplateError(f"unknown template '{name}'")
+    return paths.ROOT / "datasets" / str(spec.get("contract", "cash_recon.yaml"))
+
+
 def _read_csv(csv_path: Path) -> tuple[list[str], list[dict[str, str]]]:
     with csv_path.open(newline="", encoding="utf-8-sig") as f:
         reader = csv.DictReader(f)
