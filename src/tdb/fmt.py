@@ -47,11 +47,20 @@ def pct(value: float, signed: bool = False) -> str:
     return "+" + text if signed and value > 0 else text
 
 
-def delta(value: float, unit: str, period: str | None) -> str:
-    """'▲ +$12.4K vs prior month'. Empty without a named comparison period: no period, no arrow."""
+def delta(value: float, unit: str, period: str | None, baseline: float | None = None) -> str:
+    """'▲ +$12.4K vs prior month'. Empty without a named comparison period: no period, no arrow.
+
+    With a baseline (a rate measured against a ceiling or target) the delta is the gap to it, and a gap
+    between two rates is in percentage points: 13.2% vs a 10% ceiling -> '▲ +3.2 pp vs 10% ceiling'."""
     if not period or not period.strip():
         return ""
-    text = pct(value, signed=True) if unit == "pct" else money(value, signed=True)
+    if baseline is not None:
+        value = value - baseline
+    if baseline is not None and unit == "pct":
+        pp = _half_up(value * 100, 1)
+        text = f"{'+' if pp > 0 else '-' if pp < 0 else ''}{abs(pp):.1f} pp"
+    else:
+        text = pct(value, signed=True) if unit == "pct" else money(value, signed=True)
     arrow = "▲ " if value > 0 else "▼ " if value < 0 else ""
     return f"{arrow}{text} {period.strip()}"
 

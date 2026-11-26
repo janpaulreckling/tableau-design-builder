@@ -132,3 +132,18 @@ def test_whole_numbers_never_use_scientific_notation() -> None:
     from tdb.app.api import _plain_number
     assert fmt._g(1_000_000.0) == "1000000" and fmt._g(98.0) == "98" and fmt._g(525.2) == "525.2"
     assert _plain_number("1,000,000", "whole number") == "1000000" and _plain_number("12", "whole number") == "12"
+
+
+def test_rate_against_a_ceiling_shows_the_gap_in_percentage_points() -> None:
+    assert fmt.delta(0.132, "pct", "vs 10% ceiling", 0.10) == "▲ +3.2 pp vs 10% ceiling"
+    assert fmt.delta(0.081, "pct", "vs 10% ceiling", 0.10) == "▼ -1.9 pp vs 10% ceiling"
+    assert fmt.delta(0.10, "pct", "vs 10% ceiling", 0.10) == "0.0 pp vs 10% ceiling"
+    assert fmt.delta(0.132, "pct", None, 0.10) == ""
+
+
+def test_breach_card_label_names_the_contract_ceiling() -> None:
+    """The '10%' in the period text and max_breach_pct must not drift apart."""
+    cfg = D.load_config(ROOT / "datasets" / "support_tickets.yaml")
+    spec = cfg["metrics"]["sla_breach_pct"]
+    assert spec["baseline"] == "max_breach_pct"
+    assert f"vs {cfg['max_breach_pct'] * 100:g}% ceiling" == spec["period"]

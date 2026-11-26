@@ -47,6 +47,7 @@ class Metric:
     signed: bool = False  # show a leading + on positive values (variances)
     scaled: bool = False  # $K / $M scaling instead of full dollars (src/tdb/fmt.py)
     period: str = ""      # named comparison period ("vs budget"); an arrow is only shown when this is set
+    baseline: float | None = None  # the delta is the gap to this (an SLA ceiling), not the value itself
 
 
 @dataclass
@@ -168,6 +169,8 @@ def load(dataset_path: Path, force_fixture: bool = False) -> VerifiedData:
         if key in vd.metrics:
             m = vd.metrics[key]
             m.signed, m.scaled, m.period = bool(spec.get("signed")), bool(spec.get("scaled")), spec.get("period", "")
+            base = spec.get("baseline")  # a number, or the name of a contract key such as max_breach_pct
+            m.baseline = float(cfg[base] if isinstance(base, str) else base) if base is not None else None
     vd.reconciliation = _reconcile(vd)
     return vd
 
@@ -363,7 +366,7 @@ def fmt(metric: Metric) -> str:
 
 def fmt_delta(metric: Metric) -> str:
     """'▲ +$525.2K vs budget' for a metric with a named comparison period; '' otherwise (no period, no arrow)."""
-    return F.delta(metric.value, metric.unit, metric.period) if metric.period else ""
+    return F.delta(metric.value, metric.unit, metric.period, metric.baseline) if metric.period else ""
 
 
 def fmt_value(value: float, unit: str) -> str:
