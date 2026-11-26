@@ -1,0 +1,33 @@
+# Dataset contract for the sales_growth template (sales orders: revenue, margin, MoM growth, top products).
+# Data is read in place (never copied, never uploaded); the sample below is synthetic.
+name: sales_orders
+label: Synthetic sales orders (sample)
+kind: sales                  # cash (default) | sales: which metric set and pipeline path the contract uses
+primary_source: examples/sales_growth/input
+fallback_source: examples/sales_growth/input
+tables:
+  items: sales_orders.csv    # one row per order (or order line)
+roles:                       # semantic role -> column in items
+  id: order_id
+  date: order_date
+  product: product
+  category: category
+  region: region
+  amount: revenue_usd        # the figure reconciled to a control total
+  cost: cost_usd
+  units: units
+labels:                      # analyst-facing names for the app's mapping screen
+  id: Order ID
+  date: Order date
+  product: Product
+  category: Category
+  region: Region
+  amount: Revenue (USD)
+  cost: Cost (USD)
+  units: Units
+# `derive` metrics are recomputed from items. growth is latest calendar month vs the month before it.
+metrics:
+  revenue_usd:  {label: Revenue,                      unit: usd,   derive: sum_amount}
+  gross_margin: {label: Gross margin,                 unit: pct,   derive: margin}
+  mom_growth:   {label: Revenue growth vs prior month, unit: pct,   derive: mom_growth}
+  orders:       {label: Orders,                       unit: count, derive: orders}
