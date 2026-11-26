@@ -20,7 +20,7 @@ NEUTRALS = {"#FFFFFF", "#0F172A", "#172033", "#334155", "#475569", "#64748B", "#
             "#E5E7EB", "#F4F6F9"}
 ACCENT = "#D9531E"
 KPIS = ["KPI tickets", "KPI median", "KPI backlog", "KPI sla"]
-CHARTS = ["SLA met by month", "SLA met by category", "Resolution time by priority"]
+CHARTS = ["SLA breach rate by month", "SLA breach rate by category", "Resolution time by priority"]
 INTERFACE = ["ticket_id", "created_at", "resolved_at", "priority", "category", "agent", "sla_hours", "created_date",
              "resolution_hours", "sla_target_hours", "sla_status", "is_open", "is_met", "is_breached"]
 
@@ -61,7 +61,7 @@ def test_four_kpis_and_three_views() -> None:
     assert re.findall(r"<worksheet name='([^']*)'", text) == [*KPIS, *CHARTS]
     assert "<dashboard name='SLA dashboard'>" in text
     assert "Support SLA · Resolution and Backlog" in text and "Click a bar to filter" in text
-    assert "Below target / over SLA" in text and "On target" in text
+    assert "Above ceiling / over SLA" in text and "Within ceiling" in text
     assert "textscan.ops" in text and "federated.ops" in text and "filename='support_tickets.csv'" in text
 
 
@@ -76,7 +76,7 @@ def test_single_accent_and_colour_only_through_encodings() -> None:
         assert ws and re.search(r"<encodings><color column='\[federated\.ops\]\.\[usr:Calc_flag_[^\]]+\]' />",
                                 ws.group(0))
     for m in re.finditer(r"<map to='(#[0-9A-Fa-f]{6})'><bucket>&quot;([^&]*)&quot;</bucket>", text):
-        assert (m.group(1) == ACCENT) == m.group(2).startswith(("Below", "Over")), m.group(0)
+        assert (m.group(1) == ACCENT) == m.group(2).startswith(("Above", "Over")), m.group(0)
 
 
 def test_labels_never_cull() -> None:
@@ -98,22 +98,22 @@ def test_flag_calcs_are_aggregate_measure_nominal_with_usr_instances() -> None:
         assert any(i.get("column") == f"[{flag.group(1)}]" and i.get("derivation") == "User"
                    for i in ws.iter("column-instance"))
         calc = col.find("calculation")
-        assert calc is not None and re.search(r"\[Calc_(met_pct|median)\]", calc.get("formula", ""))
+        assert calc is not None and re.search(r"\[Calc_(breach_pct|median)\]", calc.get("formula", ""))
 
 
 def test_target_comes_from_the_contract_and_is_not_hard_coded() -> None:
     mod = _recipe()
-    assert float(CONTRACT["sla_target_pct"]) == mod.TARGET
+    assert float(CONTRACT["max_breach_pct"]) == mod.CEILING
     root = ET.parse(TWB).getroot()
     ds = root.find("datasources/datasource")
     assert ds is not None
-    target = next(c for c in ds.iter("column") if c.get("name") == "[Calc_target]")
+    target = next(c for c in ds.iter("column") if c.get("name") == "[Calc_ceiling]")
     calc = target.find("calculation")
-    assert calc is not None and float(calc.get("formula", "")) == float(CONTRACT["sla_target_pct"])
+    assert calc is not None and float(calc.get("formula", "")) == float(CONTRACT["max_breach_pct"])
     other = [c.get("formula", "") for c in ds.iter("calculation") if c is not calc]
-    assert not any("0.9" in f for f in other)  # every other formula reads [Calc_target]
-    assert "0.9" not in (ROOT / "recipes" / "ops_sla.py").read_text(encoding="utf-8").replace("0.9)", "")
-    assert "Target &quot;" in _text() or "&quot;Target &quot;" in _text()  # the card's context line is computed
+    assert not any("0.1" in f for f in other)  # every other formula reads [Calc_ceiling]
+    assert "0.1" not in (ROOT / "recipes" / "ops_sla.py").read_text(encoding="utf-8")
+    assert "Ceiling " in _text()  # the card's context line is computed
 
 
 def test_two_filter_actions_with_the_right_sources_and_excludes() -> None:
@@ -153,9 +153,9 @@ def test_month_chart_has_a_per_cell_target_line_and_bars_are_sorted_worst_first(
     for name in (CHARTS[0], CHARTS[1], CHARTS[2]):
         line = sheets[name].find("table/panes/pane/reference-line")
         assert line is not None and line.get("scope") == "per-cell"
-        assert line.get("value-column", "").split(".")[-1] in ("[usr:Calc_target_line:qk]", "[usr:Calc_sla_hours:qk]")
+        assert line.get("value-column", "").split(".")[-1] in ("[usr:Calc_ceiling_line:qk]", "[usr:Calc_sla_hours:qk]")
     sort = sheets[CHARTS[1]].find("table/view/sort")
-    assert sort is not None and sort.get("direction") == "ASC" and "Calc_met_pct" in sort.get("using", "")
+    assert sort is not None and sort.get("direction") == "DESC" and "Calc_breach_pct" in sort.get("using", "")
 
 
 def test_card_standard_and_no_arrows() -> None:

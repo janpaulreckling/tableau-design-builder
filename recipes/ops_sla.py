@@ -3,13 +3,13 @@
 Run: .venv/bin/python recipes/ops_sla.py   (writes templates/ops_sla.twb)
 
 Archetype: support-ticket SLA. One dashboard, 1280x860, tiled zones:
-  header (title + subtitle + colour key) -> 4 KPI cards -> SLA met by month ->
-  SLA met by category | resolution time by priority.
+  header (title + subtitle + colour key) -> 4 KPI cards -> SLA breach rate by month ->
+  SLA breach rate by category | resolution time by priority.
 Design standard (see CLAUDE.md and the dashboard spec): canvas #F4F6F9, cards #FFFFFF with a 1px #E5E7EB border,
 12px outer spacing, 16px card padding, one accent (#D9531E) on muted slate, no categorical palette, no red/green.
-The accent marks SLA problems only: a month or category below the contract's `sla_target_pct`, a priority whose median
-resolution time is over its SLA hours. The target is read from datasets/support_tickets.yaml and compiled into the
-`Calc_target` formula, so no sheet hard-codes it. Per-ticket logic (resolution hours, target hours, Met/Breached/Open
+The accent marks SLA problems only: a month or category above the contract's `max_breach_pct`, a priority whose median
+resolution time is over its SLA hours. The ceiling is read from datasets/support_tickets.yaml and compiled into the
+`Calc_ceiling` formula, so no sheet hard-codes it. Per-ticket logic (resolution hours, target hours, Met/Breached/Open
 flags) is precomputed in the job's CSV copy (src/tdb/derive.py), so the workbook only aggregates. Colour is always an
 explicit <encodings><color> on an aggregate measure flag (usr: instance); there are no static mark-colour rules.
 XML idioms are the ones recipes/finance_variance.py and templates/finance_close.twb already use. The validator
@@ -33,7 +33,7 @@ from tdb import fmt, twb_validate  # noqa: E402
 OUT = ROOT / "templates" / "ops_sla.twb"
 FIXTURE = ROOT / "tests" / "fixtures" / "ops_sla"  # small hand-made CSV with all 14 interface columns
 CONTRACT = yaml.safe_load((ROOT / "datasets" / "support_tickets.yaml").read_text(encoding="utf-8"))
-TARGET = float(CONTRACT["sla_target_pct"])
+CEILING = float(CONTRACT["max_breach_pct"])
 DS, DS_CAPTION = "federated.ops", "support_tickets"
 DASH = "SLA dashboard"
 W, H, U = 1280, 860, 100000
@@ -90,24 +90,24 @@ def calc(name: str, caption: str, datatype: str, role: str, type_: str, formula:
 
 MET, BREACHED = "SUM([is_met])", "SUM([is_breached])"
 calc("Number of Records", "Ticket rows", "integer", "measure", "quantitative", "1")
-calc("Calc_target", "SLA target % (contract)", "real", "measure", "quantitative", f"{TARGET:g}", PCT)
-calc("Calc_target_line", "SLA target % (line)", "real", "measure", "quantitative", "MIN([Calc_target])", PCT)
+calc("Calc_ceiling", "Max breach rate (contract)", "real", "measure", "quantitative", f"{CEILING:g}", PCT)
+calc("Calc_ceiling_line", "Max breach rate (line)", "real", "measure", "quantitative", "MIN([Calc_ceiling])", PCT)
 calc("Calc_tickets", "Tickets", "integer", "measure", "quantitative", "SUM([Number of Records])", COUNT)
 calc("Calc_tickets_txt", "Tickets (text)", "string", "measure", "nominal", "STR([Calc_tickets])")
 calc("Calc_median", "Median resolution hours", "real", "measure", "quantitative", "MEDIAN([resolution_hours])")
 calc("Calc_median_txt", "Median resolution (text)", "string", "measure", "nominal", hours("[Calc_median]"))
 calc("Calc_open", "Open backlog", "integer", "measure", "quantitative", "SUM([is_open])", COUNT)
-calc("Calc_met_pct", "SLA met %", "real", "measure", "quantitative",
-     f"IF {MET} + {BREACHED} = 0 THEN NULL ELSE {MET} / ({MET} + {BREACHED}) END", PCT)
-calc("Calc_met_txt", "SLA met % (text)", "string", "measure", "nominal",
-     'IF ISNULL([Calc_met_pct]) THEN "n/a" ELSE ' + fmt.tableau_pct("[Calc_met_pct]") + " END")
-calc("Calc_target_txt", "SLA target (text)", "string", "measure", "nominal",
-     '"Target " + STR(ROUND([Calc_target_line] * 100, 0)) + "%"')
+calc("Calc_breach_pct", "SLA breach rate", "real", "measure", "quantitative",
+     f"IF {MET} + {BREACHED} = 0 THEN NULL ELSE {BREACHED} / ({MET} + {BREACHED}) END", PCT)
+calc("Calc_breach_txt", "SLA breach rate (text)", "string", "measure", "nominal",
+     'IF ISNULL([Calc_breach_pct]) THEN "n/a" ELSE ' + fmt.tableau_pct("[Calc_breach_pct]") + " END")
+calc("Calc_ceiling_txt", "Ceiling (text)", "string", "measure", "nominal",
+     '"Ceiling " + STR(ROUND([Calc_ceiling_line] * 100, 0)) + "%"')
 calc("Calc_sla_hours", "SLA target hours (avg)", "real", "measure", "quantitative", "AVG([sla_target_hours])")
 calc("Calc_sla_hours_txt", "SLA target hours (text)", "string", "measure", "nominal", hours("[Calc_sla_hours]"))
 # colour flags: aggregate measure calcs (usr: instance), never row-level dimensions
-calc("Calc_flag_unfav", "Below-target flag", "string", "measure", "nominal",
-     'IF [Calc_met_pct] < [Calc_target_line] THEN "Below target" ELSE "On target" END')
+calc("Calc_flag_unfav", "Above-ceiling flag", "string", "measure", "nominal",
+     'IF [Calc_breach_pct] > [Calc_ceiling_line] THEN "Above ceiling" ELSE "Within ceiling" END')
 calc("Calc_flag_prio", "Over-SLA flag", "string", "measure", "nominal",
      'IF [Calc_median] > [Calc_sla_hours] THEN "Over SLA" ELSE "Within SLA" END')
 
@@ -191,7 +191,7 @@ def lines(*runs: str) -> str:
 # ---- worksheets ---------------------------------------------------------------------------------------
 
 PALETTES = {
-    "Calc_flag_unfav": [("Below target", ACCENT), ("On target", LIGHT)],
+    "Calc_flag_unfav": [("Above ceiling", ACCENT), ("Within ceiling", LIGHT)],
     "Calc_flag_prio": [("Over SLA", ACCENT), ("Within SLA", LIGHT)],
 }
 
@@ -276,9 +276,9 @@ MARK_BAR = ("<format attr='mark-labels-show' value='true' /><format attr='mark-l
 MONTH_FMT = f"<format attr='text-format' field='{ref('month')}' value='*mmm yy' />"
 
 
-def target_line(axis_key: str, value_key: str, ident: str = "refline0") -> str:
+def ceiling_line(axis_key: str, value_key: str, ident: str = "refline0") -> str:
     """Per-cell reference line on the bar axis whose value is carried on the lod shelf (same element as the
-    budget line in recipes/finance_variance.py and the target line in templates/finance_close.twb)."""
+    budget line in recipes/finance_variance.py and the ceiling line in templates/finance_close.twb)."""
     return (f"<reference-line axis-column='{ref(axis_key)}' enable-instant-analytics='false' formula='max' "
             f"id='{ident}' label-type='none' scope='per-cell' value-column='{ref(value_key)}' z-order='1' />")
 
@@ -288,42 +288,42 @@ def worksheets() -> str:
     out.append(kpi_sheet("KPI tickets", "Calc_tickets", "Tickets", ["All tickets in this export"], []))
     out.append(kpi_sheet("KPI median", "Calc_median_txt", "Median resolution", ["Resolved tickets only"], []))
     out.append(kpi_sheet("KPI backlog", "Calc_open", "Open backlog", ["Not yet resolved"], []))
-    out.append(kpi_sheet("KPI sla", "Calc_met_txt", "SLA met", [field("Calc_target_txt")], ["Calc_target_txt"]))
+    out.append(kpi_sheet("KPI sla", "Calc_breach_txt", "SLA breach rate", [field("Calc_ceiling_txt")], ["Calc_ceiling_txt"]))
 
     month_tip = tooltip(run(f"&lt;{ref('month')}&gt;", INK, "Tableau Semibold", 11), NL,
-                        run(f"SLA met &lt;{ref('Calc_met_txt')}&gt; · &lt;{ref('Calc_target_txt')}&gt;",
+                        run(f"Breach rate &lt;{ref('Calc_breach_txt')}&gt; · &lt;{ref('Calc_ceiling_txt')}&gt;",
                             "#475569", "Tableau Book", 10), NL,
                         run(f"&lt;{ref('Calc_tickets_txt')}&gt; tickets", MUTED, "Tableau Book", 9))
     out.append(sheet(
-        "SLA met by month",
-        used=["month", "Calc_met_pct", "Calc_target_line", "Calc_flag_unfav", "Calc_met_txt", "Calc_target_txt",
+        "SLA breach rate by month",
+        used=["month", "Calc_breach_pct", "Calc_ceiling_line", "Calc_flag_unfav", "Calc_breach_txt", "Calc_ceiling_txt",
               "Calc_tickets_txt"], mark="Bar",
-        encodings=(f"<color column='{ref('Calc_flag_unfav')}' /><lod column='{ref('Calc_target_line')}' />"
-                   f"<text column='{ref('Calc_met_txt')}' /><tooltip column='{ref('Calc_met_txt')}' />"
-                   f"<tooltip column='{ref('Calc_target_txt')}' /><tooltip column='{ref('Calc_tickets_txt')}' />"),
-        rows=ref("Calc_met_pct"), cols=ref("month"), title="SLA met by month",
-        subtitle="Columns are the share of tickets resolved within SLA, the line is the target; the accent marks months below it",
-        tooltip=month_tip, label=bar_label("Calc_met_txt", 9), palette=palette_xml("Calc_flag_unfav", True),
-        axis_hide=hide_axis("rows", "Calc_met_pct"), mark_style=MARK_BAR, label_fmt=MONTH_FMT,
-        reflines=target_line("Calc_met_pct", "Calc_target_line")))
+        encodings=(f"<color column='{ref('Calc_flag_unfav')}' /><lod column='{ref('Calc_ceiling_line')}' />"
+                   f"<text column='{ref('Calc_breach_txt')}' /><tooltip column='{ref('Calc_breach_txt')}' />"
+                   f"<tooltip column='{ref('Calc_ceiling_txt')}' /><tooltip column='{ref('Calc_tickets_txt')}' />"),
+        rows=ref("Calc_breach_pct"), cols=ref("month"), title="SLA breach rate by month",
+        subtitle="Columns are the share of tickets that breached SLA, the line is the ceiling; the accent marks months above it",
+        tooltip=month_tip, label=bar_label("Calc_breach_txt", 9), palette=palette_xml("Calc_flag_unfav", True),
+        axis_hide=hide_axis("rows", "Calc_breach_pct"), mark_style=MARK_BAR, label_fmt=MONTH_FMT,
+        reflines=ceiling_line("Calc_breach_pct", "Calc_ceiling_line")))
 
     cat_tip = tooltip(run(f"&lt;{ref('category')}&gt;", INK, "Tableau Semibold", 11), NL,
-                      run(f"SLA met &lt;{ref('Calc_met_txt')}&gt; · &lt;{ref('Calc_target_txt')}&gt;",
+                      run(f"Breach rate &lt;{ref('Calc_breach_txt')}&gt; · &lt;{ref('Calc_ceiling_txt')}&gt;",
                           "#475569", "Tableau Book", 10), NL,
                       run(f"&lt;{ref('Calc_tickets_txt')}&gt; tickets", MUTED, "Tableau Book", 9))
     out.append(sheet(
-        "SLA met by category",
-        used=["category", "Calc_met_pct", "Calc_target_line", "Calc_flag_unfav", "Calc_met_txt", "Calc_target_txt",
+        "SLA breach rate by category",
+        used=["category", "Calc_breach_pct", "Calc_ceiling_line", "Calc_flag_unfav", "Calc_breach_txt", "Calc_ceiling_txt",
               "Calc_tickets_txt"], mark="Bar",
-        encodings=(f"<color column='{ref('Calc_flag_unfav')}' /><lod column='{ref('Calc_target_line')}' />"
-                   f"<text column='{ref('Calc_met_txt')}' /><tooltip column='{ref('Calc_met_txt')}' />"
-                   f"<tooltip column='{ref('Calc_target_txt')}' /><tooltip column='{ref('Calc_tickets_txt')}' />"),
-        rows=ref("category"), cols=ref("Calc_met_pct"), title="SLA met by category",
-        subtitle="Worst category first; the accent marks categories below target · click a bar to filter",
-        tooltip=cat_tip, label=bar_label("Calc_met_txt"), palette=palette_xml("Calc_flag_unfav", True),
-        sort=f"<sort class='computed' column='{ref('category')}' direction='ASC' using='{ref('Calc_met_pct')}' />",
-        axis_hide=hide_axis("cols", "Calc_met_pct"), mark_style=MARK_BAR,
-        reflines=target_line("Calc_met_pct", "Calc_target_line")))
+        encodings=(f"<color column='{ref('Calc_flag_unfav')}' /><lod column='{ref('Calc_ceiling_line')}' />"
+                   f"<text column='{ref('Calc_breach_txt')}' /><tooltip column='{ref('Calc_breach_txt')}' />"
+                   f"<tooltip column='{ref('Calc_ceiling_txt')}' /><tooltip column='{ref('Calc_tickets_txt')}' />"),
+        rows=ref("category"), cols=ref("Calc_breach_pct"), title="SLA breach rate by category",
+        subtitle="Worst category first; the accent marks categories above the ceiling · click a bar to filter",
+        tooltip=cat_tip, label=bar_label("Calc_breach_txt"), palette=palette_xml("Calc_flag_unfav", True),
+        sort=f"<sort class='computed' column='{ref('category')}' direction='DESC' using='{ref('Calc_breach_pct')}' />",
+        axis_hide=hide_axis("cols", "Calc_breach_pct"), mark_style=MARK_BAR,
+        reflines=ceiling_line("Calc_breach_pct", "Calc_ceiling_line")))
 
     prio_tip = tooltip(run(f"&lt;{ref('priority')}&gt;", INK, "Tableau Semibold", 11), NL,
                        run(f"Median &lt;{ref('Calc_median_txt')}&gt; vs SLA &lt;{ref('Calc_sla_hours_txt')}&gt;",
@@ -341,12 +341,12 @@ def worksheets() -> str:
         tooltip=prio_tip, label=bar_label("Calc_median_txt"), palette=palette_xml("Calc_flag_prio", True),
         sort=f"<sort class='computed' column='{ref('priority')}' direction='ASC' using='{ref('Calc_sla_hours')}' />",
         axis_hide=hide_axis("cols", "Calc_median"), mark_style=MARK_BAR,
-        reflines=target_line("Calc_median", "Calc_sla_hours")))
+        reflines=ceiling_line("Calc_median", "Calc_sla_hours")))
     return "".join(out)
 
 
 KPI_SHEETS = ["KPI tickets", "KPI median", "KPI backlog", "KPI sla"]
-CHARTS = ["SLA met by month", "SLA met by category", "Resolution time by priority"]
+CHARTS = ["SLA breach rate by month", "SLA breach rate by category", "Resolution time by priority"]
 SHEETS = [*KPI_SHEETS, *CHARTS]
 HIDDEN: list[str] = []
 
@@ -382,8 +382,8 @@ def dashboard() -> str:
                               MUTED, "Tableau Book", 9))) + PLAIN + "</zone>",
         f'<zone {zone_box(OUTER + 660, y_head + 6, iw - 660, 24)} id="3" type-v2="text">'
         + formatted(run("■ ", ACCENT, "Tableau Book", 11, 2),
-                    run("Below target / over SLA     ", INK, "Tableau Book", 9, 2),
-                    run("■ ", LIGHT, "Tableau Book", 11, 2), run("On target", INK, "Tableau Book", 9, 2))
+                    run("Above ceiling / over SLA     ", INK, "Tableau Book", 9, 2),
+                    run("■ ", LIGHT, "Tableau Book", 11, 2), run("Within ceiling", INK, "Tableau Book", 9, 2))
         + PLAIN + "</zone>",
     ]
     for i, name in enumerate(KPI_SHEETS):
