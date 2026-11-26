@@ -19,6 +19,20 @@ from .paths import resolve
 Row = dict[str, str]
 
 
+def parse_number(raw: str | None) -> float:
+    """Read a number the way finance exports write it: '$2,082.08', '(150.00)' (negative), '-3', ''.
+
+    Blank is 0. Anything else raises ValueError, so text in a numeric column never passes silently."""
+    s = (raw or "").strip().replace(",", "").replace("$", "").replace(" ", "")
+    if not s:
+        return 0.0
+    neg = s.startswith("(") and s.endswith(")")
+    if neg:
+        s = s[1:-1]
+    v = float(s)
+    return -v if neg else v
+
+
 @dataclass
 class Metric:
     key: str
@@ -51,7 +65,7 @@ class VerifiedData:
     fingerprint: str = ""
 
     def amount(self, row: Row) -> float:
-        return float(row[self.roles["amount"]] or 0)
+        return parse_number(row[self.roles["amount"]])
 
     def is_review(self, row: Row) -> bool:
         return row[self.roles["status"]] in self.config["review_statuses"]

@@ -91,11 +91,10 @@ def _check_types(csv_path: Path, mapping: dict[str, str]) -> None:
     with csv_path.open(newline="", encoding="utf-8-sig") as f:
         for n, row in enumerate(csv.DictReader(f), start=2):
             for user, (col, kind) in checks.items():
-                raw = (row.get(user) or "").strip().replace(",", "")
-                if not raw:
+                if not (row.get(user) or "").strip():
                     continue
                 try:
-                    v = float(raw)
+                    v = D.parse_number(row.get(user))
                     ok = kind == "number" or v.is_integer()
                 except ValueError:
                     ok = False
@@ -148,6 +147,18 @@ def _required_columns() -> set[str]:
     return cols
 
 
+def _plain_number(raw: str, kind: str) -> str:
+    """'$2,082.08' -> '2082.08', '(3)' -> '-3'; blanks and unparseable text stay as they are
+    (_check_types reports the latter before a build)."""
+    if not raw.strip():
+        return raw
+    try:
+        v = D.parse_number(raw)
+    except ValueError:
+        return raw
+    return f"{v:.2f}" if kind == "number" else f"{v:g}"
+
+
 def _write_renamed(src: Path, dest: Path, mapping: dict[str, str], target_cols: list[str]) -> list[str]:
     """Copy `src` to `dest` with the mapped headers renamed to the template's column names.
 
@@ -164,9 +175,14 @@ def _write_renamed(src: Path, dest: Path, mapping: dict[str, str], target_cols: 
         writer = csv.writer(fout)
         writer.writerow(new_header + blank)
         pad = [""] * len(blank)
+        # Tableau reads a column as numeric only if every value is a plain number: '$2,082.08' -> 2082.08
+        numeric = [i for i, h in enumerate(new_header) if h in NUMERIC]
         for row in reader:
             if any(c.strip() for c in row):
-                writer.writerow(row + [""] * (len(header) - len(row)) + pad)
+                row = row + [""] * (len(header) - len(row))
+                for i in numeric:
+                    row[i] = _plain_number(row[i], NUMERIC[new_header[i]])
+                writer.writerow(row + pad)
     return blank
 
 

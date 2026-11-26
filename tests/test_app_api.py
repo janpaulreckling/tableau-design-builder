@@ -212,3 +212,38 @@ def test_text_in_a_numeric_column_is_a_plain_error(tmp_path: Path) -> None:
     roles["customer"] = "Amount"
     res = Api().build(str(f), roles, _form(tmp_path / "out"))
     assert res["ok"] is False and "Payer Name" in res["error"] and "number" in res["error"], res
+
+
+def test_excel_formatted_amounts_are_accepted_and_written_plain(tmp_path: Path) -> None:
+    src = Path(__file__).resolve().parents[1] / "examples/cash_close_review/input/cash_items.csv"
+    rows = list(csv.reader(src.open(encoding="utf-8-sig")))
+    i = rows[0].index("amount_usd")
+    total = 0.0
+    for n, r in enumerate(rows[1:]):
+        v = float(r[i])
+        total += v
+        r[i] = f"${v:,.2f}" if n % 2 else f"{v:,.2f}"
+    rows[1][i] = f"({float(rows[1][i].replace(',', '')):,.2f})"  # accounting negative
+    total -= 2 * float(rows[1][i].strip("()").replace(",", ""))
+    f = tmp_path / "excel.csv"
+    with f.open("w", newline="") as fh:
+        csv.writer(fh).writerows(rows)
+    api = Api()
+    info = api.inspect(str(f))
+    res = api.build(str(f), {r["role"]: r["column"] for r in info["roles"] if r["column"]},
+                    _form(tmp_path / "out", control=round(total, 2)))
+    assert res.get("ok") is not False and res["validation"]["ok"], res
+    assert res["reconciliation"]["status"] == "verified", res["reconciliation"]
+    written = list(csv.DictReader((tmp_path / "out" / "cash_items.csv").open()))
+    assert all("$" not in r["amount_usd"] and "," not in r["amount_usd"] for r in written)
+    assert written[0]["amount_usd"].startswith("-")
+
+
+def test_parse_number_formats() -> None:
+    from tdb.data import parse_number
+
+    assert parse_number("$2,082.08") == 2082.08
+    assert parse_number("(150.00)") == -150.0
+    assert parse_number("") == 0.0
+    with pytest.raises(ValueError):
+        parse_number("Widget")
