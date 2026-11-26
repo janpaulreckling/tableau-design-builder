@@ -91,6 +91,12 @@ SYNONYMS: dict[str, list[str]] = {
     "invoice_amount": ["amount", "invoice_total", "original_amount", "gross_amount", "total_amount", "total"],
     "payment_terms": ["terms", "payment_term", "credit_terms"],
     "collector": ["collector_name", "ar_owner", "account_manager", "credit_controller", "owner"],
+    # pnl_margin (P&L lines); these three columns exist in no other template
+    "line_item": ["line", "pnl_line", "account", "account_name", "gl_account", "gl_account_name", "description",
+                  "account_description"],
+    "segment": ["entity", "business_unit", "division", "segment_name", "profit_center", "profit_centre", "bu",
+                "product_line", "region", "channel"],
+    "scenario": ["version", "data_type", "amount_type", "plan_version", "scenario_name"],
 }
 # extra synonyms that only apply to contracts of one kind (so e.g. a sales file's 'type' is never read as category)
 KIND_SYNONYMS: dict[str, dict[str, list[str]]] = {
@@ -100,6 +106,10 @@ KIND_SYNONYMS: dict[str, dict[str, list[str]]] = {
                     "paid_date": ["paid_on", "date_paid", "payment_date", "cleared_date", "clearing_date"],
                     "as_of_date": ["as_of", "run_date", "report_date", "snapshot_date", "aging_date"],
                     "customer": ["debtor", "customer_id", "bill_to", "sold_to"]},
+    # amount_usd and category are shared with finance_close and sales_growth: P&L headers only for P&L contracts
+    "pnl": {"amount_usd": ["amount", "net_amount", "balance", "value", "amount_lc", "net_value", "ytd_amount"],
+            "category": ["class", "type", "account_type", "account_class", "account_category", "pnl_type",
+                         "line_type", "category_name", "fs_category"]},
 }
 
 
@@ -510,6 +520,7 @@ class Api:
         vd = D.load(dataset_path)
         kpis = [{"label": m.label, "value": D.fmt(m), "delta": D.fmt_delta(m)} for m in vd.metrics.values()
                 if m.provenance != "not-reported"]
+        warnings += vd.warnings
         previews = sorted(jd.glob("preview_*.html"))
         return {"ok": True, "job_id": job_id, "template": tpl["name"], "workbook": str(twb_out),
                 "out_dir": str(out_dir),

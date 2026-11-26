@@ -16,7 +16,7 @@ from typing import Any
 import yaml
 
 from . import fmt as F
-from . import receivables, sla
+from . import pnl, receivables, sla
 from .paths import resolve
 
 Row = dict[str, str]
@@ -47,7 +47,8 @@ class Metric:
     signed: bool = False  # show a leading + on positive values (variances)
     scaled: bool = False  # $K / $M scaling instead of full dollars (src/tdb/fmt.py)
     period: str = ""      # named comparison period ("vs budget"); an arrow is only shown when this is set
-    baseline: float | None = None  # the delta is the gap to this (an SLA ceiling), not the value itself
+    baseline: float | None = None  # the delta is the gap to this (an SLA ceiling, a prior year), not the value itself
+    delta: str = ""       # vs a prior period: growth | bps | change (src/tdb/fmt.py); no baseline, no delta
 
 
 @dataclass
@@ -70,6 +71,7 @@ class VerifiedData:
     reconciliation: dict[str, Any] = field(default_factory=dict)  # {"status": ..., "detail": [...]}
     config: dict[str, Any] = field(default_factory=dict)
     fingerprint: str = ""
+    warnings: list[str] = field(default_factory=list)  # what a kind's rules left out or assumed (shown in the app)
 
     def amount(self, row: Row) -> float:
         return parse_number(row[self.roles["amount"]])
@@ -169,8 +171,10 @@ def load(dataset_path: Path, force_fixture: bool = False) -> VerifiedData:
         if key in vd.metrics:
             m = vd.metrics[key]
             m.signed, m.scaled, m.period = bool(spec.get("signed")), bool(spec.get("scaled")), spec.get("period", "")
+            m.delta = str(spec.get("delta") or "")
             base = spec.get("baseline")  # a number, or the name of a contract key such as max_breach_pct
-            m.baseline = float(cfg[base] if isinstance(base, str) else base) if base is not None else None
+            if base is not None:  # otherwise keep what the kind derived (a prior-year value), if anything
+                m.baseline = float(cfg[base] if isinstance(base, str) else base)
     vd.reconciliation = _reconcile(vd)
     return vd
 
@@ -367,7 +371,7 @@ def fmt(metric: Metric) -> str:
 
 def fmt_delta(metric: Metric) -> str:
     """'▲ +$525.2K vs budget' for a metric with a named comparison period; '' otherwise (no period, no arrow)."""
-    return F.delta(metric.value, metric.unit, metric.period, metric.baseline) if metric.period else ""
+    return F.delta(metric.value, metric.unit, metric.period, metric.baseline, metric.delta) if metric.period else ""
 
 
 def fmt_value(value: float, unit: str) -> str:
@@ -445,6 +449,24 @@ def _reconcile_receivables(vd: VerifiedData) -> dict[str, Any]:
         f"{fmt_value(vd.control_total, 'usd')} (difference {fmt_value(diff, 'usd')})."]}
 
 
+def _derive_pnl_metrics(vd: VerifiedData, cfg: dict[str, Any]) -> None:
+    """P&L metrics for the Current window via src/tdb/pnl.py (the same rules the workbook's CSV columns use). Each
+    carries its prior-year value as the delta baseline; without a like-for-like prior year there is no delta.
+    Margins are left out without revenue, never shown as 0."""
+    m = pnl.compute_metrics(vd.items, vd.roles, cfg)
+    vd.warnings.extend(m["pnl"].warnings)
+    for key, spec in cfg["metrics"].items():
+        value = m[spec["derive"]]
+        if value is None:
+            continue
+        vd.metrics[key] = Metric(key, spec["label"], spec["unit"], value, "derived",
+                                 note=m["pnl"].py_note, baseline=m[spec["derive"] + "_py"])
+
+
+def _pnl_months(vd: VerifiedData) -> list[str]:
+    return pnl.classify(vd.items, vd.roles, vd.config).months
+
+
 def _ops_months(vd: VerifiedData) -> set[str]:
     return {t.created.strftime("%Y-%m") for t in sla.classify_rows(vd.items, vd.roles, vd.config) if t.created}
 
@@ -468,6 +490,7 @@ KINDS: dict[str, Kind] = {k.name: k for k in (
     Kind("variance", _derive_variance_metrics, _months),
     Kind("ops", _derive_ops_metrics, _ops_months, ("priority", "category", "agent"), reconcile=_reconcile_ops),
     Kind("receivables", _derive_receivables_metrics, reconcile=_reconcile_receivables),
+    Kind("pnl", _derive_pnl_metrics, _pnl_months, ("segment", "line")),  # control total: plain sum of the amounts
 )}
 
 

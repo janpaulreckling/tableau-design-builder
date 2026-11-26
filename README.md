@@ -21,6 +21,13 @@ The filter actions still need a manual click-through.*
 *`ar_aging` from a 556-row ledger sample (paid and open invoices, credit notes), opened unchanged in Tableau Desktop
 2026.2 on 2026-11-26: $3.39M open AR, 51.1% overdue, $674.8K over 60 days, DSO 77 days, the same figures as the app.*
 
+![pnl_margin template opened in Tableau Desktop](docs/screenshots/pnl_margin.png)
+
+*`pnl_margin` from a 24-month P&L sample (5 segments, 13 lines, a Budget block the template excludes), opened unchanged in
+Tableau Desktop 2026.2 on 2026-11-26: $47.54M revenue (▲ +6.6% vs PY), 42.8% gross margin (▲ +15 bps), 15.3% operating
+margin (▲ +47 bps), $7.26M operating income, the same figures and deltas as the app. A flat headline margin hides two
+segments and three months that slipped against the prior year; the accent finds them.*
+
 **How it was built and validated (AI-assisted, CIS 9655 principles):** [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md)
 
 **See input vs. output without installing anything:** [`examples/`](examples/README.md) holds the brief,
@@ -153,7 +160,7 @@ The output folder receives three files:
 
 The workbook's data connection points at that folder, so Tableau opens it without asking for the CSV.
 
-The app tries every template's contract against the file and uses the one that fits: a sales file (order date, revenue, product; common headers such as `Date`, `Sales`, `SKU` are recognised, and `$1,200.50`, `(20.00)` and `3/14/2026` are read) gets `sales_growth`, a budget-vs-actual file (period, department, actual, budget; `Month`, `Dept`, `Actuals`, `Plan` work) gets `finance_variance`, a support-ticket export (ticket id, created, resolved; `Case ID`, `Opened`, `Closed` work) gets `ops_sla`, an open-invoice export (invoice id, customer, invoice and due date, open amount; `Invoice No`, `Balance`, `Due Date`, `Status` work) gets `ar_aging`, a cash file gets `finance_close`. For sales the control total is checked against the revenue total, for budget files against the actual total. Every `handoff.md` ends with a **Design rationale** (why this template, chart types, colour) and a **Verification checklist** (how to check the numbers, filter actions and layout in Tableau Desktop).
+The app tries every template's contract against the file and uses the one that fits: a sales file (order date, revenue, product; common headers such as `Date`, `Sales`, `SKU` are recognised, and `$1,200.50`, `(20.00)` and `3/14/2026` are read) gets `sales_growth`, a budget-vs-actual file (period, department, actual, budget; `Month`, `Dept`, `Actuals`, `Plan` work) gets `finance_variance`, a support-ticket export (ticket id, created, resolved; `Case ID`, `Opened`, `Closed` work) gets `ops_sla`, an open-invoice export (invoice id, customer, invoice and due date, open amount; `Invoice No`, `Balance`, `Due Date`, `Status` work) gets `ar_aging`, a monthly P&L export (period, segment, line, category, amount; `Fiscal Period`, `Entity`, `Account`, `Account Type`, `Version`, `Amount` work) gets `pnl_margin`, a cash file gets `finance_close`. For sales the control total is checked against the revenue total, for budget files against the actual total. Every `handoff.md` ends with a **Design rationale** (why this template, chart types, colour) and a **Verification checklist** (how to check the numbers, filter actions and layout in Tableau Desktop).
 
 Reconciliation is reported as **verified** only when you enter a control total and the recomputed amounts tie to it. Without a control total it says **not reconciled**; when they do not tie it says **failed**.
 
@@ -181,6 +188,7 @@ The packaged app stores its jobs in `~/Library/Application Support/Tableau Desig
 | `sales_growth.twb` | Sales and e-commerce growth: revenue, gross margin, month-over-month growth, top products | `recipes/sales_growth.py`, written from scratch (`.venv/bin/python recipes/sales_growth.py`). 1280x860: header, four KPI cards, monthly revenue, top-10 products and revenue by category as horizontal bars. One accent (`#D9531E`) marks the latest month and the top 3 products; there is no categorical palette. Clicking a bar filters the monthly trend. Sample: `examples/sales_growth` (`scripts/make_sales_sample.py`, deterministic). |
 | `finance_variance.twb` | Budget vs actual variance by department and account | `recipes/finance_variance.py`, written from scratch (`.venv/bin/python recipes/finance_variance.py`). 1280x860: header, four KPI cards (actual, budget, variance $, variance %), monthly actual columns labelled with their variance to budget, variance by department and top-10 accounts as horizontal bars. One accent (`#D9531E`) marks UNFAVORABLE variance only (expense over budget, revenue under budget; the `higher_is_better` list in `datasets/budget_actuals.yaml` drives the sign logic); favorable bars are grey. Clicking a department filters the monthly chart and the accounts. Sample: `examples/finance_variance` (`scripts/make_variance_sample.py`, deterministic). |
 | `ar_aging.twb` | Accounts receivable aging: open AR, overdue share, money over 60 days past due, DSO, who to call | `recipes/ar_aging.py`, written from scratch (`.venv/bin/python recipes/ar_aging.py`). 1280x860: header, four KPI cards, open AR by days past due (Current, 1-30, 31-60, 61-90, 90+), the top 10 overdue customers and the money coming due by days to due date. Paid rows, credit notes, the as-of date, buckets, customer ranks and the DSO switch are computed in Python (`src/tdb/receivables.py`) and written into the job's CSV copy. One accent (`#D9531E`) marks the 61+ buckets and the top 3 overdue customers. Clicking a bucket filters the customers; clicking a customer filters the buckets and the coming-due view. Sample: `examples/ar_aging` (`scripts/make_ar_aging_sample.py`, deterministic). Static render checked in Tableau Desktop 2026.2 on 2026-11-26; filter actions not yet clicked through. |
+| `pnl_margin.twb` | P&L margin structure: revenue, gross and operating margin vs prior year, by month and segment | `recipes/pnl_margin.py`, written from scratch (`.venv/bin/python recipes/pnl_margin.py`). 1280x860: header, four KPI cards with the change vs PY (growth, bps, dollars), monthly revenue labelled with gross margin, gross margin by segment and costs as a share of revenue. Category mapping, sign detection, scenarios, the Current/Prior windows and segment ranks are computed in Python (`src/tdb/pnl.py`) and written into the job's CSV copy; the colour flags compare two aggregate margins, so they follow the filter actions. One accent (`#D9531E`) marks what got worse than PY: months and segments with a lower gross margin, operating cost lines with a higher share of revenue. Clicking a month filters the segments and cost shares (prior rows carry their Current month); clicking a segment filters the months and cost shares. Sample: `examples/pnl_margin` (`scripts/make_pnl_sample.py`, deterministic). Static render checked in Tableau Desktop 2026.2 on 2026-11-26; filter actions not yet clicked through. |
 | `ops_sla.twb` | Support SLA: ticket volume, median resolution time, open backlog, SLA breach rate | `recipes/ops_sla.py`, written from scratch (`.venv/bin/python recipes/ops_sla.py`). 1280x860: header, four KPI cards, SLA breach rate by month with a 10% ceiling line, breach rate by category, median resolution hours by priority with the SLA target as a line. Per-ticket target, status (Met / Breached / Open) and flags are computed in Python (`src/tdb/sla.py`) and written into the job's CSV copy. One accent (`#D9531E`) marks months and categories above the ceiling and priorities over target. Clicking a category or priority filters the other views. Sample: `examples/ops_sla` (`scripts/make_sla_sample.py`, deterministic). Static render checked in Tableau Desktop 2026.2 on 2026-11-26 (screenshot above); filter actions not yet clicked through. |
 
 Each manifest entry also names its dataset contract (`contract:` in `templates/templates.yaml`, a file in
@@ -199,7 +207,14 @@ are optional. Its control total is the ticket count.
 last 90 days of invoicing) when the file holds paid invoices and invoice amounts; otherwise it shows the average days
 past due and says why. Its control total is the sum of `open_amount` over the unpaid rows.
 
-Planned next: `pnl_margin` (plan in progress).
+`pnl_margin` needs `period`, `segment`, `line_item`, `category` and `amount_usd`; `scenario` is optional (blank = Actual).
+Categories map to Revenue, COGS, OpEx, D&A and Interest/Tax through the contract's `category_map` (anything else is Other,
+left out of every margin and named in the warnings). The sign convention is detected once from the summed Revenue and
+COGS, so a signed export (costs negative), a magnitude export (costs positive) and a trial balance give the same margins.
+The Current window is the latest 12 months of Actual data; the prior year is the Prior-year scenario rows when the file has
+them, else the Actual rows 12 months earlier, and comparisons are shown only when every Current month has prior data.
+Budget and Forecast rows are excluded, never summed with actuals. Margins are ratios of sums; operating income is EBIT
+(revenue less COGS, OpEx and D&A, before interest and tax). Its control total is the plain sum of `amount_usd` over all rows.
 
 ## Layout build into the working copy (`src/tdb/twb_build.py`, `tdb choose` only)
 
@@ -282,7 +297,7 @@ Generated workbooks avoid two things that render differently online: dropdown fi
   roles and its own design set.
 - The layout build reuses existing sheets only; it never creates worksheets. It is tuned
   to one template family (text-file connection `federated.cash`, a status column).
-- The template library holds five blueprints (`finance_close`, `sales_growth`, `finance_variance`, `ops_sla`, `ar_aging`). Matching in the CLI
+- The template library holds six blueprints (`finance_close`, `sales_growth`, `finance_variance`, `ops_sla`, `ar_aging`, `pnl_margin`). Matching in the CLI
   compares exact column names; the desktop app also maps common synonyms. All but `finance_close` have one layout (no A/B/C previews) and
   run in `--mode auto` only.
 - Tableau runtime behaviour is checked by opening the copy (`tdb inspect-tableau`), never

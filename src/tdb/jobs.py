@@ -251,7 +251,8 @@ def _finish_sales(d: Path, req: dict[str, Any], vd: D.VerifiedData, analysis: di
     write_status(d, step="verify")
     metrics = {k: m.value for k, m in vd.metrics.items()}
     (d / "verification.json").write_text(json.dumps(
-        {"ok": True, "problems": [], "metrics": metrics, "reconciliation": vd.reconciliation}, indent=1))
+        {"ok": True, "problems": [], "metrics": metrics, "reconciliation": vd.reconciliation}
+        | ({"warnings": vd.warnings} if vd.warnings else {}), indent=1))
     # ranks and top-N flags are computed here and written into the workbook's own CSV copy (src/tdb/derive.py)
     cfg = D.load_config(Path(req["dataset"]))
     items_name = cfg["tables"]["items"]

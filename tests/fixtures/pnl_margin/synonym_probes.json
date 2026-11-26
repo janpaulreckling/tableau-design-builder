@@ -1,0 +1,57 @@
+{
+ "ar_aging|customer": {
+  "account_name": "account_name"
+ },
+ "ar_aging|invoice_amount": {
+  "amount": "amount"
+ },
+ "ar_aging|open_amount": {
+  "balance": "balance"
+ },
+ "finance_close|amount_usd": {
+  "amount": "amount"
+ },
+ "finance_close|customer": {
+  "account_name": "account_name"
+ },
+ "finance_close|source": {
+  "channel": "channel"
+ },
+ "finance_variance|account": {
+  "account": "account",
+  "account_name": "account_name",
+  "gl_account": "gl_account",
+  "gl_account_name": "gl_account_name",
+  "line_item": "line_item"
+ },
+ "finance_variance|account_type": {
+  "account_class": "account_class",
+  "account_type": "account_type",
+  "pnl_type": "pnl_type",
+  "type": "type"
+ },
+ "finance_variance|department": {
+  "business_unit": "business_unit"
+ },
+ "finance_variance|period": {
+  "fiscal_period": "fiscal_period",
+  "month": "month"
+ },
+ "ops_sla|category": {
+  "segment": "segment",
+  "type": "type"
+ },
+ "sales_growth|category": {
+  "segment": "segment"
+ },
+ "sales_growth|product": {
+  "description": "description",
+  "product": "product"
+ },
+ "sales_growth|region": {
+  "region": "region"
+ },
+ "sales_growth|revenue_usd": {
+  "amount": "amount"
+ }
+}

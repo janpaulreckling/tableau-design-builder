@@ -225,6 +225,22 @@
     "optional_total": 5
    },
    {
+    "name": "ar_aging",
+    "missing_required": [
+     "invoice_id",
+     "invoice_date",
+     "due_date",
+     "open_amount"
+    ],
+    "matched_required": [
+     "customer"
+    ],
+    "matched_optional": [
+     "as_of_date"
+    ],
+    "optional_total": 6
+   },
+   {
     "name": "finance_variance",
     "missing_required": [
      "period",
@@ -235,6 +251,20 @@
     "matched_required": [],
     "matched_optional": [],
     "optional_total": 3
+   },
+   {
+    "name": "pnl_margin",
+    "missing_required": [
+     "period",
+     "segment",
+     "line_item",
+     "category"
+    ],
+    "matched_required": [
+     "amount_usd"
+    ],
+    "matched_optional": [],
+    "optional_total": 1
    }
   ]
  }

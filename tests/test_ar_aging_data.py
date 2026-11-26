@@ -105,6 +105,26 @@ def test_csv_copy_has_the_interface_columns_and_ties_out(tmp_path: Path) -> None
     assert windows <= set(R.DUE_WINDOWS) and all(r["aging_bucket"] == "Current" for r in rows if r["due_window"])
 
 
+@pytest.mark.parametrize("contract_has_as_of", [True, False])
+def test_input_without_an_as_of_column_gets_one_as_of_header(tmp_path: Path, contract_has_as_of: bool) -> None:
+    """No as_of_date column in the source, with and without the optional `as_of` role in the contract: the copy
+    still has unique headers, and its single as_of falls back to the latest invoice date."""
+    src_rows = list(csv.DictReader(SAMPLE.open(encoding="utf-8")))
+    src = tmp_path / "no_as_of.csv"
+    with src.open("w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, [c for c in src_rows[0] if c != "as_of_date"], extrasaction="ignore")
+        w.writeheader()
+        w.writerows(src_rows)
+    roles = ROLES if contract_has_as_of else {r: c for r, c in ROLES.items() if r != "as_of"}
+    out = tmp_path / "o.csv"
+    derive.enrich(src, out, "receivables", {**CFG, "roles": roles})
+    header = next(csv.reader(out.open(encoding="utf-8")))
+    assert len(header) == len(set(header)) == len(derive.AR_RAW_ROLES) + len(derive.AR_DERIVED)
+    assert "as_of_date" not in header and header.count("as_of") == 1
+    latest = max(date.fromisoformat(r["invoice_date"]) for r in src_rows)
+    assert {r["as_of"] for r in csv.DictReader(out.open(encoding="utf-8"))} == {latest.isoformat()}
+
+
 def test_sample_has_paid_rows_credits_and_an_informative_accent() -> None:
     vd = D.load(CONTRACT)
     statuses = {r["invoice_status"] for r in vd.items}

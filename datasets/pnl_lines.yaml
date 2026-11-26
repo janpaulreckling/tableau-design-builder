@@ -1,0 +1,51 @@
+# Dataset contract for the pnl_margin template (P&L by month and segment: where is margin made or lost).
+# Data is read in place (never copied, never uploaded); the sample below is synthetic.
+name: pnl_lines
+label: Synthetic monthly P&L (sample)
+kind: pnl                    # cash (default) | sales | variance | ops | receivables | pnl
+primary_source: examples/pnl_margin/input
+fallback_source: examples/pnl_margin/input
+tables:
+  items: pnl_lines.csv       # one row per month, segment and P&L line (and scenario, when the file has one)
+roles:                       # semantic role -> column in items (segment before category: see src/tdb/app/api.py)
+  date: period
+  segment: segment
+  line: line_item
+  category: category
+  amount: amount_usd
+  scenario: scenario         # optional: Actual / Prior year / Budget; blank or missing means Actual
+labels:                      # analyst-facing names for the app's mapping screen
+  date: Period (month)
+  segment: Segment
+  line: P&L line
+  category: Category
+  amount: Amount (USD)
+  scenario: Scenario
+# P&L rules (src/tdb/pnl.py applies them per row; the workbook only aggregates the derived columns):
+# - category: the raw value, lower-cased, is looked up below; anything else is Other (kept, left out of every
+#   margin, and listed in the build warnings). Edit the lists to match your chart of accounts.
+# - scenario: blank and the `actual` values count as Actual, the `prior` values as Prior year; Budget, Forecast and
+#   anything else are excluded from every number (never summed with actuals) and listed in the warnings.
+# - signs: auto reads the sign of the summed Revenue and the summed COGS once for the whole file, so a P&L with
+#   costs stored as negatives and one with costs stored as positives give the same margins. A return or reversal
+#   keeps the opposite sign inside its category. Set positive / negative to override.
+# - Current = Actual rows in the latest 12 months of Actual data. Prior = the same months a year earlier
+#   (Prior-year scenario rows when the file has them, else Actual rows dated 12 months before). Comparisons vs PY
+#   are shown only when every Current month has prior data.
+category_map:
+  Revenue: [revenue, revenues, sales, net sales, income, turnover]
+  COGS: [cogs, cost of goods sold, cost of sales, cost of revenue, direct costs]
+  OpEx: [opex, operating expense, operating expenses, sg&a, sga, expense, expenses]
+  D&A: [d&a, depreciation, amortization, amortisation, depreciation & amortization, depreciation and amortization]
+  Interest/Tax: [interest, tax, taxes, income tax, interest/tax, interest and tax]
+revenue_sign: auto           # auto | positive | negative: how revenue is stored in the file
+cost_sign: auto              # auto | positive | negative: how COGS, OpEx, D&A, interest and tax are stored
+scenario_values:
+  actual: [actual, actuals, act]
+  prior: [prior year, py, prior_year, last year, ly]
+control_hint: "Enter the plain sum of amount_usd across all rows exactly as in the file (every category and scenario, original signs)."
+metrics:
+  revenue:      {label: Revenue,          unit: usd, derive: revenue,   scaled: true, period: vs PY, delta: growth}
+  gross_margin: {label: Gross margin,     unit: pct, derive: gm_pct,    period: vs PY, delta: bps}
+  op_margin:    {label: Operating margin, unit: pct, derive: op_pct,    period: vs PY, delta: bps}
+  op_income:    {label: Operating income, unit: usd, derive: op_income, scaled: true, period: vs PY, delta: change}

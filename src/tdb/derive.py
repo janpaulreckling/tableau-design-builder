@@ -8,6 +8,8 @@ sales    -> product_rank (1 = most revenue), product_tier ("Top 3" | "Other top 
 variance -> account_rank (1 = largest unfavorable variance), account_tier ("Top 10" | "Other")
 ops      -> created_date, resolution_hours, sla_target_hours, sla_status, is_open, is_met, is_breached (src/tdb/sla.py)
 receivables -> as_of, days_past_due, aging_bucket, ..., customer_rank, customer_tier, kpi4_* (src/tdb/receivables.py)
+pnl      -> category_norm, amount_norm, comp_period, month_key/label/order, revenue/cogs/cost/opinc amounts,
+            segment_rank, segment_tier, py_ok, py_note, window_label (src/tdb/pnl.py)
 Ties break on the name, so the output is deterministic. The ranking covers the whole file (it does not
 re-rank when a dashboard filter is applied). The source CSV is never modified.
 """
@@ -19,7 +21,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
-from . import receivables, sla
+from . import pnl, receivables, sla
 from .data import adverse_variance, kind_of, parse_number
 
 TOP_N = 10
@@ -27,17 +29,22 @@ TOP_ACCENT = 3
 OPS_RAW_ROLES = ["id", "date", "resolved", "priority", "category", "agent", "sla_hours"]
 OPS_DERIVED = ["created_date", "resolution_hours", "sla_target_hours", "sla_status", "is_open", "is_met",
                "is_breached"]
-AR_RAW_ROLES = ["id", "customer", "date", "due", "amount", "invoiced", "terms", "owner", "status", "paid_date",
-                "as_of"]
+# no raw as_of: the source's as_of_date only feeds the resolved `as_of` column below (one as-of date in the copy)
+AR_RAW_ROLES = ["id", "customer", "date", "due", "amount", "invoiced", "terms", "owner", "status", "paid_date"]
 AR_DERIVED = ["as_of", "days_past_due", "aging_bucket", "bucket_order", "is_open", "open_positive", "overdue_amount",
               "risk_amount", "risk_flag", "not_due_amount", "due_window", "due_window_order", "customer_overdue", "customer_rank",
               "customer_tier", "kpi4_label", "kpi4_context", "kpi4_days"]
+
+PNL_RAW_ROLES = ["date", "segment", "line", "category", "scenario", "amount"]
+PNL_DERIVED = ["category_norm", "amount_norm", "comp_period", "month_key", "month_label", "month_order", "revenue_amt",
+               "cogs_amt", "cost_amt", "opinc_amt", "is_cost", "segment_rank", "segment_tier", "py_ok", "py_note",
+               "window_label"]
 
 
 # columns each kind adds to the workbook's CSV copy; one entry per kind in data.KINDS (a test checks this)
 DERIVED: dict[str, list[str]] = {"cash": [], "sales": ["product_rank", "product_tier"],
                                  "variance": ["account_rank", "account_tier"], "ops": OPS_DERIVED,
-                                 "receivables": AR_DERIVED}
+                                 "receivables": AR_DERIVED, "pnl": PNL_DERIVED}
 
 
 def derived_columns(kind: str | None) -> list[str]:
@@ -76,6 +83,9 @@ def enrich(src: Path, dest: Path, kind: str | None, cfg: dict[str, Any]) -> list
         return extra
     if kind == "receivables":
         _write_receivables(rows, dest, cfg)
+        return extra
+    if kind == "pnl":
+        _write_pnl(rows, dest, cfg)
         return extra
     totals: dict[str, float] = defaultdict(float)
     key_col = roles["product"] if kind == "sales" else roles.get("account", "")
@@ -129,7 +139,7 @@ def _write_ops(rows: list[dict[str, str]], dest: Path, cfg: dict[str, Any]) -> N
 
 
 def _write_receivables(rows: list[dict[str, str]], dest: Path, cfg: dict[str, Any]) -> None:
-    """Open invoices: the eleven contract columns (blank when the source lacks an optional one), then the
+    """Open invoices: ten contract columns (blank when the source lacks an optional one), then the
     derived aging columns in the order the workbook expects (src/tdb/receivables.py holds the rules)."""
     roles = cfg["roles"]
     raw_cols = [roles.get(r, r) for r in AR_RAW_ROLES]
@@ -155,3 +165,26 @@ def _write_receivables(rows: list[dict[str, str]], dest: Path, cfg: dict[str, An
                 receivables.DUE_WINDOWS.index(window) + 1 if window else "",
                 _fmt_num(cust_total.get(i.customer, 0.0)), "" if rank is None else str(rank), sales_tier(rank),
                 k4.label, k4.context, k4.days])
+
+
+def _write_pnl(rows: list[dict[str, str]], dest: Path, cfg: dict[str, Any]) -> None:
+    """P&L lines: the six contract columns (blank when the source lacks the optional scenario), then the derived
+    columns in the order the workbook expects (src/tdb/pnl.py holds the rules). Prior rows carry the label and
+    order of the Current month they compare to, so a month filter keeps both sides of the comparison."""
+    roles = cfg["roles"]
+    raw_cols = [roles.get(r, r) for r in PNL_RAW_ROLES]
+    p = pnl.classify(rows, roles, cfg)
+    order = {m: i + 1 for i, m in enumerate(p.months)}
+    ranks = p.segment_ranks()
+    with dest.open("w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh, lineterminator="\n")
+        w.writerow(raw_cols + PNL_DERIVED)
+        for r, ln in zip(rows, p.lines, strict=True):
+            rank = ranks.get(ln.segment)
+            w.writerow([(r.get(c) or "").strip() for c in raw_cols] + [
+                ln.category, _fmt_num(ln.amount), ln.comp, ln.month_key,
+                pnl.label(ln.month_key) if ln.month_key else "", order.get(ln.month_key, ""),
+                _fmt_num(ln.revenue), _fmt_num(ln.cogs), _fmt_num(ln.cost), _fmt_num(ln.op_income),
+                int(ln.category in pnl.COSTS), "" if rank is None else str(rank),
+                "Top 10" if rank is not None and rank <= pnl.TOP_N else "Other",
+                int(p.py_ok), p.py_note, p.window_label])

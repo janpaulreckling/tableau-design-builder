@@ -47,13 +47,18 @@ def pct(value: float, signed: bool = False) -> str:
     return "+" + text if signed and value > 0 else text
 
 
-def delta(value: float, unit: str, period: str | None, baseline: float | None = None) -> str:
+def delta(value: float, unit: str, period: str | None, baseline: float | None = None, style: str = "") -> str:
     """'▲ +$12.4K vs prior month'. Empty without a named comparison period: no period, no arrow.
 
     With a baseline (a rate measured against a ceiling or target) the delta is the gap to it, and a gap
-    between two rates is in percentage points: 13.2% vs a 10% ceiling -> '▲ +3.2 pp vs 10% ceiling'."""
+    between two rates is in percentage points: 13.2% vs a 10% ceiling -> '▲ +3.2 pp vs 10% ceiling'.
+    `style` compares against a baseline that is a prior period's value and is empty without one:
+    'growth' -> '▲ +8.4% vs PY' (relative change), 'bps' -> '▼ -120 bps vs PY' (gap between two rates),
+    'change' -> '▲ +$0.4M vs PY' (difference in dollars)."""
     if not period or not period.strip():
         return ""
+    if style:
+        return _vs_prior(value, baseline, style, period.strip())
     if baseline is not None:
         value = value - baseline
     if baseline is not None and unit == "pct":
@@ -63,6 +68,44 @@ def delta(value: float, unit: str, period: str | None, baseline: float | None = 
         text = pct(value, signed=True) if unit == "pct" else money(value, signed=True)
     arrow = "▲ " if value > 0 else "▼ " if value < 0 else ""
     return f"{arrow}{text} {period.strip()}"
+
+
+def _vs_prior(value: float, baseline: float | None, style: str, period: str) -> str:
+    if baseline is None:
+        return ""
+    diff = value - baseline
+    if style == "growth":
+        if abs(baseline) <= 0.005:
+            return ""
+        g = diff / abs(baseline)
+        shown = _half_up(g * 100, 1)
+        text = pct(g, signed=True)
+    elif style == "bps":
+        shown = _half_up(diff * 10000, 0)
+        text = f"{'+' if shown > 0 else ''}{int(shown)} bps"
+    elif style == "change":
+        shown, text = diff, money(diff, signed=True)
+    else:
+        raise ValueError(f"unknown delta style '{style}'")
+    arrow = "▲ " if shown > 0 else "▼ " if shown < 0 else ""
+    return f"{arrow}{text} {period}"
+
+
+def tableau_vs_prior(cur: str, prior: str, style: str, period: str) -> str:
+    """Tableau string expression for delta(cur, ..., baseline=prior, style=style): the same text the app shows.
+    The caller decides when there is no prior value to compare with."""
+    if style == "growth":
+        g = f"(({cur}) - ({prior})) / ABS({prior})"
+        shown, text = f"ROUND({g} * 100, 1)", tableau_pct(g, signed=True)
+    elif style == "bps":
+        shown = f"ROUND((({cur}) - ({prior})) * 10000, 0)"
+        text = f'IF {shown} > 0 THEN "+" ELSE "" END + STR(INT({shown})) + " bps"'
+    elif style == "change":
+        d = f"(({cur}) - ({prior}))"
+        shown, text = d, tableau_smoney(d)
+    else:
+        raise ValueError(f"unknown delta style '{style}'")
+    return (f'IF {shown} > 0 THEN "▲ " ELSEIF {shown} < 0 THEN "▼ " ELSE "" END + ({text}) + " {period}"')
 
 
 def tableau_money(e: str) -> str:

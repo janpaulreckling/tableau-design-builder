@@ -1,0 +1,19 @@
+{
+ "ok": true,
+ "problems": [],
+ "metrics": {
+  "revenue": 47542174.84,
+  "gross_margin": 0.4279181412812288,
+  "op_margin": 0.1526867589551778,
+  "op_income": 7259060.59
+ },
+ "reconciliation": {
+  "status": "not_reconciled",
+  "detail": [
+   "No control total was provided, so the figures were not reconciled to an outside number."
+  ]
+ },
+ "warnings": [
+  "Scenario rows other than Actual and Prior year were excluded from every number: 'Budget' (390 rows)."
+ ]
+}

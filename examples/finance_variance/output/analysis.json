@@ -167,6 +167,33 @@
     "optional_total": 5
    },
    {
+    "name": "pnl_margin",
+    "missing_required": [
+     "segment",
+     "line_item",
+     "category",
+     "amount_usd"
+    ],
+    "matched_required": [
+     "period"
+    ],
+    "matched_optional": [],
+    "optional_total": 1
+   },
+   {
+    "name": "ar_aging",
+    "missing_required": [
+     "invoice_id",
+     "customer",
+     "invoice_date",
+     "due_date",
+     "open_amount"
+    ],
+    "matched_required": [],
+    "matched_optional": [],
+    "optional_total": 6
+   },
+   {
     "name": "finance_close",
     "missing_required": [
      "source_id",
@@ -184,5 +211,5 @@
    }
   ]
  },
- "workbook_data": "work/jobs/20261126-062043-fc92/workbook_data"
+ "workbook_data": "work/jobs/20261126-135436-377d/workbook_data"
 }

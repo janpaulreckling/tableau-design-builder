@@ -41,6 +41,8 @@ EXAMPLES = {
                 ["support_tickets.csv"], ["analysis.json", "verification.json"]),
     "ar_aging": (ROOT / "briefs" / "ar_aging_controller.yaml", ROOT / "datasets" / "open_invoices.yaml",
                  ["open_invoices.csv"], ["analysis.json", "verification.json"]),
+    "pnl_margin": (ROOT / "briefs" / "pnl_margin_cfo.yaml", ROOT / "datasets" / "pnl_lines.yaml",
+                   ["pnl_lines.csv"], ["analysis.json", "verification.json"]),
 }
 
 

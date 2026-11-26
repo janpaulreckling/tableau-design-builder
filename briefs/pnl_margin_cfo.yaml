@@ -1,0 +1,13 @@
+title: Profit and margin review
+audience: CFO and FP&A team reviewing the monthly P&L before the quarterly business review
+primary_decision: Which segments and cost lines need action to protect gross margin next quarter?
+context: >
+  Reviewed monthly from the ERP's P&L export by segment and line. The CFO wants revenue, gross margin, operating
+  margin and operating income for the last 12 months against the year before, the months and segments that lost
+  margin, and the cost lines that take a bigger share of revenue than a year ago. Budget rows in the export are
+  not part of this review.
+wants:
+  - margins vs prior year
+  - gross margin by segment
+  - cost lines as a share of revenue
+display: {width: 1280, height: 860, medium: desktop}

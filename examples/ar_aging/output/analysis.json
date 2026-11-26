@@ -179,6 +179,19 @@
     "optional_total": 3
    },
    {
+    "name": "pnl_margin",
+    "missing_required": [
+     "period",
+     "segment",
+     "line_item",
+     "category",
+     "amount_usd"
+    ],
+    "matched_required": [],
+    "matched_optional": [],
+    "optional_total": 1
+   },
+   {
     "name": "finance_close",
     "missing_required": [
      "source_id",
@@ -199,5 +212,5 @@
    }
   ]
  },
- "workbook_data": "work/jobs/20261126-065104-66bf/workbook_data"
+ "workbook_data": "work/jobs/20261126-135436-bde5/workbook_data"
 }

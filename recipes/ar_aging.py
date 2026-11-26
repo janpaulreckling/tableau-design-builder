@@ -55,11 +55,12 @@ RISK_FROM = int(CONTRACT["risk_from_days"])
 DS, DS_CAPTION = "federated.ar", "open_invoices"
 DASH = "AR aging dashboard"
 
-# the 29 interface columns in order: 11 contract columns, then the derived ones (src/tdb/derive.py, receivables)
+# the 28 interface columns in order: 10 contract columns, then the derived ones (src/tdb/derive.py, receivables);
+# the source's as_of_date is not copied, the resolved as_of carries the as-of date
 CSV_COLUMNS = [("invoice_id", "string"), ("customer", "string"), ("invoice_date", "string"), ("due_date", "string"),
                ("open_amount", "real"), ("invoice_amount", "real"), ("payment_terms", "string"),
                ("collector", "string"), ("invoice_status", "string"), ("paid_date", "string"),
-               ("as_of_date", "string"), ("as_of", "string"), ("days_past_due", "integer"),
+               ("as_of", "string"), ("days_past_due", "integer"),
                ("aging_bucket", "string"), ("bucket_order", "integer"), ("is_open", "integer"),
                ("open_positive", "real"), ("overdue_amount", "real"), ("risk_amount", "real"),
                ("risk_flag", "integer"), ("not_due_amount", "real"), ("due_window", "string"),

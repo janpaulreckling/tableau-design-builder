@@ -123,3 +123,25 @@ the money over 60 days past due sits with a few customers. No real company data.
 The accent marks money that needs a call only: the 61-90 and 90+ buckets and the three largest overdue customers. Paid
 rows and credit notes are never netted into a bucket. Opened in Tableau Desktop 2026.2 on 2026-11-26: it renders as
 generated (`docs/screenshots/ar_aging.png`); the filter actions still need a manual click-through.
+
+## `pnl_margin/`: profit and margin review (synthetic data)
+
+**Business question:** where is margin made or lost against the prior year, by month and by segment?
+
+**Data:** 1,950 synthetic P&L rows (`scripts/make_pnl_sample.py`, fixed seed): 24 months of actuals (Nov 2024 - Oct 2026)
+for five segments and 13 lines (product and service revenue, sales returns, materials, direct labor, five OpEx lines,
+depreciation, interest, income tax), stored as a signed export (costs negative), plus 390 Budget rows for Jul - Dec 2026
+that the template excludes. Two segments (Consumer, Online) lose about 3 points of gross margin and three months
+(Feb, Jun, Sep 2026) dip about 3.5 points; the headline margin is nearly flat. No real company data.
+
+| File | What it is |
+|---|---|
+| `input/pnl_lines.csv` | One row per month, segment and P&L line: period, segment, line item, category, scenario, signed amount |
+| `output/tableau/pnl_margin.twb` | The generated workbook from the `pnl_margin` template; reads `pnl_lines.csv` (with the derived P&L columns) from the same folder |
+| `output/tableau/handoff.md` | Why this template, design rationale, validation result and the verification checklist |
+| `output/verification.json` | Metrics recomputed from the CSV: $47.54M revenue, 42.8% gross margin, 15.3% operating margin, $7.26M operating income; the Budget rows are named in `warnings` |
+
+The accent marks what got worse than the prior year only: the three months and two segments with a lower gross margin,
+and operating cost lines whose share of revenue went up (none in the sample: COGS fell, interest and tax never take the
+accent). Opened in Tableau Desktop 2026.2 on 2026-11-26: it renders as generated (`docs/screenshots/pnl_margin.png`);
+the filter actions still need a manual click-through.

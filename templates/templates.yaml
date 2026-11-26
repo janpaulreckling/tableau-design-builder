@@ -141,3 +141,30 @@ templates:
         - "Overdue share equals the open amount past its due date (as of the as-of date) divided by Open AR."
         - "The fourth card reads DSO when the file holds paid invoices, else Avg days past due with the reason in grey."
         - "Clicking a customer leaves the four KPI cards unchanged."
+  pnl_margin:
+    file: pnl_margin.twb
+    use_case: P&L margin structure (revenue, gross and operating margin vs prior year, by month and segment)
+    audience: CFO, FP&A, business unit leads
+    dashboard: Profit and margin dashboard
+    data_file: pnl_lines.csv
+    contract: pnl_lines.yaml   # P&L rules: category map, sign detection, scenarios, Current and Prior windows
+    kpis: [revenue, gross margin, operating margin (EBIT), operating income, each vs prior year]
+    required: [period, segment, line_item, category, amount_usd]
+    optional: [scenario]
+    design:
+      layout: header, four KPI cards with the change vs prior year, full-width monthly revenue labelled with gross margin, then gross margin by segment and costs as a share of revenue (F-pattern)
+      palette: muted slate; burnt orange #D9531E is the only accent and marks what got worse than the prior year (a month or segment with a lower gross margin, an operating cost line with a higher share of revenue)
+      source: recipes/pnl_margin.py (generated from scratch; regenerate with that recipe)
+      rationale:
+        why: "The data is a monthly P&L by segment and line, so the question is where margin is made or lost: how the last 12 months compare with the same months a year earlier, which months and segments slipped, and which cost line ate into revenue."
+        charts:
+          - "KPI cards for the last 12 months of actuals: revenue (growth vs PY), gross margin and operating margin (change in basis points), operating income (dollar change). Operating income is EBIT: revenue less COGS, OpEx and D&A, before interest and tax."
+          - "Monthly revenue as columns on a zero baseline, each labelled with its gross margin, so volume and margin read in one view without a dual axis."
+          - "Gross margin by segment as horizontal bars sorted by margin, and each cost category as a share of revenue, both on a common zero baseline. Margins are always ratios of sums, never averages of row percentages."
+        colour: "One accent (#D9531E) on muted slate, only for what got worse than the prior year: months and segments whose gross margin is below the same period a year earlier, operating cost lines (COGS, OpEx, D&A) whose share of revenue went up; interest and tax rise with profit and never take it. Everything else is grey. There is no red/green. The flags compare two aggregates in the view, so they follow the filter actions."
+        interaction: "Clicking a month filters the segments and the cost shares to that month (and the same month last year); clicking a segment filters the months and the cost shares to that segment (dashboard filter actions). The KPI cards always show the full file."
+      verify:
+        - "Revenue equals the sum of revenue_amt over the rows with comp_period Current; the card's window matches window_label."
+        - "Gross margin equals (revenue_amt - cogs_amt) / revenue_amt summed over the Current rows; the change in bps compares it with the Prior rows."
+        - "Budget or Forecast rows (comp_period blank) change no number on the dashboard."
+        - "Clicking a segment re-colours the months by that segment's margin vs its own prior year and leaves the four KPI cards unchanged."

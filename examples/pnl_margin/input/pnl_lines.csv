@@ -1,0 +1,1951 @@
+period,segment,line_item,category,scenario,amount_usd
+2024-11-01,Industrial,Product revenue,Revenue,Actual,999590.25
+2024-11-01,Industrial,Service revenue,Revenue,Actual,176398.28
+2024-11-01,Industrial,Sales returns,Revenue,Actual,-11759.89
+2024-11-01,Industrial,Materials,Cost of sales,Actual,-470956.14
+2024-11-01,Industrial,Direct labor,Cost of sales,Actual,-253591.77
+2024-11-01,Industrial,Salaries & wages,Operating expense,Actual,-162992.01
+2024-11-01,Industrial,Marketing,Operating expense,Actual,-46569.15
+2024-11-01,Industrial,Rent & facilities,Operating expense,Actual,-38500.00
+2024-11-01,Industrial,Software & IT,Operating expense,Actual,-23284.57
+2024-11-01,Industrial,Travel,Operating expense,Actual,-12439.49
+2024-11-01,Industrial,Depreciation,Depreciation,Actual,-27500.00
+2024-11-01,Industrial,Interest expense,Interest,Actual,-6600.00
+2024-11-01,Industrial,Income tax,Tax,Actual,-29230.93
+2024-11-01,Consumer,Product revenue,Revenue,Actual,814964.10
+2024-11-01,Consumer,Service revenue,Revenue,Actual,143817.19
+2024-11-01,Consumer,Sales returns,Revenue,Actual,-28763.44
+2024-11-01,Consumer,Materials,Cost of sales,Actual,-339157.17
+2024-11-01,Consumer,Direct labor,Cost of sales,Actual,-182623.09
+2024-11-01,Consumer,Salaries & wages,Operating expense,Actual,-130202.50
+2024-11-01,Consumer,Marketing,Operating expense,Actual,-55801.07
+2024-11-01,Consumer,Rent & facilities,Operating expense,Actual,-31500.00
+2024-11-01,Consumer,Software & IT,Operating expense,Actual,-18600.36
+2024-11-01,Consumer,Travel,Operating expense,Actual,-9818.68
+2024-11-01,Consumer,Depreciation,Depreciation,Actual,-22500.00
+2024-11-01,Consumer,Interest expense,Interest,Actual,-5400.00
+2024-11-01,Consumer,Income tax,Tax,Actual,-32259.59
+2024-11-01,Healthcare,Product revenue,Revenue,Actual,687992.51
+2024-11-01,Healthcare,Service revenue,Revenue,Actual,121410.44
+2024-11-01,Healthcare,Sales returns,Revenue,Actual,-8094.03
+2024-11-01,Healthcare,Materials,Cost of sales,Actual,-271377.35
+2024-11-01,Healthcare,Direct labor,Cost of sales,Actual,-146126.27
+2024-11-01,Healthcare,Salaries & wages,Operating expense,Actual,-112183.25
+2024-11-01,Healthcare,Marketing,Operating expense,Actual,-32052.36
+2024-11-01,Healthcare,Rent & facilities,Operating expense,Actual,-26250.00
+2024-11-01,Healthcare,Software & IT,Operating expense,Actual,-16026.18
+2024-11-01,Healthcare,Travel,Operating expense,Actual,-7718.62
+2024-11-01,Healthcare,Depreciation,Depreciation,Actual,-18750.00
+2024-11-01,Healthcare,Interest expense,Interest,Actual,-4500.00
+2024-11-01,Healthcare,Income tax,Tax,Actual,-39917.98
+2024-11-01,Services,Product revenue,Revenue,Actual,173104.15
+2024-11-01,Services,Service revenue,Revenue,Actual,403909.68
+2024-11-01,Services,Sales returns,Revenue,Actual,-2885.07
+2024-11-01,Services,Materials,Cost of sales,Actual,-68729.92
+2024-11-01,Services,Direct labor,Cost of sales,Actual,-274919.68
+2024-11-01,Services,Salaries & wages,Operating expense,Actual,-80378.03
+2024-11-01,Services,Marketing,Operating expense,Actual,-17223.86
+2024-11-01,Services,Rent & facilities,Operating expense,Actual,-19250.00
+2024-11-01,Services,Software & IT,Operating expense,Actual,-11482.58
+2024-11-01,Services,Travel,Operating expense,Actual,-5823.79
+2024-11-01,Services,Depreciation,Depreciation,Actual,-13750.00
+2024-11-01,Services,Interest expense,Interest,Actual,-3300.00
+2024-11-01,Services,Income tax,Tax,Actual,-19025.01
+2024-11-01,Online,Product revenue,Revenue,Actual,385678.36
+2024-11-01,Online,Service revenue,Revenue,Actual,68060.89
+2024-11-01,Online,Sales returns,Revenue,Actual,-18149.57
+2024-11-01,Online,Materials,Cost of sales,Actual,-152391.50
+2024-11-01,Online,Direct labor,Cost of sales,Actual,-82056.96
+2024-11-01,Online,Salaries & wages,Operating expense,Actual,-60982.55
+2024-11-01,Online,Marketing,Operating expense,Actual,-39203.07
+2024-11-01,Online,Rent & facilities,Operating expense,Actual,-14000.00
+2024-11-01,Online,Software & IT,Operating expense,Actual,-8711.79
+2024-11-01,Online,Travel,Operating expense,Actual,-4170.78
+2024-11-01,Online,Depreciation,Depreciation,Actual,-10000.00
+2024-11-01,Online,Interest expense,Interest,Actual,-2400.00
+2024-11-01,Online,Income tax,Tax,Actual,-14801.52
+2024-12-01,Industrial,Product revenue,Revenue,Actual,1011945.59
+2024-12-01,Industrial,Service revenue,Revenue,Actual,178578.63
+2024-12-01,Industrial,Sales returns,Revenue,Actual,-11905.24
+2024-12-01,Industrial,Materials,Cost of sales,Actual,-475476.34
+2024-12-01,Industrial,Direct labor,Cost of sales,Actual,-256025.72
+2024-12-01,Industrial,Salaries & wages,Operating expense,Actual,-165006.66
+2024-12-01,Industrial,Marketing,Operating expense,Actual,-47144.76
+2024-12-01,Industrial,Rent & facilities,Operating expense,Actual,-38500.00
+2024-12-01,Industrial,Software & IT,Operating expense,Actual,-23572.38
+2024-12-01,Industrial,Travel,Operating expense,Actual,-11754.90
+2024-12-01,Industrial,Depreciation,Depreciation,Actual,-27500.00
+2024-12-01,Industrial,Interest expense,Interest,Actual,-6600.00
+2024-12-01,Industrial,Income tax,Tax,Actual,-30489.17
+2024-12-01,Consumer,Product revenue,Revenue,Actual,830031.26
+2024-12-01,Consumer,Service revenue,Revenue,Actual,146476.11
+2024-12-01,Consumer,Sales returns,Revenue,Actual,-29295.22
+2024-12-01,Consumer,Materials,Cost of sales,Actual,-344088.49
+2024-12-01,Consumer,Direct labor,Cost of sales,Actual,-185278.42
+2024-12-01,Consumer,Salaries & wages,Operating expense,Actual,-132609.70
+2024-12-01,Consumer,Marketing,Operating expense,Actual,-56832.73
+2024-12-01,Consumer,Rent & facilities,Operating expense,Actual,-31500.00
+2024-12-01,Consumer,Software & IT,Operating expense,Actual,-18944.24
+2024-12-01,Consumer,Travel,Operating expense,Actual,-10275.26
+2024-12-01,Consumer,Depreciation,Depreciation,Actual,-22500.00
+2024-12-01,Consumer,Interest expense,Interest,Actual,-5400.00
+2024-12-01,Consumer,Income tax,Tax,Actual,-33547.99
+2024-12-01,Healthcare,Product revenue,Revenue,Actual,707617.65
+2024-12-01,Healthcare,Service revenue,Revenue,Actual,124873.70
+2024-12-01,Healthcare,Sales returns,Revenue,Actual,-8324.91
+2024-12-01,Healthcare,Materials,Cost of sales,Actual,-278965.41
+2024-12-01,Healthcare,Direct labor,Cost of sales,Actual,-150212.14
+2024-12-01,Healthcare,Salaries & wages,Operating expense,Actual,-115383.30
+2024-12-01,Healthcare,Marketing,Operating expense,Actual,-32966.66
+2024-12-01,Healthcare,Rent & facilities,Operating expense,Actual,-26250.00
+2024-12-01,Healthcare,Software & IT,Operating expense,Actual,-16483.33
+2024-12-01,Healthcare,Travel,Operating expense,Actual,-8579.01
+2024-12-01,Healthcare,Depreciation,Depreciation,Actual,-18750.00
+2024-12-01,Healthcare,Interest expense,Interest,Actual,-4500.00
+2024-12-01,Healthcare,Income tax,Tax,Actual,-41298.38
+2024-12-01,Services,Product revenue,Revenue,Actual,178001.19
+2024-12-01,Services,Service revenue,Revenue,Actual,415336.11
+2024-12-01,Services,Sales returns,Revenue,Actual,-2966.69
+2024-12-01,Services,Materials,Cost of sales,Actual,-70829.24
+2024-12-01,Services,Direct labor,Cost of sales,Actual,-283316.94
+2024-12-01,Services,Salaries & wages,Operating expense,Actual,-82651.89
+2024-12-01,Services,Marketing,Operating expense,Actual,-17711.12
+2024-12-01,Services,Rent & facilities,Operating expense,Actual,-19250.00
+2024-12-01,Services,Software & IT,Operating expense,Actual,-11807.41
+2024-12-01,Services,Travel,Operating expense,Actual,-5337.54
+2024-12-01,Services,Depreciation,Depreciation,Actual,-13750.00
+2024-12-01,Services,Interest expense,Interest,Actual,-3300.00
+2024-12-01,Services,Income tax,Tax,Actual,-19779.95
+2024-12-01,Online,Product revenue,Revenue,Actual,380583.05
+2024-12-01,Online,Service revenue,Revenue,Actual,67161.71
+2024-12-01,Online,Sales returns,Revenue,Actual,-17909.79
+2024-12-01,Online,Materials,Cost of sales,Actual,-151531.26
+2024-12-01,Online,Direct labor,Cost of sales,Actual,-81593.76
+2024-12-01,Online,Salaries & wages,Operating expense,Actual,-60176.90
+2024-12-01,Online,Marketing,Operating expense,Actual,-38685.15
+2024-12-01,Online,Rent & facilities,Operating expense,Actual,-14000.00
+2024-12-01,Online,Software & IT,Operating expense,Actual,-8596.70
+2024-12-01,Online,Travel,Operating expense,Actual,-4227.81
+2024-12-01,Online,Depreciation,Depreciation,Actual,-10000.00
+2024-12-01,Online,Interest expense,Interest,Actual,-2400.00
+2024-12-01,Online,Income tax,Tax,Actual,-14069.62
+2025-01-01,Industrial,Product revenue,Revenue,Actual,852272.55
+2025-01-01,Industrial,Service revenue,Revenue,Actual,150401.04
+2025-01-01,Industrial,Sales returns,Revenue,Actual,-10026.74
+2025-01-01,Industrial,Materials,Cost of sales,Actual,-401212.70
+2025-01-01,Industrial,Direct labor,Cost of sales,Actual,-216037.61
+2025-01-01,Industrial,Salaries & wages,Operating expense,Actual,-138970.56
+2025-01-01,Industrial,Marketing,Operating expense,Actual,-39705.87
+2025-01-01,Industrial,Rent & facilities,Operating expense,Actual,-38500.00
+2025-01-01,Industrial,Software & IT,Operating expense,Actual,-19852.94
+2025-01-01,Industrial,Travel,Operating expense,Actual,-11664.12
+2025-01-01,Industrial,Depreciation,Depreciation,Actual,-27500.00
+2025-01-01,Industrial,Interest expense,Interest,Actual,-6600.00
+2025-01-01,Industrial,Income tax,Tax,Actual,-22224.73
+2025-01-01,Consumer,Product revenue,Revenue,Actual,718680.12
+2025-01-01,Consumer,Service revenue,Revenue,Actual,126825.90
+2025-01-01,Consumer,Sales returns,Revenue,Actual,-25365.18
+2025-01-01,Consumer,Materials,Cost of sales,Actual,-297496.68
+2025-01-01,Consumer,Direct labor,Cost of sales,Actual,-160190.52
+2025-01-01,Consumer,Salaries & wages,Operating expense,Actual,-114819.72
+2025-01-01,Consumer,Marketing,Operating expense,Actual,-49208.45
+2025-01-01,Consumer,Rent & facilities,Operating expense,Actual,-31500.00
+2025-01-01,Consumer,Software & IT,Operating expense,Actual,-16402.82
+2025-01-01,Consumer,Travel,Operating expense,Actual,-9120.12
+2025-01-01,Consumer,Depreciation,Depreciation,Actual,-22500.00
+2025-01-01,Consumer,Interest expense,Interest,Actual,-5400.00
+2025-01-01,Consumer,Income tax,Tax,Actual,-27240.61
+2025-01-01,Healthcare,Product revenue,Revenue,Actual,596708.81
+2025-01-01,Healthcare,Service revenue,Revenue,Actual,105301.55
+2025-01-01,Healthcare,Sales returns,Revenue,Actual,-7020.10
+2025-01-01,Healthcare,Materials,Cost of sales,Actual,-235272.20
+2025-01-01,Healthcare,Direct labor,Cost of sales,Actual,-126685.03
+2025-01-01,Healthcare,Salaries & wages,Operating expense,Actual,-97298.64
+2025-01-01,Healthcare,Marketing,Operating expense,Actual,-27799.61
+2025-01-01,Healthcare,Rent & facilities,Operating expense,Actual,-26250.00
+2025-01-01,Healthcare,Software & IT,Operating expense,Actual,-13899.81
+2025-01-01,Healthcare,Travel,Operating expense,Actual,-7242.52
+2025-01-01,Healthcare,Depreciation,Depreciation,Actual,-18750.00
+2025-01-01,Healthcare,Interest expense,Interest,Actual,-4500.00
+2025-01-01,Healthcare,Income tax,Tax,Actual,-32950.19
+2025-01-01,Services,Product revenue,Revenue,Actual,157068.71
+2025-01-01,Services,Service revenue,Revenue,Actual,366493.65
+2025-01-01,Services,Sales returns,Revenue,Actual,-2617.81
+2025-01-01,Services,Materials,Cost of sales,Actual,-62366.35
+2025-01-01,Services,Direct labor,Cost of sales,Actual,-249465.41
+2025-01-01,Services,Salaries & wages,Operating expense,Actual,-72932.24
+2025-01-01,Services,Marketing,Operating expense,Actual,-15628.34
+2025-01-01,Services,Rent & facilities,Operating expense,Actual,-19250.00
+2025-01-01,Services,Software & IT,Operating expense,Actual,-10418.89
+2025-01-01,Services,Travel,Operating expense,Actual,-5064.55
+2025-01-01,Services,Depreciation,Depreciation,Actual,-13750.00
+2025-01-01,Services,Interest expense,Interest,Actual,-3300.00
+2025-01-01,Services,Income tax,Tax,Actual,-16504.51
+2025-01-01,Online,Product revenue,Revenue,Actual,332348.97
+2025-01-01,Online,Service revenue,Revenue,Actual,58649.82
+2025-01-01,Online,Sales returns,Revenue,Actual,-15639.95
+2025-01-01,Online,Materials,Cost of sales,Actual,-131495.99
+2025-01-01,Online,Direct labor,Cost of sales,Actual,-70805.53
+2025-01-01,Online,Salaries & wages,Operating expense,Actual,-52550.24
+2025-01-01,Online,Marketing,Operating expense,Actual,-33782.30
+2025-01-01,Online,Rent & facilities,Operating expense,Actual,-14000.00
+2025-01-01,Online,Software & IT,Operating expense,Actual,-7507.18
+2025-01-01,Online,Travel,Operating expense,Actual,-3003.74
+2025-01-01,Online,Depreciation,Depreciation,Actual,-10000.00
+2025-01-01,Online,Interest expense,Interest,Actual,-2400.00
+2025-01-01,Online,Income tax,Tax,Actual,-11955.33
+2025-02-01,Industrial,Product revenue,Revenue,Actual,868390.40
+2025-02-01,Industrial,Service revenue,Revenue,Actual,153245.37
+2025-02-01,Industrial,Sales returns,Revenue,Actual,-10216.36
+2025-02-01,Industrial,Materials,Cost of sales,Actual,-407122.28
+2025-02-01,Industrial,Direct labor,Cost of sales,Actual,-219219.69
+2025-02-01,Industrial,Salaries & wages,Operating expense,Actual,-141598.72
+2025-02-01,Industrial,Marketing,Operating expense,Actual,-40456.78
+2025-02-01,Industrial,Rent & facilities,Operating expense,Actual,-38500.00
+2025-02-01,Industrial,Software & IT,Operating expense,Actual,-20228.39
+2025-02-01,Industrial,Travel,Operating expense,Actual,-8253.59
+2025-02-01,Industrial,Depreciation,Depreciation,Actual,-27500.00
+2025-02-01,Industrial,Interest expense,Interest,Actual,-6600.00
+2025-02-01,Industrial,Income tax,Tax,Actual,-24465.59
+2025-02-01,Consumer,Product revenue,Revenue,Actual,728043.85
+2025-02-01,Consumer,Service revenue,Revenue,Actual,128478.33
+2025-02-01,Consumer,Sales returns,Revenue,Actual,-25695.67
+2025-02-01,Consumer,Materials,Cost of sales,Actual,-301404.97
+2025-02-01,Consumer,Direct labor,Cost of sales,Actual,-162294.99
+2025-02-01,Consumer,Salaries & wages,Operating expense,Actual,-116315.71
+2025-02-01,Consumer,Marketing,Operating expense,Actual,-49849.59
+2025-02-01,Consumer,Rent & facilities,Operating expense,Actual,-31500.00
+2025-02-01,Consumer,Software & IT,Operating expense,Actual,-16616.53
+2025-02-01,Consumer,Travel,Operating expense,Actual,-6925.44
+2025-02-01,Consumer,Depreciation,Depreciation,Actual,-22500.00
+2025-02-01,Consumer,Interest expense,Interest,Actual,-5400.00
+2025-02-01,Consumer,Income tax,Tax,Actual,-28324.63
+2025-02-01,Healthcare,Product revenue,Revenue,Actual,610455.09
+2025-02-01,Healthcare,Service revenue,Revenue,Actual,107727.37
+2025-02-01,Healthcare,Sales returns,Revenue,Actual,-7181.82
+2025-02-01,Healthcare,Materials,Cost of sales,Actual,-240829.22
+2025-02-01,Healthcare,Direct labor,Cost of sales,Actual,-129677.27
+2025-02-01,Healthcare,Salaries & wages,Operating expense,Actual,-99540.09
+2025-02-01,Healthcare,Marketing,Operating expense,Actual,-28440.03
+2025-02-01,Healthcare,Rent & facilities,Operating expense,Actual,-26250.00
+2025-02-01,Healthcare,Software & IT,Operating expense,Actual,-14220.01
+2025-02-01,Healthcare,Travel,Operating expense,Actual,-7368.79
+2025-02-01,Healthcare,Depreciation,Depreciation,Actual,-18750.00
+2025-02-01,Healthcare,Interest expense,Interest,Actual,-4500.00
+2025-02-01,Healthcare,Income tax,Tax,Actual,-33942.05
+2025-02-01,Services,Product revenue,Revenue,Actual,158891.78
+2025-02-01,Services,Service revenue,Revenue,Actual,370747.50
+2025-02-01,Services,Sales returns,Revenue,Actual,-2648.20
+2025-02-01,Services,Materials,Cost of sales,Actual,-63441.31
+2025-02-01,Services,Direct labor,Cost of sales,Actual,-253765.24
+2025-02-01,Services,Salaries & wages,Operating expense,Actual,-73778.75
+2025-02-01,Services,Marketing,Operating expense,Actual,-15809.73
+2025-02-01,Services,Rent & facilities,Operating expense,Actual,-19250.00
+2025-02-01,Services,Software & IT,Operating expense,Actual,-10539.82
+2025-02-01,Services,Travel,Operating expense,Actual,-5608.56
+2025-02-01,Services,Depreciation,Depreciation,Actual,-13750.00
+2025-02-01,Services,Interest expense,Interest,Actual,-3300.00
+2025-02-01,Services,Income tax,Tax,Actual,-16259.44
+2025-02-01,Online,Product revenue,Revenue,Actual,334306.97
+2025-02-01,Online,Service revenue,Revenue,Actual,58995.35
+2025-02-01,Online,Sales returns,Revenue,Actual,-15732.09
+2025-02-01,Online,Materials,Cost of sales,Actual,-132652.34
+2025-02-01,Online,Direct labor,Cost of sales,Actual,-71428.19
+2025-02-01,Online,Salaries & wages,Operating expense,Actual,-52859.83
+2025-02-01,Online,Marketing,Operating expense,Actual,-33981.32
+2025-02-01,Online,Rent & facilities,Operating expense,Actual,-14000.00
+2025-02-01,Online,Software & IT,Operating expense,Actual,-7551.40
+2025-02-01,Online,Travel,Operating expense,Actual,-3871.49
+2025-02-01,Online,Depreciation,Depreciation,Actual,-10000.00
+2025-02-01,Online,Interest expense,Interest,Actual,-2400.00
+2025-02-01,Online,Income tax,Tax,Actual,-11718.16
+2025-03-01,Industrial,Product revenue,Revenue,Actual,957654.06
+2025-03-01,Industrial,Service revenue,Revenue,Actual,168997.78
+2025-03-01,Industrial,Sales returns,Revenue,Actual,-11266.52
+2025-03-01,Industrial,Materials,Cost of sales,Actual,-450938.04
+2025-03-01,Industrial,Direct labor,Cost of sales,Actual,-242812.79
+2025-03-01,Industrial,Salaries & wages,Operating expense,Actual,-156153.94
+2025-03-01,Industrial,Marketing,Operating expense,Actual,-44615.41
+2025-03-01,Industrial,Rent & facilities,Operating expense,Actual,-38500.00
+2025-03-01,Industrial,Software & IT,Operating expense,Actual,-22307.71
+2025-03-01,Industrial,Travel,Operating expense,Actual,-10232.60
+2025-03-01,Industrial,Depreciation,Depreciation,Actual,-27500.00
+2025-03-01,Industrial,Interest expense,Interest,Actual,-6600.00
+2025-03-01,Industrial,Income tax,Tax,Actual,-27773.96
+2025-03-01,Consumer,Product revenue,Revenue,Actual,773349.14
+2025-03-01,Consumer,Service revenue,Revenue,Actual,136473.38
+2025-03-01,Consumer,Sales returns,Revenue,Actual,-27294.68
+2025-03-01,Consumer,Materials,Cost of sales,Actual,-320417.70
+2025-03-01,Consumer,Direct labor,Cost of sales,Actual,-172532.61
+2025-03-01,Consumer,Salaries & wages,Operating expense,Actual,-123553.90
+2025-03-01,Consumer,Marketing,Operating expense,Actual,-52951.67
+2025-03-01,Consumer,Rent & facilities,Operating expense,Actual,-31500.00
+2025-03-01,Consumer,Software & IT,Operating expense,Actual,-17650.56
+2025-03-01,Consumer,Travel,Operating expense,Actual,-7951.68
+2025-03-01,Consumer,Depreciation,Depreciation,Actual,-22500.00
+2025-03-01,Consumer,Interest expense,Interest,Actual,-5400.00
+2025-03-01,Consumer,Income tax,Tax,Actual,-30736.73
+2025-03-01,Healthcare,Product revenue,Revenue,Actual,647078.62
+2025-03-01,Healthcare,Service revenue,Revenue,Actual,114190.35
+2025-03-01,Healthcare,Sales returns,Revenue,Actual,-7612.69
+2025-03-01,Healthcare,Materials,Cost of sales,Actual,-254221.68
+2025-03-01,Healthcare,Direct labor,Cost of sales,Actual,-136888.60
+2025-03-01,Healthcare,Salaries & wages,Operating expense,Actual,-105511.88
+2025-03-01,Healthcare,Marketing,Operating expense,Actual,-30146.25
+2025-03-01,Healthcare,Rent & facilities,Operating expense,Actual,-26250.00
+2025-03-01,Healthcare,Software & IT,Operating expense,Actual,-15073.13
+2025-03-01,Healthcare,Travel,Operating expense,Actual,-6531.42
+2025-03-01,Healthcare,Depreciation,Depreciation,Actual,-18750.00
+2025-03-01,Healthcare,Interest expense,Interest,Actual,-4500.00
+2025-03-01,Healthcare,Income tax,Tax,Actual,-37388.00
+2025-03-01,Services,Product revenue,Revenue,Actual,170726.43
+2025-03-01,Services,Service revenue,Revenue,Actual,398361.66
+2025-03-01,Services,Sales returns,Revenue,Actual,-2845.44
+2025-03-01,Services,Materials,Cost of sales,Actual,-68112.33
+2025-03-01,Services,Direct labor,Cost of sales,Actual,-272449.33
+2025-03-01,Services,Salaries & wages,Operating expense,Actual,-79273.97
+2025-03-01,Services,Marketing,Operating expense,Actual,-16987.28
+2025-03-01,Services,Rent & facilities,Operating expense,Actual,-19250.00
+2025-03-01,Services,Software & IT,Operating expense,Actual,-11324.85
+2025-03-01,Services,Travel,Operating expense,Actual,-5929.32
+2025-03-01,Services,Depreciation,Depreciation,Actual,-13750.00
+2025-03-01,Services,Interest expense,Interest,Actual,-3300.00
+2025-03-01,Services,Income tax,Tax,Actual,-18207.74
+2025-03-01,Online,Product revenue,Revenue,Actual,362933.32
+2025-03-01,Online,Service revenue,Revenue,Actual,64047.06
+2025-03-01,Online,Sales returns,Revenue,Actual,-17079.22
+2025-03-01,Online,Materials,Cost of sales,Actual,-144028.46
+2025-03-01,Online,Direct labor,Cost of sales,Actual,-77553.79
+2025-03-01,Online,Salaries & wages,Operating expense,Actual,-57386.16
+2025-03-01,Online,Marketing,Operating expense,Actual,-36891.10
+2025-03-01,Online,Rent & facilities,Operating expense,Actual,-14000.00
+2025-03-01,Online,Software & IT,Operating expense,Actual,-8198.02
+2025-03-01,Online,Travel,Operating expense,Actual,-3319.87
+2025-03-01,Online,Depreciation,Depreciation,Actual,-10000.00
+2025-03-01,Online,Interest expense,Interest,Actual,-2400.00
+2025-03-01,Online,Income tax,Tax,Actual,-13469.70
+2025-04-01,Industrial,Product revenue,Revenue,Actual,924775.38
+2025-04-01,Industrial,Service revenue,Revenue,Actual,163195.66
+2025-04-01,Industrial,Sales returns,Revenue,Actual,-10879.71
+2025-04-01,Industrial,Materials,Cost of sales,Actual,-434561.00
+2025-04-01,Industrial,Direct labor,Cost of sales,Actual,-233994.38
+2025-04-01,Industrial,Salaries & wages,Operating expense,Actual,-150792.79
+2025-04-01,Industrial,Marketing,Operating expense,Actual,-43083.65
+2025-04-01,Industrial,Rent & facilities,Operating expense,Actual,-38500.00
+2025-04-01,Industrial,Software & IT,Operating expense,Actual,-21541.83
+2025-04-01,Industrial,Travel,Operating expense,Actual,-12058.93
+2025-04-01,Industrial,Depreciation,Depreciation,Actual,-27500.00
+2025-04-01,Industrial,Interest expense,Interest,Actual,-6600.00
+2025-04-01,Industrial,Income tax,Tax,Actual,-26030.10
+2025-04-01,Consumer,Product revenue,Revenue,Actual,791144.02
+2025-04-01,Consumer,Service revenue,Revenue,Actual,139613.65
+2025-04-01,Consumer,Sales returns,Revenue,Actual,-27922.73
+2025-04-01,Consumer,Materials,Cost of sales,Actual,-328835.22
+2025-04-01,Consumer,Direct labor,Cost of sales,Actual,-177065.12
+2025-04-01,Consumer,Salaries & wages,Operating expense,Actual,-126396.89
+2025-04-01,Consumer,Marketing,Operating expense,Actual,-54170.10
+2025-04-01,Consumer,Rent & facilities,Operating expense,Actual,-31500.00
+2025-04-01,Consumer,Software & IT,Operating expense,Actual,-18056.70
+2025-04-01,Consumer,Travel,Operating expense,Actual,-8216.17
+2025-04-01,Consumer,Depreciation,Depreciation,Actual,-22500.00
+2025-04-01,Consumer,Interest expense,Interest,Actual,-5400.00
+2025-04-01,Consumer,Income tax,Tax,Actual,-31366.74
+2025-04-01,Healthcare,Product revenue,Revenue,Actual,628553.31
+2025-04-01,Healthcare,Service revenue,Revenue,Actual,110921.17
+2025-04-01,Healthcare,Sales returns,Revenue,Actual,-7394.74
+2025-04-01,Healthcare,Materials,Cost of sales,Actual,-247687.05
+2025-04-01,Healthcare,Direct labor,Cost of sales,Actual,-133369.95
+2025-04-01,Healthcare,Salaries & wages,Operating expense,Actual,-102491.16
+2025-04-01,Healthcare,Marketing,Operating expense,Actual,-29283.19
+2025-04-01,Healthcare,Rent & facilities,Operating expense,Actual,-26250.00
+2025-04-01,Healthcare,Software & IT,Operating expense,Actual,-14641.59
+2025-04-01,Healthcare,Travel,Operating expense,Actual,-8498.67
+2025-04-01,Healthcare,Depreciation,Depreciation,Actual,-18750.00
+2025-04-01,Healthcare,Interest expense,Interest,Actual,-4500.00
+2025-04-01,Healthcare,Income tax,Tax,Actual,-35185.95
+2025-04-01,Services,Product revenue,Revenue,Actual,166903.74
+2025-04-01,Services,Service revenue,Revenue,Actual,389442.07
+2025-04-01,Services,Sales returns,Revenue,Actual,-2781.73
+2025-04-01,Services,Materials,Cost of sales,Actual,-66282.40
+2025-04-01,Services,Direct labor,Cost of sales,Actual,-265129.60
+2025-04-01,Services,Salaries & wages,Operating expense,Actual,-77498.97
+2025-04-01,Services,Marketing,Operating expense,Actual,-16606.92
+2025-04-01,Services,Rent & facilities,Operating expense,Actual,-19250.00
+2025-04-01,Services,Software & IT,Operating expense,Actual,-11071.28
+2025-04-01,Services,Travel,Operating expense,Actual,-5789.07
+2025-04-01,Services,Depreciation,Depreciation,Actual,-13750.00
+2025-04-01,Services,Interest expense,Interest,Actual,-3300.00
+2025-04-01,Services,Income tax,Tax,Actual,-17972.60
+2025-04-01,Online,Product revenue,Revenue,Actual,363762.16
+2025-04-01,Online,Service revenue,Revenue,Actual,64193.32
+2025-04-01,Online,Sales returns,Revenue,Actual,-17118.22
+2025-04-01,Online,Materials,Cost of sales,Actual,-144177.87
+2025-04-01,Online,Direct labor,Cost of sales,Actual,-77634.24
+2025-04-01,Online,Salaries & wages,Operating expense,Actual,-57517.22
+2025-04-01,Online,Marketing,Operating expense,Actual,-36975.35
+2025-04-01,Online,Rent & facilities,Operating expense,Actual,-14000.00
+2025-04-01,Online,Software & IT,Operating expense,Actual,-8216.75
+2025-04-01,Online,Travel,Operating expense,Actual,-3513.99
+2025-04-01,Online,Depreciation,Depreciation,Actual,-10000.00
+2025-04-01,Online,Interest expense,Interest,Actual,-2400.00
+2025-04-01,Online,Income tax,Tax,Actual,-13536.44
+2025-05-01,Industrial,Product revenue,Revenue,Actual,957312.43
+2025-05-01,Industrial,Service revenue,Revenue,Actual,168937.49
+2025-05-01,Industrial,Sales returns,Revenue,Actual,-11262.50
+2025-05-01,Industrial,Materials,Cost of sales,Actual,-450632.71
+2025-05-01,Industrial,Direct labor,Cost of sales,Actual,-242648.38
+2025-05-01,Industrial,Salaries & wages,Operating expense,Actual,-156098.24
+2025-05-01,Industrial,Marketing,Operating expense,Actual,-44599.50
+2025-05-01,Industrial,Rent & facilities,Operating expense,Actual,-38500.00
+2025-05-01,Industrial,Software & IT,Operating expense,Actual,-22299.75
+2025-05-01,Industrial,Travel,Operating expense,Actual,-10932.00
+2025-05-01,Industrial,Depreciation,Depreciation,Actual,-27500.00
+2025-05-01,Industrial,Interest expense,Interest,Actual,-6600.00
+2025-05-01,Industrial,Income tax,Tax,Actual,-27642.44
+2025-05-01,Consumer,Product revenue,Revenue,Actual,784725.02
+2025-05-01,Consumer,Service revenue,Revenue,Actual,138480.89
+2025-05-01,Consumer,Sales returns,Revenue,Actual,-27696.18
+2025-05-01,Consumer,Materials,Cost of sales,Actual,-327120.32
+2025-05-01,Consumer,Direct labor,Cost of sales,Actual,-176141.71
+2025-05-01,Consumer,Salaries & wages,Operating expense,Actual,-125371.36
+2025-05-01,Consumer,Marketing,Operating expense,Actual,-53730.58
+2025-05-01,Consumer,Rent & facilities,Operating expense,Actual,-31500.00
+2025-05-01,Consumer,Software & IT,Operating expense,Actual,-17910.19
+2025-05-01,Consumer,Travel,Operating expense,Actual,-10324.55
+2025-05-01,Consumer,Depreciation,Depreciation,Actual,-22500.00
+2025-05-01,Consumer,Interest expense,Interest,Actual,-5400.00
+2025-05-01,Consumer,Income tax,Tax,Actual,-30122.64
+2025-05-01,Healthcare,Product revenue,Revenue,Actual,668722.31
+2025-05-01,Healthcare,Service revenue,Revenue,Actual,118009.82
+2025-05-01,Healthcare,Sales returns,Revenue,Actual,-7867.32
+2025-05-01,Healthcare,Materials,Cost of sales,Actual,-262419.66
+2025-05-01,Healthcare,Direct labor,Cost of sales,Actual,-141302.90
+2025-05-01,Healthcare,Salaries & wages,Operating expense,Actual,-109041.07
+2025-05-01,Healthcare,Marketing,Operating expense,Actual,-31154.59
+2025-05-01,Healthcare,Rent & facilities,Operating expense,Actual,-26250.00
+2025-05-01,Healthcare,Software & IT,Operating expense,Actual,-15577.30
+2025-05-01,Healthcare,Travel,Operating expense,Actual,-6348.07
+2025-05-01,Healthcare,Depreciation,Depreciation,Actual,-18750.00
+2025-05-01,Healthcare,Interest expense,Interest,Actual,-4500.00
+2025-05-01,Healthcare,Income tax,Tax,Actual,-39245.09
+2025-05-01,Services,Product revenue,Revenue,Actual,170447.55
+2025-05-01,Services,Service revenue,Revenue,Actual,397710.95
+2025-05-01,Services,Sales returns,Revenue,Actual,-2840.79
+2025-05-01,Services,Materials,Cost of sales,Actual,-67655.33
+2025-05-01,Services,Direct labor,Cost of sales,Actual,-270621.34
+2025-05-01,Services,Salaries & wages,Operating expense,Actual,-79144.48
+2025-05-01,Services,Marketing,Operating expense,Actual,-16959.53
+2025-05-01,Services,Rent & facilities,Operating expense,Actual,-19250.00
+2025-05-01,Services,Software & IT,Operating expense,Actual,-11306.35
+2025-05-01,Services,Travel,Operating expense,Actual,-5562.40
+2025-05-01,Services,Depreciation,Depreciation,Actual,-13750.00
+2025-05-01,Services,Interest expense,Interest,Actual,-3300.00
+2025-05-01,Services,Income tax,Tax,Actual,-18664.39
+2025-05-01,Online,Product revenue,Revenue,Actual,371418.43
+2025-05-01,Online,Service revenue,Revenue,Actual,65544.43
+2025-05-01,Online,Sales returns,Revenue,Actual,-17478.51
+2025-05-01,Online,Materials,Cost of sales,Actual,-147902.02
+2025-05-01,Online,Direct labor,Cost of sales,Actual,-79639.55
+2025-05-01,Online,Salaries & wages,Operating expense,Actual,-58727.81
+2025-05-01,Online,Marketing,Operating expense,Actual,-37753.59
+2025-05-01,Online,Rent & facilities,Operating expense,Actual,-14000.00
+2025-05-01,Online,Software & IT,Operating expense,Actual,-8389.69
+2025-05-01,Online,Travel,Operating expense,Actual,-3457.57
+2025-05-01,Online,Depreciation,Depreciation,Actual,-10000.00
+2025-05-01,Online,Interest expense,Interest,Actual,-2400.00
+2025-05-01,Online,Income tax,Tax,Actual,-13731.39
+2025-06-01,Industrial,Product revenue,Revenue,Actual,961852.53
+2025-06-01,Industrial,Service revenue,Revenue,Actual,169738.68
+2025-06-01,Industrial,Sales returns,Revenue,Actual,-11315.91
+2025-06-01,Industrial,Materials,Cost of sales,Actual,-452625.10
+2025-06-01,Industrial,Direct labor,Cost of sales,Actual,-243721.21
+2025-06-01,Industrial,Salaries & wages,Operating expense,Actual,-156838.54
+2025-06-01,Industrial,Marketing,Operating expense,Actual,-44811.01
+2025-06-01,Industrial,Rent & facilities,Operating expense,Actual,-38500.00
+2025-06-01,Industrial,Software & IT,Operating expense,Actual,-22405.51
+2025-06-01,Industrial,Travel,Operating expense,Actual,-11813.17
+2025-06-01,Industrial,Depreciation,Depreciation,Actual,-27500.00
+2025-06-01,Industrial,Interest expense,Interest,Actual,-6600.00
+2025-06-01,Industrial,Income tax,Tax,Actual,-27710.58
+2025-06-01,Consumer,Product revenue,Revenue,Actual,789363.70
+2025-06-01,Consumer,Service revenue,Revenue,Actual,139299.48
+2025-06-01,Consumer,Sales returns,Revenue,Actual,-27859.90
+2025-06-01,Consumer,Materials,Cost of sales,Actual,-327801.63
+2025-06-01,Consumer,Direct labor,Cost of sales,Actual,-176508.57
+2025-06-01,Consumer,Salaries & wages,Operating expense,Actual,-126112.46
+2025-06-01,Consumer,Marketing,Operating expense,Actual,-54048.20
+2025-06-01,Consumer,Rent & facilities,Operating expense,Actual,-31500.00
+2025-06-01,Consumer,Software & IT,Operating expense,Actual,-18016.07
+2025-06-01,Consumer,Travel,Operating expense,Actual,-7446.05
+2025-06-01,Consumer,Depreciation,Depreciation,Actual,-22500.00
+2025-06-01,Consumer,Interest expense,Interest,Actual,-5400.00
+2025-06-01,Consumer,Income tax,Tax,Actual,-31552.87
+2025-06-01,Healthcare,Product revenue,Revenue,Actual,660782.72
+2025-06-01,Healthcare,Service revenue,Revenue,Actual,116608.72
+2025-06-01,Healthcare,Sales returns,Revenue,Actual,-7773.91
+2025-06-01,Healthcare,Materials,Cost of sales,Actual,-260725.11
+2025-06-01,Healthcare,Direct labor,Cost of sales,Actual,-140390.44
+2025-06-01,Healthcare,Salaries & wages,Operating expense,Actual,-107746.45
+2025-06-01,Healthcare,Marketing,Operating expense,Actual,-30784.70
+2025-06-01,Healthcare,Rent & facilities,Operating expense,Actual,-26250.00
+2025-06-01,Healthcare,Software & IT,Operating expense,Actual,-15392.35
+2025-06-01,Healthcare,Travel,Operating expense,Actual,-6982.73
+2025-06-01,Healthcare,Depreciation,Depreciation,Actual,-18750.00
+2025-06-01,Healthcare,Interest expense,Interest,Actual,-4500.00
+2025-06-01,Healthcare,Income tax,Tax,Actual,-37942.98
+2025-06-01,Services,Product revenue,Revenue,Actual,161144.91
+2025-06-01,Services,Service revenue,Revenue,Actual,376004.80
+2025-06-01,Services,Sales returns,Revenue,Actual,-2685.75
+2025-06-01,Services,Materials,Cost of sales,Actual,-64214.46
+2025-06-01,Services,Direct labor,Cost of sales,Actual,-256857.82
+2025-06-01,Services,Salaries & wages,Operating expense,Actual,-74824.95
+2025-06-01,Services,Marketing,Operating expense,Actual,-16033.92
+2025-06-01,Services,Rent & facilities,Operating expense,Actual,-19250.00
+2025-06-01,Services,Software & IT,Operating expense,Actual,-10689.28
+2025-06-01,Services,Travel,Operating expense,Actual,-5403.02
+2025-06-01,Services,Depreciation,Depreciation,Actual,-13750.00
+2025-06-01,Services,Interest expense,Interest,Actual,-3300.00
+2025-06-01,Services,Income tax,Tax,Actual,-16833.72
+2025-06-01,Online,Product revenue,Revenue,Actual,355062.43
+2025-06-01,Online,Service revenue,Revenue,Actual,62658.08
+2025-06-01,Online,Sales returns,Revenue,Actual,-16708.82
+2025-06-01,Online,Materials,Cost of sales,Actual,-141383.53
+2025-06-01,Online,Direct labor,Cost of sales,Actual,-76129.59
+2025-06-01,Online,Salaries & wages,Operating expense,Actual,-56141.64
+2025-06-01,Online,Marketing,Operating expense,Actual,-36091.05
+2025-06-01,Online,Rent & facilities,Operating expense,Actual,-14000.00
+2025-06-01,Online,Software & IT,Operating expense,Actual,-8020.23
+2025-06-01,Online,Travel,Operating expense,Actual,-4759.81
+2025-06-01,Online,Depreciation,Depreciation,Actual,-10000.00
+2025-06-01,Online,Interest expense,Interest,Actual,-2400.00
+2025-06-01,Online,Income tax,Tax,Actual,-12500.60
+2025-07-01,Industrial,Product revenue,Revenue,Actual,932075.01
+2025-07-01,Industrial,Service revenue,Revenue,Actual,164483.83
+2025-07-01,Industrial,Sales returns,Revenue,Actual,-10965.59
+2025-07-01,Industrial,Materials,Cost of sales,Actual,-436519.10
+2025-07-01,Industrial,Direct labor,Cost of sales,Actual,-235048.75
+2025-07-01,Industrial,Salaries & wages,Operating expense,Actual,-151983.05
+2025-07-01,Industrial,Marketing,Operating expense,Actual,-43423.73
+2025-07-01,Industrial,Rent & facilities,Operating expense,Actual,-38500.00
+2025-07-01,Industrial,Software & IT,Operating expense,Actual,-21711.86
+2025-07-01,Industrial,Travel,Operating expense,Actual,-11513.46
+2025-07-01,Industrial,Depreciation,Depreciation,Actual,-27500.00
+2025-07-01,Industrial,Interest expense,Interest,Actual,-6600.00
+2025-07-01,Industrial,Income tax,Tax,Actual,-27070.39
+2025-07-01,Consumer,Product revenue,Revenue,Actual,737753.50
+2025-07-01,Consumer,Service revenue,Revenue,Actual,130191.79
+2025-07-01,Consumer,Sales returns,Revenue,Actual,-26038.36
+2025-07-01,Consumer,Materials,Cost of sales,Actual,-305741.80
+2025-07-01,Consumer,Direct labor,Cost of sales,Actual,-164630.20
+2025-07-01,Consumer,Salaries & wages,Operating expense,Actual,-117866.97
+2025-07-01,Consumer,Marketing,Operating expense,Actual,-50514.42
+2025-07-01,Consumer,Rent & facilities,Operating expense,Actual,-31500.00
+2025-07-01,Consumer,Software & IT,Operating expense,Actual,-16838.14
+2025-07-01,Consumer,Travel,Operating expense,Actual,-7584.09
+2025-07-01,Consumer,Depreciation,Depreciation,Actual,-22500.00
+2025-07-01,Consumer,Interest expense,Interest,Actual,-5400.00
+2025-07-01,Consumer,Income tax,Tax,Actual,-28639.51
+2025-07-01,Healthcare,Product revenue,Revenue,Actual,612739.34
+2025-07-01,Healthcare,Service revenue,Revenue,Actual,108130.47
+2025-07-01,Healthcare,Sales returns,Revenue,Actual,-7208.70
+2025-07-01,Healthcare,Materials,Cost of sales,Actual,-241463.57
+2025-07-01,Healthcare,Direct labor,Cost of sales,Actual,-130018.84
+2025-07-01,Healthcare,Salaries & wages,Operating expense,Actual,-99912.56
+2025-07-01,Healthcare,Marketing,Operating expense,Actual,-28546.44
+2025-07-01,Healthcare,Rent & facilities,Operating expense,Actual,-26250.00
+2025-07-01,Healthcare,Software & IT,Operating expense,Actual,-14273.22
+2025-07-01,Healthcare,Travel,Operating expense,Actual,-6161.71
+2025-07-01,Healthcare,Depreciation,Depreciation,Actual,-18750.00
+2025-07-01,Healthcare,Interest expense,Interest,Actual,-4500.00
+2025-07-01,Healthcare,Income tax,Tax,Actual,-34508.35
+2025-07-01,Services,Product revenue,Revenue,Actual,157512.37
+2025-07-01,Services,Service revenue,Revenue,Actual,367528.87
+2025-07-01,Services,Sales returns,Revenue,Actual,-2625.21
+2025-07-01,Services,Materials,Cost of sales,Actual,-62523.73
+2025-07-01,Services,Direct labor,Cost of sales,Actual,-250094.91
+2025-07-01,Services,Salaries & wages,Operating expense,Actual,-73138.25
+2025-07-01,Services,Marketing,Operating expense,Actual,-15672.48
+2025-07-01,Services,Rent & facilities,Operating expense,Actual,-19250.00
+2025-07-01,Services,Software & IT,Operating expense,Actual,-10448.32
+2025-07-01,Services,Travel,Operating expense,Actual,-5189.09
+2025-07-01,Services,Depreciation,Depreciation,Actual,-13750.00
+2025-07-01,Services,Interest expense,Interest,Actual,-3300.00
+2025-07-01,Services,Income tax,Tax,Actual,-16571.82
+2025-07-01,Online,Product revenue,Revenue,Actual,340112.52
+2025-07-01,Online,Service revenue,Revenue,Actual,60019.86
+2025-07-01,Online,Sales returns,Revenue,Actual,-16005.30
+2025-07-01,Online,Materials,Cost of sales,Actual,-135217.26
+2025-07-01,Online,Direct labor,Cost of sales,Actual,-72809.29
+2025-07-01,Online,Salaries & wages,Operating expense,Actual,-53777.79
+2025-07-01,Online,Marketing,Operating expense,Actual,-34571.44
+2025-07-01,Online,Rent & facilities,Operating expense,Actual,-14000.00
+2025-07-01,Online,Software & IT,Operating expense,Actual,-7682.54
+2025-07-01,Online,Travel,Operating expense,Actual,-3997.06
+2025-07-01,Online,Depreciation,Depreciation,Actual,-10000.00
+2025-07-01,Online,Interest expense,Interest,Actual,-2400.00
+2025-07-01,Online,Income tax,Tax,Actual,-11921.21
+2025-08-01,Industrial,Product revenue,Revenue,Actual,897789.03
+2025-08-01,Industrial,Service revenue,Revenue,Actual,158433.36
+2025-08-01,Industrial,Sales returns,Revenue,Actual,-10562.22
+2025-08-01,Industrial,Materials,Cost of sales,Actual,-421279.05
+2025-08-01,Industrial,Direct labor,Cost of sales,Actual,-226842.57
+2025-08-01,Industrial,Salaries & wages,Operating expense,Actual,-146392.42
+2025-08-01,Industrial,Marketing,Operating expense,Actual,-41826.41
+2025-08-01,Industrial,Rent & facilities,Operating expense,Actual,-38500.00
+2025-08-01,Industrial,Software & IT,Operating expense,Actual,-20913.20
+2025-08-01,Industrial,Travel,Operating expense,Actual,-8471.98
+2025-08-01,Industrial,Depreciation,Depreciation,Actual,-27500.00
+2025-08-01,Industrial,Interest expense,Interest,Actual,-6600.00
+2025-08-01,Industrial,Income tax,Tax,Actual,-25760.29
+2025-08-01,Consumer,Product revenue,Revenue,Actual,778840.50
+2025-08-01,Consumer,Service revenue,Revenue,Actual,137442.44
+2025-08-01,Consumer,Sales returns,Revenue,Actual,-27488.49
+2025-08-01,Consumer,Materials,Cost of sales,Actual,-322967.76
+2025-08-01,Consumer,Direct labor,Cost of sales,Actual,-173905.72
+2025-08-01,Consumer,Salaries & wages,Operating expense,Actual,-124431.22
+2025-08-01,Consumer,Marketing,Operating expense,Actual,-53327.67
+2025-08-01,Consumer,Rent & facilities,Operating expense,Actual,-31500.00
+2025-08-01,Consumer,Software & IT,Operating expense,Actual,-17775.89
+2025-08-01,Consumer,Travel,Operating expense,Actual,-9407.13
+2025-08-01,Consumer,Depreciation,Depreciation,Actual,-22500.00
+2025-08-01,Consumer,Interest expense,Interest,Actual,-5400.00
+2025-08-01,Consumer,Income tax,Tax,Actual,-30618.98
+2025-08-01,Healthcare,Product revenue,Revenue,Actual,645697.30
+2025-08-01,Healthcare,Service revenue,Revenue,Actual,113946.58
+2025-08-01,Healthcare,Sales returns,Revenue,Actual,-7596.44
+2025-08-01,Healthcare,Materials,Cost of sales,Actual,-254071.35
+2025-08-01,Healthcare,Direct labor,Cost of sales,Actual,-136807.65
+2025-08-01,Healthcare,Salaries & wages,Operating expense,Actual,-105286.64
+2025-08-01,Healthcare,Marketing,Operating expense,Actual,-30081.90
+2025-08-01,Healthcare,Rent & facilities,Operating expense,Actual,-26250.00
+2025-08-01,Healthcare,Software & IT,Operating expense,Actual,-15040.95
+2025-08-01,Healthcare,Travel,Operating expense,Actual,-7276.52
+2025-08-01,Healthcare,Depreciation,Depreciation,Actual,-18750.00
+2025-08-01,Healthcare,Interest expense,Interest,Actual,-4500.00
+2025-08-01,Healthcare,Income tax,Tax,Actual,-36955.79
+2025-08-01,Services,Product revenue,Revenue,Actual,164832.62
+2025-08-01,Services,Service revenue,Revenue,Actual,384609.45
+2025-08-01,Services,Sales returns,Revenue,Actual,-2747.21
+2025-08-01,Services,Materials,Cost of sales,Actual,-65741.79
+2025-08-01,Services,Direct labor,Cost of sales,Actual,-262967.17
+2025-08-01,Services,Salaries & wages,Operating expense,Actual,-76537.28
+2025-08-01,Services,Marketing,Operating expense,Actual,-16400.85
+2025-08-01,Services,Rent & facilities,Operating expense,Actual,-19250.00
+2025-08-01,Services,Software & IT,Operating expense,Actual,-10933.90
+2025-08-01,Services,Travel,Operating expense,Actual,-4777.13
+2025-08-01,Services,Depreciation,Depreciation,Actual,-13750.00
+2025-08-01,Services,Interest expense,Interest,Actual,-3300.00
+2025-08-01,Services,Income tax,Tax,Actual,-17528.82
+2025-08-01,Online,Product revenue,Revenue,Actual,342897.75
+2025-08-01,Online,Service revenue,Revenue,Actual,60511.37
+2025-08-01,Online,Sales returns,Revenue,Actual,-16136.36
+2025-08-01,Online,Materials,Cost of sales,Actual,-135336.61
+2025-08-01,Online,Direct labor,Cost of sales,Actual,-72873.56
+2025-08-01,Online,Salaries & wages,Operating expense,Actual,-54218.19
+2025-08-01,Online,Marketing,Operating expense,Actual,-34854.55
+2025-08-01,Online,Rent & facilities,Operating expense,Actual,-14000.00
+2025-08-01,Online,Software & IT,Operating expense,Actual,-7745.46
+2025-08-01,Online,Travel,Operating expense,Actual,-3960.52
+2025-08-01,Online,Depreciation,Depreciation,Actual,-10000.00
+2025-08-01,Online,Interest expense,Interest,Actual,-2400.00
+2025-08-01,Online,Income tax,Tax,Actual,-12452.13
+2025-09-01,Industrial,Product revenue,Revenue,Actual,998362.71
+2025-09-01,Industrial,Service revenue,Revenue,Actual,176181.65
+2025-09-01,Industrial,Sales returns,Revenue,Actual,-11745.44
+2025-09-01,Industrial,Materials,Cost of sales,Actual,-469363.72
+2025-09-01,Industrial,Direct labor,Cost of sales,Actual,-252734.31
+2025-09-01,Industrial,Salaries & wages,Operating expense,Actual,-162791.85
+2025-09-01,Industrial,Marketing,Operating expense,Actual,-46511.96
+2025-09-01,Industrial,Rent & facilities,Operating expense,Actual,-38500.00
+2025-09-01,Industrial,Software & IT,Operating expense,Actual,-23255.98
+2025-09-01,Industrial,Travel,Operating expense,Actual,-11093.43
+2025-09-01,Industrial,Depreciation,Depreciation,Actual,-27500.00
+2025-09-01,Industrial,Interest expense,Interest,Actual,-6600.00
+2025-09-01,Industrial,Income tax,Tax,Actual,-29867.44
+2025-09-01,Consumer,Product revenue,Revenue,Actual,810562.09
+2025-09-01,Consumer,Service revenue,Revenue,Actual,143040.37
+2025-09-01,Consumer,Sales returns,Revenue,Actual,-28608.07
+2025-09-01,Consumer,Materials,Cost of sales,Actual,-337619.63
+2025-09-01,Consumer,Direct labor,Cost of sales,Actual,-181795.18
+2025-09-01,Consumer,Salaries & wages,Operating expense,Actual,-129499.21
+2025-09-01,Consumer,Marketing,Operating expense,Actual,-55499.66
+2025-09-01,Consumer,Rent & facilities,Operating expense,Actual,-31500.00
+2025-09-01,Consumer,Software & IT,Operating expense,Actual,-18499.89
+2025-09-01,Consumer,Travel,Operating expense,Actual,-9398.34
+2025-09-01,Consumer,Depreciation,Depreciation,Actual,-22500.00
+2025-09-01,Consumer,Interest expense,Interest,Actual,-5400.00
+2025-09-01,Consumer,Income tax,Tax,Actual,-31987.79
+2025-09-01,Healthcare,Product revenue,Revenue,Actual,679027.44
+2025-09-01,Healthcare,Service revenue,Revenue,Actual,119828.37
+2025-09-01,Healthcare,Sales returns,Revenue,Actual,-7988.56
+2025-09-01,Healthcare,Materials,Cost of sales,Actual,-267038.70
+2025-09-01,Healthcare,Direct labor,Cost of sales,Actual,-143790.07
+2025-09-01,Healthcare,Salaries & wages,Operating expense,Actual,-110721.42
+2025-09-01,Healthcare,Marketing,Operating expense,Actual,-31634.69
+2025-09-01,Healthcare,Rent & facilities,Operating expense,Actual,-26250.00
+2025-09-01,Healthcare,Software & IT,Operating expense,Actual,-15817.35
+2025-09-01,Healthcare,Travel,Operating expense,Actual,-8247.19
+2025-09-01,Healthcare,Depreciation,Depreciation,Actual,-18750.00
+2025-09-01,Healthcare,Interest expense,Interest,Actual,-4500.00
+2025-09-01,Healthcare,Income tax,Tax,Actual,-39388.28
+2025-09-01,Services,Product revenue,Revenue,Actual,174709.55
+2025-09-01,Services,Service revenue,Revenue,Actual,407655.61
+2025-09-01,Services,Sales returns,Revenue,Actual,-2911.83
+2025-09-01,Services,Materials,Cost of sales,Actual,-69319.43
+2025-09-01,Services,Direct labor,Cost of sales,Actual,-277277.71
+2025-09-01,Services,Salaries & wages,Operating expense,Actual,-81123.47
+2025-09-01,Services,Marketing,Operating expense,Actual,-17383.60
+2025-09-01,Services,Rent & facilities,Operating expense,Actual,-19250.00
+2025-09-01,Services,Software & IT,Operating expense,Actual,-11589.07
+2025-09-01,Services,Travel,Operating expense,Actual,-5009.36
+2025-09-01,Services,Depreciation,Depreciation,Actual,-13750.00
+2025-09-01,Services,Interest expense,Interest,Actual,-3300.00
+2025-09-01,Services,Income tax,Tax,Actual,-19548.17
+2025-09-01,Online,Product revenue,Revenue,Actual,372506.31
+2025-09-01,Online,Service revenue,Revenue,Actual,65736.41
+2025-09-01,Online,Sales returns,Revenue,Actual,-17529.71
+2025-09-01,Online,Materials,Cost of sales,Actual,-147074.87
+2025-09-01,Online,Direct labor,Cost of sales,Actual,-79194.16
+2025-09-01,Online,Salaries & wages,Operating expense,Actual,-58899.82
+2025-09-01,Online,Marketing,Operating expense,Actual,-37864.17
+2025-09-01,Online,Rent & facilities,Operating expense,Actual,-14000.00
+2025-09-01,Online,Software & IT,Operating expense,Actual,-8414.26
+2025-09-01,Online,Travel,Operating expense,Actual,-4105.18
+2025-09-01,Online,Depreciation,Depreciation,Actual,-10000.00
+2025-09-01,Online,Interest expense,Interest,Actual,-2400.00
+2025-09-01,Online,Income tax,Tax,Actual,-14102.53
+2025-10-01,Industrial,Product revenue,Revenue,Actual,1012788.50
+2025-10-01,Industrial,Service revenue,Revenue,Actual,178727.38
+2025-10-01,Industrial,Sales returns,Revenue,Actual,-11915.16
+2025-10-01,Industrial,Materials,Cost of sales,Actual,-474204.36
+2025-10-01,Industrial,Direct labor,Cost of sales,Actual,-255340.81
+2025-10-01,Industrial,Salaries & wages,Operating expense,Actual,-165144.10
+2025-10-01,Industrial,Marketing,Operating expense,Actual,-47184.03
+2025-10-01,Industrial,Rent & facilities,Operating expense,Actual,-38500.00
+2025-10-01,Industrial,Software & IT,Operating expense,Actual,-23592.01
+2025-10-01,Industrial,Travel,Operating expense,Actual,-10921.27
+2025-10-01,Industrial,Depreciation,Depreciation,Actual,-27500.00
+2025-10-01,Industrial,Interest expense,Interest,Actual,-6600.00
+2025-10-01,Industrial,Income tax,Tax,Actual,-31347.40
+2025-10-01,Consumer,Product revenue,Revenue,Actual,850031.09
+2025-10-01,Consumer,Service revenue,Revenue,Actual,150005.49
+2025-10-01,Consumer,Sales returns,Revenue,Actual,-30001.10
+2025-10-01,Consumer,Materials,Cost of sales,Actual,-352544.95
+2025-10-01,Consumer,Direct labor,Cost of sales,Actual,-189831.90
+2025-10-01,Consumer,Salaries & wages,Operating expense,Actual,-135804.97
+2025-10-01,Consumer,Marketing,Operating expense,Actual,-58202.13
+2025-10-01,Consumer,Rent & facilities,Operating expense,Actual,-31500.00
+2025-10-01,Consumer,Software & IT,Operating expense,Actual,-19400.71
+2025-10-01,Consumer,Travel,Operating expense,Actual,-11075.18
+2025-10-01,Consumer,Depreciation,Depreciation,Actual,-22500.00
+2025-10-01,Consumer,Interest expense,Interest,Actual,-5400.00
+2025-10-01,Consumer,Income tax,Tax,Actual,-34506.15
+2025-10-01,Healthcare,Product revenue,Revenue,Actual,664815.65
+2025-10-01,Healthcare,Service revenue,Revenue,Actual,117320.41
+2025-10-01,Healthcare,Sales returns,Revenue,Actual,-7821.36
+2025-10-01,Healthcare,Materials,Cost of sales,Actual,-262127.79
+2025-10-01,Healthcare,Direct labor,Cost of sales,Actual,-141145.73
+2025-10-01,Healthcare,Salaries & wages,Operating expense,Actual,-108404.06
+2025-10-01,Healthcare,Marketing,Operating expense,Actual,-30972.59
+2025-10-01,Healthcare,Rent & facilities,Operating expense,Actual,-26250.00
+2025-10-01,Healthcare,Software & IT,Operating expense,Actual,-15486.29
+2025-10-01,Healthcare,Travel,Operating expense,Actual,-7633.87
+2025-10-01,Healthcare,Depreciation,Depreciation,Actual,-18750.00
+2025-10-01,Healthcare,Interest expense,Interest,Actual,-4500.00
+2025-10-01,Healthcare,Income tax,Tax,Actual,-38170.65
+2025-10-01,Services,Product revenue,Revenue,Actual,170651.61
+2025-10-01,Services,Service revenue,Revenue,Actual,398187.08
+2025-10-01,Services,Sales returns,Revenue,Actual,-2844.19
+2025-10-01,Services,Materials,Cost of sales,Actual,-68111.25
+2025-10-01,Services,Direct labor,Cost of sales,Actual,-272445.01
+2025-10-01,Services,Salaries & wages,Operating expense,Actual,-79239.23
+2025-10-01,Services,Marketing,Operating expense,Actual,-16979.83
+2025-10-01,Services,Rent & facilities,Operating expense,Actual,-19250.00
+2025-10-01,Services,Software & IT,Operating expense,Actual,-11319.89
+2025-10-01,Services,Travel,Operating expense,Actual,-4712.56
+2025-10-01,Services,Depreciation,Depreciation,Actual,-13750.00
+2025-10-01,Services,Interest expense,Interest,Actual,-3300.00
+2025-10-01,Services,Income tax,Tax,Actual,-18452.81
+2025-10-01,Online,Product revenue,Revenue,Actual,370475.85
+2025-10-01,Online,Service revenue,Revenue,Actual,65378.09
+2025-10-01,Online,Sales returns,Revenue,Actual,-17434.16
+2025-10-01,Online,Materials,Cost of sales,Actual,-147488.70
+2025-10-01,Online,Direct labor,Cost of sales,Actual,-79416.99
+2025-10-01,Online,Salaries & wages,Operating expense,Actual,-58578.77
+2025-10-01,Online,Marketing,Operating expense,Actual,-37657.78
+2025-10-01,Online,Rent & facilities,Operating expense,Actual,-14000.00
+2025-10-01,Online,Software & IT,Operating expense,Actual,-8368.40
+2025-10-01,Online,Travel,Operating expense,Actual,-5007.28
+2025-10-01,Online,Depreciation,Depreciation,Actual,-10000.00
+2025-10-01,Online,Interest expense,Interest,Actual,-2400.00
+2025-10-01,Online,Income tax,Tax,Actual,-13320.45
+2025-11-01,Industrial,Product revenue,Revenue,Actual,1029437.13
+2025-11-01,Industrial,Service revenue,Revenue,Actual,181665.38
+2025-11-01,Industrial,Sales returns,Revenue,Actual,-12111.03
+2025-11-01,Industrial,Materials,Cost of sales,Actual,-459889.55
+2025-11-01,Industrial,Direct labor,Cost of sales,Actual,-247632.83
+2025-11-01,Industrial,Salaries & wages,Operating expense,Actual,-167858.81
+2025-11-01,Industrial,Marketing,Operating expense,Actual,-47959.66
+2025-11-01,Industrial,Rent & facilities,Operating expense,Actual,-38500.00
+2025-11-01,Industrial,Software & IT,Operating expense,Actual,-23979.83
+2025-11-01,Industrial,Travel,Operating expense,Actual,-13661.89
+2025-11-01,Industrial,Depreciation,Depreciation,Actual,-27500.00
+2025-11-01,Industrial,Interest expense,Interest,Actual,-6600.00
+2025-11-01,Industrial,Income tax,Tax,Actual,-39698.14
+2025-11-01,Consumer,Product revenue,Revenue,Actual,861401.14
+2025-11-01,Consumer,Service revenue,Revenue,Actual,152011.97
+2025-11-01,Consumer,Sales returns,Revenue,Actual,-30402.39
+2025-11-01,Consumer,Materials,Cost of sales,Actual,-372363.51
+2025-11-01,Consumer,Direct labor,Cost of sales,Actual,-200503.43
+2025-11-01,Consumer,Salaries & wages,Operating expense,Actual,-137621.50
+2025-11-01,Consumer,Marketing,Operating expense,Actual,-58980.64
+2025-11-01,Consumer,Rent & facilities,Operating expense,Actual,-31500.00
+2025-11-01,Consumer,Software & IT,Operating expense,Actual,-19660.21
+2025-11-01,Consumer,Travel,Operating expense,Actual,-8317.57
+2025-11-01,Consumer,Depreciation,Depreciation,Actual,-22500.00
+2025-11-01,Consumer,Interest expense,Interest,Actual,-5400.00
+2025-11-01,Consumer,Income tax,Tax,Actual,-30279.32
+2025-11-01,Healthcare,Product revenue,Revenue,Actual,724536.69
+2025-11-01,Healthcare,Service revenue,Revenue,Actual,127859.42
+2025-11-01,Healthcare,Sales returns,Revenue,Actual,-8523.96
+2025-11-01,Healthcare,Materials,Cost of sales,Actual,-268134.43
+2025-11-01,Healthcare,Direct labor,Cost of sales,Actual,-144380.08
+2025-11-01,Healthcare,Salaries & wages,Operating expense,Actual,-118142.10
+2025-11-01,Healthcare,Marketing,Operating expense,Actual,-33754.89
+2025-11-01,Healthcare,Rent & facilities,Operating expense,Actual,-26250.00
+2025-11-01,Healthcare,Software & IT,Operating expense,Actual,-16877.44
+2025-11-01,Healthcare,Travel,Operating expense,Actual,-8931.51
+2025-11-01,Healthcare,Depreciation,Depreciation,Actual,-18750.00
+2025-11-01,Healthcare,Interest expense,Interest,Actual,-4500.00
+2025-11-01,Healthcare,Income tax,Tax,Actual,-48996.41
+2025-11-01,Services,Product revenue,Revenue,Actual,183702.46
+2025-11-01,Services,Service revenue,Revenue,Actual,428639.08
+2025-11-01,Services,Sales returns,Revenue,Actual,-3061.71
+2025-11-01,Services,Materials,Cost of sales,Actual,-70884.51
+2025-11-01,Services,Direct labor,Cost of sales,Actual,-283538.02
+2025-11-01,Services,Salaries & wages,Operating expense,Actual,-85299.18
+2025-11-01,Services,Marketing,Operating expense,Actual,-18278.40
+2025-11-01,Services,Rent & facilities,Operating expense,Actual,-19250.00
+2025-11-01,Services,Software & IT,Operating expense,Actual,-12185.60
+2025-11-01,Services,Travel,Operating expense,Actual,-6484.72
+2025-11-01,Services,Depreciation,Depreciation,Actual,-13750.00
+2025-11-01,Services,Interest expense,Interest,Actual,-3300.00
+2025-11-01,Services,Income tax,Tax,Actual,-23114.26
+2025-11-01,Online,Product revenue,Revenue,Actual,435162.77
+2025-11-01,Online,Service revenue,Revenue,Actual,76793.43
+2025-11-01,Online,Sales returns,Revenue,Actual,-20478.25
+2025-11-01,Online,Materials,Cost of sales,Actual,-179936.55
+2025-11-01,Online,Direct labor,Cost of sales,Actual,-96888.91
+2025-11-01,Online,Salaries & wages,Operating expense,Actual,-68806.91
+2025-11-01,Online,Marketing,Operating expense,Actual,-44233.02
+2025-11-01,Online,Rent & facilities,Operating expense,Actual,-14000.00
+2025-11-01,Online,Software & IT,Operating expense,Actual,-9829.56
+2025-11-01,Online,Travel,Operating expense,Actual,-5702.60
+2025-11-01,Online,Depreciation,Depreciation,Actual,-10000.00
+2025-11-01,Online,Interest expense,Interest,Actual,-2400.00
+2025-11-01,Online,Income tax,Tax,Actual,-14323.29
+2025-12-01,Industrial,Product revenue,Revenue,Actual,1058683.99
+2025-12-01,Industrial,Service revenue,Revenue,Actual,186826.59
+2025-12-01,Industrial,Sales returns,Revenue,Actual,-12455.11
+2025-12-01,Industrial,Materials,Cost of sales,Actual,-472662.43
+2025-12-01,Industrial,Direct labor,Cost of sales,Actual,-254510.54
+2025-12-01,Industrial,Salaries & wages,Operating expense,Actual,-172627.77
+2025-12-01,Industrial,Marketing,Operating expense,Actual,-49322.22
+2025-12-01,Industrial,Rent & facilities,Operating expense,Actual,-38500.00
+2025-12-01,Industrial,Software & IT,Operating expense,Actual,-24661.11
+2025-12-01,Industrial,Travel,Operating expense,Actual,-13225.10
+2025-12-01,Industrial,Depreciation,Depreciation,Actual,-27500.00
+2025-12-01,Industrial,Interest expense,Interest,Actual,-6600.00
+2025-12-01,Industrial,Income tax,Tax,Actual,-41627.11
+2025-12-01,Consumer,Product revenue,Revenue,Actual,880650.93
+2025-12-01,Consumer,Service revenue,Revenue,Actual,155408.99
+2025-12-01,Consumer,Sales returns,Revenue,Actual,-31081.80
+2025-12-01,Consumer,Materials,Cost of sales,Actual,-383746.12
+2025-12-01,Consumer,Direct labor,Cost of sales,Actual,-206632.52
+2025-12-01,Consumer,Salaries & wages,Operating expense,Actual,-140696.94
+2025-12-01,Consumer,Marketing,Operating expense,Actual,-60298.69
+2025-12-01,Consumer,Rent & facilities,Operating expense,Actual,-31500.00
+2025-12-01,Consumer,Software & IT,Operating expense,Actual,-20099.56
+2025-12-01,Consumer,Travel,Operating expense,Actual,-11990.72
+2025-12-01,Consumer,Depreciation,Depreciation,Actual,-22500.00
+2025-12-01,Consumer,Interest expense,Interest,Actual,-5400.00
+2025-12-01,Consumer,Income tax,Tax,Actual,-29307.26
+2025-12-01,Healthcare,Product revenue,Revenue,Actual,776299.05
+2025-12-01,Healthcare,Service revenue,Revenue,Actual,136993.95
+2025-12-01,Healthcare,Sales returns,Revenue,Actual,-9132.93
+2025-12-01,Healthcare,Materials,Cost of sales,Actual,-287747.53
+2025-12-01,Healthcare,Direct labor,Cost of sales,Actual,-154940.98
+2025-12-01,Healthcare,Salaries & wages,Operating expense,Actual,-126582.41
+2025-12-01,Healthcare,Marketing,Operating expense,Actual,-36166.40
+2025-12-01,Healthcare,Rent & facilities,Operating expense,Actual,-26250.00
+2025-12-01,Healthcare,Software & IT,Operating expense,Actual,-18083.20
+2025-12-01,Healthcare,Travel,Operating expense,Actual,-9840.49
+2025-12-01,Healthcare,Depreciation,Depreciation,Actual,-18750.00
+2025-12-01,Healthcare,Interest expense,Interest,Actual,-4500.00
+2025-12-01,Healthcare,Income tax,Tax,Actual,-53111.77
+2025-12-01,Services,Product revenue,Revenue,Actual,183289.86
+2025-12-01,Services,Service revenue,Revenue,Actual,427676.33
+2025-12-01,Services,Sales returns,Revenue,Actual,-3054.83
+2025-12-01,Services,Materials,Cost of sales,Actual,-70607.88
+2025-12-01,Services,Direct labor,Cost of sales,Actual,-282431.52
+2025-12-01,Services,Salaries & wages,Operating expense,Actual,-85107.59
+2025-12-01,Services,Marketing,Operating expense,Actual,-18237.34
+2025-12-01,Services,Rent & facilities,Operating expense,Actual,-19250.00
+2025-12-01,Services,Software & IT,Operating expense,Actual,-12158.23
+2025-12-01,Services,Travel,Operating expense,Actual,-7019.12
+2025-12-01,Services,Depreciation,Depreciation,Actual,-13750.00
+2025-12-01,Services,Interest expense,Interest,Actual,-3300.00
+2025-12-01,Services,Income tax,Tax,Actual,-23051.92
+2025-12-01,Online,Product revenue,Revenue,Actual,444033.39
+2025-12-01,Online,Service revenue,Revenue,Actual,78358.83
+2025-12-01,Online,Sales returns,Revenue,Actual,-20895.69
+2025-12-01,Online,Materials,Cost of sales,Actual,-184191.51
+2025-12-01,Online,Direct labor,Cost of sales,Actual,-99180.04
+2025-12-01,Online,Salaries & wages,Operating expense,Actual,-70209.52
+2025-12-01,Online,Marketing,Operating expense,Actual,-45134.69
+2025-12-01,Online,Rent & facilities,Operating expense,Actual,-14000.00
+2025-12-01,Online,Software & IT,Operating expense,Actual,-10029.93
+2025-12-01,Online,Travel,Operating expense,Actual,-5494.18
+2025-12-01,Online,Depreciation,Depreciation,Actual,-10000.00
+2025-12-01,Online,Interest expense,Interest,Actual,-2400.00
+2025-12-01,Online,Income tax,Tax,Actual,-14605.60
+2026-01-01,Industrial,Product revenue,Revenue,Actual,926778.23
+2026-01-01,Industrial,Service revenue,Revenue,Actual,163549.10
+2026-01-01,Industrial,Sales returns,Revenue,Actual,-10903.27
+2026-01-01,Industrial,Materials,Cost of sales,Actual,-412858.02
+2026-01-01,Industrial,Direct labor,Cost of sales,Actual,-222308.16
+2026-01-01,Industrial,Salaries & wages,Operating expense,Actual,-151119.37
+2026-01-01,Industrial,Marketing,Operating expense,Actual,-43176.96
+2026-01-01,Industrial,Rent & facilities,Operating expense,Actual,-38500.00
+2026-01-01,Industrial,Software & IT,Operating expense,Actual,-21588.48
+2026-01-01,Industrial,Travel,Operating expense,Actual,-12871.30
+2026-01-01,Industrial,Depreciation,Depreciation,Actual,-27500.00
+2026-01-01,Industrial,Interest expense,Interest,Actual,-6600.00
+2026-01-01,Industrial,Income tax,Tax,Actual,-34296.42
+2026-01-01,Consumer,Product revenue,Revenue,Actual,751480.30
+2026-01-01,Consumer,Service revenue,Revenue,Actual,132614.17
+2026-01-01,Consumer,Sales returns,Revenue,Actual,-26522.83
+2026-01-01,Consumer,Materials,Cost of sales,Actual,-325899.00
+2026-01-01,Consumer,Direct labor,Cost of sales,Actual,-175484.08
+2026-01-01,Consumer,Salaries & wages,Operating expense,Actual,-120060.03
+2026-01-01,Consumer,Marketing,Operating expense,Actual,-51454.30
+2026-01-01,Consumer,Rent & facilities,Operating expense,Actual,-31500.00
+2026-01-01,Consumer,Software & IT,Operating expense,Actual,-17151.43
+2026-01-01,Consumer,Travel,Operating expense,Actual,-8770.17
+2026-01-01,Consumer,Depreciation,Depreciation,Actual,-22500.00
+2026-01-01,Consumer,Interest expense,Interest,Actual,-5400.00
+2026-01-01,Consumer,Income tax,Tax,Actual,-23844.63
+2026-01-01,Healthcare,Product revenue,Revenue,Actual,643355.90
+2026-01-01,Healthcare,Service revenue,Revenue,Actual,113533.39
+2026-01-01,Healthcare,Sales returns,Revenue,Actual,-7568.89
+2026-01-01,Healthcare,Materials,Cost of sales,Actual,-238069.81
+2026-01-01,Healthcare,Direct labor,Cost of sales,Actual,-128191.44
+2026-01-01,Healthcare,Salaries & wages,Operating expense,Actual,-104904.86
+2026-01-01,Healthcare,Marketing,Operating expense,Actual,-29972.82
+2026-01-01,Healthcare,Rent & facilities,Operating expense,Actual,-26250.00
+2026-01-01,Healthcare,Software & IT,Operating expense,Actual,-14986.41
+2026-01-01,Healthcare,Travel,Operating expense,Actual,-8009.70
+2026-01-01,Healthcare,Depreciation,Depreciation,Actual,-18750.00
+2026-01-01,Healthcare,Interest expense,Interest,Actual,-4500.00
+2026-01-01,Healthcare,Income tax,Tax,Actual,-42164.49
+2026-01-01,Services,Product revenue,Revenue,Actual,158771.91
+2026-01-01,Services,Service revenue,Revenue,Actual,370467.79
+2026-01-01,Services,Sales returns,Revenue,Actual,-2646.20
+2026-01-01,Services,Materials,Cost of sales,Actual,-61326.54
+2026-01-01,Services,Direct labor,Cost of sales,Actual,-245306.17
+2026-01-01,Services,Salaries & wages,Operating expense,Actual,-73723.09
+2026-01-01,Services,Marketing,Operating expense,Actual,-15797.80
+2026-01-01,Services,Rent & facilities,Operating expense,Actual,-19250.00
+2026-01-01,Services,Software & IT,Operating expense,Actual,-10531.87
+2026-01-01,Services,Travel,Operating expense,Actual,-5668.78
+2026-01-01,Services,Depreciation,Depreciation,Actual,-13750.00
+2026-01-01,Services,Interest expense,Interest,Actual,-3300.00
+2026-01-01,Services,Income tax,Tax,Actual,-18705.42
+2026-01-01,Online,Product revenue,Revenue,Actual,367703.36
+2026-01-01,Online,Service revenue,Revenue,Actual,64888.83
+2026-01-01,Online,Sales returns,Revenue,Actual,-17303.69
+2026-01-01,Online,Materials,Cost of sales,Actual,-152779.76
+2026-01-01,Online,Direct labor,Cost of sales,Actual,-82266.03
+2026-01-01,Online,Salaries & wages,Operating expense,Actual,-58140.39
+2026-01-01,Online,Marketing,Operating expense,Actual,-37375.96
+2026-01-01,Online,Rent & facilities,Operating expense,Actual,-14000.00
+2026-01-01,Online,Software & IT,Operating expense,Actual,-8305.77
+2026-01-01,Online,Travel,Operating expense,Actual,-4674.96
+2026-01-01,Online,Depreciation,Depreciation,Actual,-10000.00
+2026-01-01,Online,Interest expense,Interest,Actual,-2400.00
+2026-01-01,Online,Income tax,Tax,Actual,-10882.95
+2026-02-01,Industrial,Product revenue,Revenue,Actual,938135.75
+2026-02-01,Industrial,Service revenue,Revenue,Actual,165553.37
+2026-02-01,Industrial,Sales returns,Revenue,Actual,-11036.89
+2026-02-01,Industrial,Materials,Cost of sales,Actual,-443616.12
+2026-02-01,Industrial,Direct labor,Cost of sales,Actual,-238870.22
+2026-02-01,Industrial,Salaries & wages,Operating expense,Actual,-152971.31
+2026-02-01,Industrial,Marketing,Operating expense,Actual,-43706.09
+2026-02-01,Industrial,Rent & facilities,Operating expense,Actual,-38500.00
+2026-02-01,Industrial,Software & IT,Operating expense,Actual,-21853.04
+2026-02-01,Industrial,Travel,Operating expense,Actual,-9316.24
+2026-02-01,Industrial,Depreciation,Depreciation,Actual,-27500.00
+2026-02-01,Industrial,Interest expense,Interest,Actual,-6600.00
+2026-02-01,Industrial,Income tax,Tax,Actual,-26332.61
+2026-02-01,Consumer,Product revenue,Revenue,Actual,768789.39
+2026-02-01,Consumer,Service revenue,Revenue,Actual,135668.72
+2026-02-01,Consumer,Sales returns,Revenue,Actual,-27133.74
+2026-02-01,Consumer,Materials,Cost of sales,Actual,-352332.96
+2026-02-01,Consumer,Direct labor,Cost of sales,Actual,-189717.75
+2026-02-01,Consumer,Salaries & wages,Operating expense,Actual,-122825.41
+2026-02-01,Consumer,Marketing,Operating expense,Actual,-52639.46
+2026-02-01,Consumer,Rent & facilities,Operating expense,Actual,-31500.00
+2026-02-01,Consumer,Software & IT,Operating expense,Actual,-17546.49
+2026-02-01,Consumer,Travel,Operating expense,Actual,-8639.16
+2026-02-01,Consumer,Depreciation,Depreciation,Actual,-22500.00
+2026-02-01,Consumer,Interest expense,Interest,Actual,-5400.00
+2026-02-01,Consumer,Income tax,Tax,Actual,-17813.55
+2026-02-01,Healthcare,Product revenue,Revenue,Actual,652671.66
+2026-02-01,Healthcare,Service revenue,Revenue,Actual,115177.35
+2026-02-01,Healthcare,Sales returns,Revenue,Actual,-7678.49
+2026-02-01,Healthcare,Materials,Cost of sales,Actual,-260111.65
+2026-02-01,Healthcare,Direct labor,Cost of sales,Actual,-140060.12
+2026-02-01,Healthcare,Salaries & wages,Operating expense,Actual,-106423.87
+2026-02-01,Healthcare,Marketing,Operating expense,Actual,-30406.82
+2026-02-01,Healthcare,Rent & facilities,Operating expense,Actual,-26250.00
+2026-02-01,Healthcare,Software & IT,Operating expense,Actual,-15203.41
+2026-02-01,Healthcare,Travel,Operating expense,Actual,-8309.03
+2026-02-01,Healthcare,Depreciation,Depreciation,Actual,-18750.00
+2026-02-01,Healthcare,Interest expense,Interest,Actual,-4500.00
+2026-02-01,Healthcare,Income tax,Tax,Actual,-36037.35
+2026-02-01,Services,Product revenue,Revenue,Actual,161356.11
+2026-02-01,Services,Service revenue,Revenue,Actual,376497.60
+2026-02-01,Services,Sales returns,Revenue,Actual,-2689.27
+2026-02-01,Services,Materials,Cost of sales,Actual,-65929.68
+2026-02-01,Services,Direct labor,Cost of sales,Actual,-263718.71
+2026-02-01,Services,Salaries & wages,Operating expense,Actual,-74923.02
+2026-02-01,Services,Marketing,Operating expense,Actual,-16054.93
+2026-02-01,Services,Rent & facilities,Operating expense,Actual,-19250.00
+2026-02-01,Services,Software & IT,Operating expense,Actual,-10703.29
+2026-02-01,Services,Travel,Operating expense,Actual,-6382.53
+2026-02-01,Services,Depreciation,Depreciation,Actual,-13750.00
+2026-02-01,Services,Interest expense,Interest,Actual,-3300.00
+2026-02-01,Services,Income tax,Tax,Actual,-14676.55
+2026-02-01,Online,Product revenue,Revenue,Actual,375859.23
+2026-02-01,Online,Service revenue,Revenue,Actual,66328.10
+2026-02-01,Online,Sales returns,Revenue,Actual,-17687.49
+2026-02-01,Online,Materials,Cost of sales,Actual,-165281.73
+2026-02-01,Online,Direct labor,Cost of sales,Actual,-88997.85
+2026-02-01,Online,Salaries & wages,Operating expense,Actual,-59429.98
+2026-02-01,Online,Marketing,Operating expense,Actual,-38204.99
+2026-02-01,Online,Rent & facilities,Operating expense,Actual,-14000.00
+2026-02-01,Online,Software & IT,Operating expense,Actual,-8490.00
+2026-02-01,Online,Travel,Operating expense,Actual,-3451.00
+2026-02-01,Online,Depreciation,Depreciation,Actual,-10000.00
+2026-02-01,Online,Interest expense,Interest,Actual,-2400.00
+2026-02-01,Online,Income tax,Tax,Actual,-8218.63
+2026-03-01,Industrial,Product revenue,Revenue,Actual,995325.80
+2026-03-01,Industrial,Service revenue,Revenue,Actual,175645.73
+2026-03-01,Industrial,Sales returns,Revenue,Actual,-11709.72
+2026-03-01,Industrial,Materials,Cost of sales,Actual,-443237.62
+2026-03-01,Industrial,Direct labor,Cost of sales,Actual,-238666.41
+2026-03-01,Industrial,Salaries & wages,Operating expense,Actual,-162296.65
+2026-03-01,Industrial,Marketing,Operating expense,Actual,-46370.47
+2026-03-01,Industrial,Rent & facilities,Operating expense,Actual,-38500.00
+2026-03-01,Industrial,Software & IT,Operating expense,Actual,-23185.24
+2026-03-01,Industrial,Travel,Operating expense,Actual,-10892.95
+2026-03-01,Industrial,Depreciation,Depreciation,Actual,-27500.00
+2026-03-01,Industrial,Interest expense,Interest,Actual,-6600.00
+2026-03-01,Industrial,Income tax,Tax,Actual,-38882.99
+2026-03-01,Consumer,Product revenue,Revenue,Actual,822514.75
+2026-03-01,Consumer,Service revenue,Revenue,Actual,145149.66
+2026-03-01,Consumer,Sales returns,Revenue,Actual,-29029.93
+2026-03-01,Consumer,Materials,Cost of sales,Actual,-357566.78
+2026-03-01,Consumer,Direct labor,Cost of sales,Actual,-192535.96
+2026-03-01,Consumer,Salaries & wages,Operating expense,Actual,-131408.83
+2026-03-01,Consumer,Marketing,Operating expense,Actual,-56318.07
+2026-03-01,Consumer,Rent & facilities,Operating expense,Actual,-31500.00
+2026-03-01,Consumer,Software & IT,Operating expense,Actual,-18772.69
+2026-03-01,Consumer,Travel,Operating expense,Actual,-9519.59
+2026-03-01,Consumer,Depreciation,Depreciation,Actual,-22500.00
+2026-03-01,Consumer,Interest expense,Interest,Actual,-5400.00
+2026-03-01,Consumer,Income tax,Tax,Actual,-27147.02
+2026-03-01,Healthcare,Product revenue,Revenue,Actual,715245.74
+2026-03-01,Healthcare,Service revenue,Revenue,Actual,126219.84
+2026-03-01,Healthcare,Sales returns,Revenue,Actual,-8414.66
+2026-03-01,Healthcare,Materials,Cost of sales,Actual,-265356.71
+2026-03-01,Healthcare,Direct labor,Cost of sales,Actual,-142884.38
+2026-03-01,Healthcare,Salaries & wages,Operating expense,Actual,-116627.13
+2026-03-01,Healthcare,Marketing,Operating expense,Actual,-33322.04
+2026-03-01,Healthcare,Rent & facilities,Operating expense,Actual,-26250.00
+2026-03-01,Healthcare,Software & IT,Operating expense,Actual,-16661.02
+2026-03-01,Healthcare,Travel,Operating expense,Actual,-9493.54
+2026-03-01,Healthcare,Depreciation,Depreciation,Actual,-18750.00
+2026-03-01,Healthcare,Interest expense,Interest,Actual,-4500.00
+2026-03-01,Healthcare,Income tax,Tax,Actual,-47809.46
+2026-03-01,Services,Product revenue,Revenue,Actual,175327.14
+2026-03-01,Services,Service revenue,Revenue,Actual,409096.66
+2026-03-01,Services,Sales returns,Revenue,Actual,-2922.12
+2026-03-01,Services,Materials,Cost of sales,Actual,-67227.93
+2026-03-01,Services,Direct labor,Cost of sales,Actual,-268911.71
+2026-03-01,Services,Salaries & wages,Operating expense,Actual,-81410.23
+2026-03-01,Services,Marketing,Operating expense,Actual,-17445.05
+2026-03-01,Services,Rent & facilities,Operating expense,Actual,-19250.00
+2026-03-01,Services,Software & IT,Operating expense,Actual,-11630.03
+2026-03-01,Services,Travel,Operating expense,Actual,-4718.74
+2026-03-01,Services,Depreciation,Depreciation,Actual,-13750.00
+2026-03-01,Services,Interest expense,Interest,Actual,-3300.00
+2026-03-01,Services,Income tax,Tax,Actual,-22525.91
+2026-03-01,Online,Product revenue,Revenue,Actual,413325.95
+2026-03-01,Online,Service revenue,Revenue,Actual,72939.87
+2026-03-01,Online,Sales returns,Revenue,Actual,-19450.63
+2026-03-01,Online,Materials,Cost of sales,Actual,-171410.89
+2026-03-01,Online,Direct labor,Cost of sales,Actual,-92298.17
+2026-03-01,Online,Salaries & wages,Operating expense,Actual,-65354.13
+2026-03-01,Online,Marketing,Operating expense,Actual,-42013.37
+2026-03-01,Online,Rent & facilities,Operating expense,Actual,-14000.00
+2026-03-01,Online,Software & IT,Operating expense,Actual,-9336.30
+2026-03-01,Online,Travel,Operating expense,Actual,-4921.63
+2026-03-01,Online,Depreciation,Depreciation,Actual,-10000.00
+2026-03-01,Online,Interest expense,Interest,Actual,-2400.00
+2026-03-01,Online,Income tax,Tax,Actual,-13219.37
+2026-04-01,Industrial,Product revenue,Revenue,Actual,1022039.98
+2026-04-01,Industrial,Service revenue,Revenue,Actual,180360.00
+2026-04-01,Industrial,Sales returns,Revenue,Actual,-12024.00
+2026-04-01,Industrial,Materials,Cost of sales,Actual,-455344.55
+2026-04-01,Industrial,Direct labor,Cost of sales,Actual,-245185.53
+2026-04-01,Industrial,Salaries & wages,Operating expense,Actual,-166652.64
+2026-04-01,Industrial,Marketing,Operating expense,Actual,-47615.04
+2026-04-01,Industrial,Rent & facilities,Operating expense,Actual,-38500.00
+2026-04-01,Industrial,Software & IT,Operating expense,Actual,-23807.52
+2026-04-01,Industrial,Travel,Operating expense,Actual,-11807.63
+2026-04-01,Industrial,Depreciation,Depreciation,Actual,-27500.00
+2026-04-01,Industrial,Interest expense,Interest,Actual,-6600.00
+2026-04-01,Industrial,Income tax,Tax,Actual,-40167.14
+2026-04-01,Consumer,Product revenue,Revenue,Actual,788058.89
+2026-04-01,Consumer,Service revenue,Revenue,Actual,139069.22
+2026-04-01,Consumer,Sales returns,Revenue,Actual,-27813.84
+2026-04-01,Consumer,Materials,Cost of sales,Actual,-341025.20
+2026-04-01,Consumer,Direct labor,Cost of sales,Actual,-183628.96
+2026-04-01,Consumer,Salaries & wages,Operating expense,Actual,-125904.00
+2026-04-01,Consumer,Marketing,Operating expense,Actual,-53958.86
+2026-04-01,Consumer,Rent & facilities,Operating expense,Actual,-31500.00
+2026-04-01,Consumer,Software & IT,Operating expense,Actual,-17986.29
+2026-04-01,Consumer,Travel,Operating expense,Actual,-9438.44
+2026-04-01,Consumer,Depreciation,Depreciation,Actual,-22500.00
+2026-04-01,Consumer,Interest expense,Interest,Actual,-5400.00
+2026-04-01,Consumer,Income tax,Tax,Actual,-25913.41
+2026-04-01,Healthcare,Product revenue,Revenue,Actual,719501.58
+2026-04-01,Healthcare,Service revenue,Revenue,Actual,126970.87
+2026-04-01,Healthcare,Sales returns,Revenue,Actual,-8464.72
+2026-04-01,Healthcare,Materials,Cost of sales,Actual,-268042.14
+2026-04-01,Healthcare,Direct labor,Cost of sales,Actual,-144330.38
+2026-04-01,Healthcare,Salaries & wages,Operating expense,Actual,-117321.08
+2026-04-01,Healthcare,Marketing,Operating expense,Actual,-33520.31
+2026-04-01,Healthcare,Rent & facilities,Operating expense,Actual,-26250.00
+2026-04-01,Healthcare,Software & IT,Operating expense,Actual,-16760.15
+2026-04-01,Healthcare,Travel,Operating expense,Actual,-8443.64
+2026-04-01,Healthcare,Depreciation,Depreciation,Actual,-18750.00
+2026-04-01,Healthcare,Interest expense,Interest,Actual,-4500.00
+2026-04-01,Healthcare,Income tax,Tax,Actual,-48021.60
+2026-04-01,Services,Product revenue,Revenue,Actual,177359.95
+2026-04-01,Services,Service revenue,Revenue,Actual,413839.88
+2026-04-01,Services,Sales returns,Revenue,Actual,-2956.00
+2026-04-01,Services,Materials,Cost of sales,Actual,-68228.36
+2026-04-01,Services,Direct labor,Cost of sales,Actual,-272913.45
+2026-04-01,Services,Salaries & wages,Operating expense,Actual,-82354.14
+2026-04-01,Services,Marketing,Operating expense,Actual,-17647.32
+2026-04-01,Services,Rent & facilities,Operating expense,Actual,-19250.00
+2026-04-01,Services,Software & IT,Operating expense,Actual,-11764.88
+2026-04-01,Services,Travel,Operating expense,Actual,-4843.05
+2026-04-01,Services,Depreciation,Depreciation,Actual,-13750.00
+2026-04-01,Services,Interest expense,Interest,Actual,-3300.00
+2026-04-01,Services,Income tax,Tax,Actual,-22606.23
+2026-04-01,Online,Product revenue,Revenue,Actual,408154.21
+2026-04-01,Online,Service revenue,Revenue,Actual,72027.21
+2026-04-01,Online,Sales returns,Revenue,Actual,-19207.26
+2026-04-01,Online,Materials,Cost of sales,Actual,-169000.92
+2026-04-01,Online,Direct labor,Cost of sales,Actual,-91000.50
+2026-04-01,Online,Salaries & wages,Operating expense,Actual,-64536.38
+2026-04-01,Online,Marketing,Operating expense,Actual,-41487.68
+2026-04-01,Online,Rent & facilities,Operating expense,Actual,-14000.00
+2026-04-01,Online,Software & IT,Operating expense,Actual,-9219.48
+2026-04-01,Online,Travel,Operating expense,Actual,-4206.10
+2026-04-01,Online,Depreciation,Depreciation,Actual,-10000.00
+2026-04-01,Online,Interest expense,Interest,Actual,-2400.00
+2026-04-01,Online,Income tax,Tax,Actual,-13229.55
+2026-05-01,Industrial,Product revenue,Revenue,Actual,1022331.18
+2026-05-01,Industrial,Service revenue,Revenue,Actual,180411.38
+2026-05-01,Industrial,Sales returns,Revenue,Actual,-12027.43
+2026-05-01,Industrial,Materials,Cost of sales,Actual,-454840.17
+2026-05-01,Industrial,Direct labor,Cost of sales,Actual,-244913.94
+2026-05-01,Industrial,Salaries & wages,Operating expense,Actual,-166700.12
+2026-05-01,Industrial,Marketing,Operating expense,Actual,-47628.61
+2026-05-01,Industrial,Rent & facilities,Operating expense,Actual,-38500.00
+2026-05-01,Industrial,Software & IT,Operating expense,Actual,-23814.30
+2026-05-01,Industrial,Travel,Operating expense,Actual,-13519.27
+2026-05-01,Industrial,Depreciation,Depreciation,Actual,-27500.00
+2026-05-01,Industrial,Interest expense,Interest,Actual,-6600.00
+2026-05-01,Industrial,Income tax,Tax,Actual,-40007.70
+2026-05-01,Consumer,Product revenue,Revenue,Actual,843235.41
+2026-05-01,Consumer,Service revenue,Revenue,Actual,148806.25
+2026-05-01,Consumer,Sales returns,Revenue,Actual,-29761.25
+2026-05-01,Consumer,Materials,Cost of sales,Actual,-365954.20
+2026-05-01,Consumer,Direct labor,Cost of sales,Actual,-197052.26
+2026-05-01,Consumer,Salaries & wages,Operating expense,Actual,-134719.26
+2026-05-01,Consumer,Marketing,Operating expense,Actual,-57736.82
+2026-05-01,Consumer,Rent & facilities,Operating expense,Actual,-31500.00
+2026-05-01,Consumer,Software & IT,Operating expense,Actual,-19245.61
+2026-05-01,Consumer,Travel,Operating expense,Actual,-8299.68
+2026-05-01,Consumer,Depreciation,Depreciation,Actual,-22500.00
+2026-05-01,Consumer,Interest expense,Interest,Actual,-5400.00
+2026-05-01,Consumer,Income tax,Tax,Actual,-28769.42
+2026-05-01,Healthcare,Product revenue,Revenue,Actual,733791.27
+2026-05-01,Healthcare,Service revenue,Revenue,Actual,129492.58
+2026-05-01,Healthcare,Sales returns,Revenue,Actual,-8632.84
+2026-05-01,Healthcare,Materials,Cost of sales,Actual,-271905.44
+2026-05-01,Healthcare,Direct labor,Cost of sales,Actual,-146410.62
+2026-05-01,Healthcare,Salaries & wages,Operating expense,Actual,-119651.14
+2026-05-01,Healthcare,Marketing,Operating expense,Actual,-34186.04
+2026-05-01,Healthcare,Rent & facilities,Operating expense,Actual,-26250.00
+2026-05-01,Healthcare,Software & IT,Operating expense,Actual,-17093.02
+2026-05-01,Healthcare,Travel,Operating expense,Actual,-8330.73
+2026-05-01,Healthcare,Depreciation,Depreciation,Actual,-18750.00
+2026-05-01,Healthcare,Interest expense,Interest,Actual,-4500.00
+2026-05-01,Healthcare,Income tax,Tax,Actual,-49817.77
+2026-05-01,Services,Product revenue,Revenue,Actual,179837.58
+2026-05-01,Services,Service revenue,Revenue,Actual,419621.03
+2026-05-01,Services,Sales returns,Revenue,Actual,-2997.29
+2026-05-01,Services,Materials,Cost of sales,Actual,-69126.41
+2026-05-01,Services,Direct labor,Cost of sales,Actual,-276505.65
+2026-05-01,Services,Salaries & wages,Operating expense,Actual,-83504.59
+2026-05-01,Services,Marketing,Operating expense,Actual,-17893.84
+2026-05-01,Services,Rent & facilities,Operating expense,Actual,-19250.00
+2026-05-01,Services,Software & IT,Operating expense,Actual,-11929.23
+2026-05-01,Services,Travel,Operating expense,Actual,-5179.00
+2026-05-01,Services,Depreciation,Depreciation,Actual,-13750.00
+2026-05-01,Services,Interest expense,Interest,Actual,-3300.00
+2026-05-01,Services,Income tax,Tax,Actual,-23045.43
+2026-05-01,Online,Product revenue,Revenue,Actual,405837.45
+2026-05-01,Online,Service revenue,Revenue,Actual,71618.37
+2026-05-01,Online,Sales returns,Revenue,Actual,-19098.23
+2026-05-01,Online,Materials,Cost of sales,Actual,-168993.41
+2026-05-01,Online,Direct labor,Cost of sales,Actual,-90996.45
+2026-05-01,Online,Salaries & wages,Operating expense,Actual,-64170.06
+2026-05-01,Online,Marketing,Operating expense,Actual,-41252.18
+2026-05-01,Online,Rent & facilities,Operating expense,Actual,-14000.00
+2026-05-01,Online,Software & IT,Operating expense,Actual,-9167.15
+2026-05-01,Online,Travel,Operating expense,Actual,-4971.69
+2026-05-01,Online,Depreciation,Depreciation,Actual,-10000.00
+2026-05-01,Online,Interest expense,Interest,Actual,-2400.00
+2026-05-01,Online,Income tax,Tax,Actual,-12577.59
+2026-06-01,Industrial,Product revenue,Revenue,Actual,1017499.93
+2026-06-01,Industrial,Service revenue,Revenue,Actual,179558.81
+2026-06-01,Industrial,Sales returns,Revenue,Actual,-11970.59
+2026-06-01,Industrial,Materials,Cost of sales,Actual,-481062.56
+2026-06-01,Industrial,Direct labor,Cost of sales,Actual,-259033.69
+2026-06-01,Industrial,Salaries & wages,Operating expense,Actual,-165912.34
+2026-06-01,Industrial,Marketing,Operating expense,Actual,-47403.53
+2026-06-01,Industrial,Rent & facilities,Operating expense,Actual,-38500.00
+2026-06-01,Industrial,Software & IT,Operating expense,Actual,-23701.76
+2026-06-01,Industrial,Travel,Operating expense,Actual,-12281.56
+2026-06-01,Industrial,Depreciation,Depreciation,Actual,-27500.00
+2026-06-01,Industrial,Interest expense,Interest,Actual,-6600.00
+2026-06-01,Industrial,Income tax,Tax,Actual,-29542.25
+2026-06-01,Consumer,Product revenue,Revenue,Actual,804282.44
+2026-06-01,Consumer,Service revenue,Revenue,Actual,141932.19
+2026-06-01,Consumer,Sales returns,Revenue,Actual,-28386.44
+2026-06-01,Consumer,Materials,Cost of sales,Actual,-370963.32
+2026-06-01,Consumer,Direct labor,Cost of sales,Actual,-199749.48
+2026-06-01,Consumer,Salaries & wages,Operating expense,Actual,-128495.95
+2026-06-01,Consumer,Marketing,Operating expense,Actual,-55069.69
+2026-06-01,Consumer,Rent & facilities,Operating expense,Actual,-31500.00
+2026-06-01,Consumer,Software & IT,Operating expense,Actual,-18356.56
+2026-06-01,Consumer,Travel,Operating expense,Actual,-8697.18
+2026-06-01,Consumer,Depreciation,Depreciation,Actual,-22500.00
+2026-06-01,Consumer,Interest expense,Interest,Actual,-5400.00
+2026-06-01,Consumer,Income tax,Tax,Actual,-18503.04
+2026-06-01,Healthcare,Product revenue,Revenue,Actual,694809.55
+2026-06-01,Healthcare,Service revenue,Revenue,Actual,122613.45
+2026-06-01,Healthcare,Sales returns,Revenue,Actual,-8174.23
+2026-06-01,Healthcare,Materials,Cost of sales,Actual,-276335.98
+2026-06-01,Healthcare,Direct labor,Cost of sales,Actual,-148796.29
+2026-06-01,Healthcare,Salaries & wages,Operating expense,Actual,-113294.83
+2026-06-01,Healthcare,Marketing,Operating expense,Actual,-32369.95
+2026-06-01,Healthcare,Rent & facilities,Operating expense,Actual,-26250.00
+2026-06-01,Healthcare,Software & IT,Operating expense,Actual,-16184.98
+2026-06-01,Healthcare,Travel,Operating expense,Actual,-9701.60
+2026-06-01,Healthcare,Depreciation,Depreciation,Actual,-18750.00
+2026-06-01,Healthcare,Interest expense,Interest,Actual,-4500.00
+2026-06-01,Healthcare,Income tax,Tax,Actual,-39135.64
+2026-06-01,Services,Product revenue,Revenue,Actual,175522.95
+2026-06-01,Services,Service revenue,Revenue,Actual,409553.54
+2026-06-01,Services,Sales returns,Revenue,Actual,-2925.38
+2026-06-01,Services,Materials,Cost of sales,Actual,-71413.27
+2026-06-01,Services,Direct labor,Cost of sales,Actual,-285653.07
+2026-06-01,Services,Salaries & wages,Operating expense,Actual,-81501.15
+2026-06-01,Services,Marketing,Operating expense,Actual,-17464.53
+2026-06-01,Services,Rent & facilities,Operating expense,Actual,-19250.00
+2026-06-01,Services,Software & IT,Operating expense,Actual,-11643.02
+2026-06-01,Services,Travel,Operating expense,Actual,-5495.65
+2026-06-01,Services,Depreciation,Depreciation,Actual,-13750.00
+2026-06-01,Services,Interest expense,Interest,Actual,-3300.00
+2026-06-01,Services,Income tax,Tax,Actual,-17443.30
+2026-06-01,Online,Product revenue,Revenue,Actual,406032.84
+2026-06-01,Online,Service revenue,Revenue,Actual,71652.85
+2026-06-01,Online,Sales returns,Revenue,Actual,-19107.43
+2026-06-01,Online,Materials,Cost of sales,Actual,-179441.74
+2026-06-01,Online,Direct labor,Cost of sales,Actual,-96622.47
+2026-06-01,Online,Salaries & wages,Operating expense,Actual,-64200.96
+2026-06-01,Online,Marketing,Operating expense,Actual,-41272.04
+2026-06-01,Online,Rent & facilities,Operating expense,Actual,-14000.00
+2026-06-01,Online,Software & IT,Operating expense,Actual,-9171.57
+2026-06-01,Online,Travel,Operating expense,Actual,-4942.25
+2026-06-01,Online,Depreciation,Depreciation,Actual,-10000.00
+2026-06-01,Online,Interest expense,Interest,Actual,-2400.00
+2026-06-01,Online,Income tax,Tax,Actual,-8766.54
+2026-07-01,Industrial,Product revenue,Revenue,Actual,938363.27
+2026-07-01,Industrial,Service revenue,Revenue,Actual,165593.52
+2026-07-01,Industrial,Sales returns,Revenue,Actual,-11039.57
+2026-07-01,Industrial,Materials,Cost of sales,Actual,-419126.96
+2026-07-01,Industrial,Direct labor,Cost of sales,Actual,-225683.75
+2026-07-01,Industrial,Salaries & wages,Operating expense,Actual,-153008.41
+2026-07-01,Industrial,Marketing,Operating expense,Actual,-43716.69
+2026-07-01,Industrial,Rent & facilities,Operating expense,Actual,-38500.00
+2026-07-01,Industrial,Software & IT,Operating expense,Actual,-21858.34
+2026-07-01,Industrial,Travel,Operating expense,Actual,-10893.07
+2026-07-01,Industrial,Depreciation,Depreciation,Actual,-27500.00
+2026-07-01,Industrial,Interest expense,Interest,Actual,-6600.00
+2026-07-01,Industrial,Income tax,Tax,Actual,-35047.20
+2026-07-01,Consumer,Product revenue,Revenue,Actual,792694.69
+2026-07-01,Consumer,Service revenue,Revenue,Actual,139887.30
+2026-07-01,Consumer,Sales returns,Revenue,Actual,-27977.46
+2026-07-01,Consumer,Materials,Cost of sales,Actual,-343913.34
+2026-07-01,Consumer,Direct labor,Cost of sales,Actual,-185184.10
+2026-07-01,Consumer,Salaries & wages,Operating expense,Actual,-126644.63
+2026-07-01,Consumer,Marketing,Operating expense,Actual,-54276.27
+2026-07-01,Consumer,Rent & facilities,Operating expense,Actual,-31500.00
+2026-07-01,Consumer,Software & IT,Operating expense,Actual,-18092.09
+2026-07-01,Consumer,Travel,Operating expense,Actual,-10188.50
+2026-07-01,Consumer,Depreciation,Depreciation,Actual,-22500.00
+2026-07-01,Consumer,Interest expense,Interest,Actual,-5400.00
+2026-07-01,Consumer,Income tax,Tax,Actual,-25657.34
+2026-07-01,Healthcare,Product revenue,Revenue,Actual,666498.17
+2026-07-01,Healthcare,Service revenue,Revenue,Actual,117617.32
+2026-07-01,Healthcare,Sales returns,Revenue,Actual,-7841.15
+2026-07-01,Healthcare,Materials,Cost of sales,Actual,-247886.37
+2026-07-01,Healthcare,Direct labor,Cost of sales,Actual,-133477.27
+2026-07-01,Healthcare,Salaries & wages,Operating expense,Actual,-108678.41
+2026-07-01,Healthcare,Marketing,Operating expense,Actual,-31050.97
+2026-07-01,Healthcare,Rent & facilities,Operating expense,Actual,-26250.00
+2026-07-01,Healthcare,Software & IT,Operating expense,Actual,-15525.49
+2026-07-01,Healthcare,Travel,Operating expense,Actual,-6339.31
+2026-07-01,Healthcare,Depreciation,Depreciation,Actual,-18750.00
+2026-07-01,Healthcare,Interest expense,Interest,Actual,-4500.00
+2026-07-01,Healthcare,Income tax,Tax,Actual,-44115.97
+2026-07-01,Services,Product revenue,Revenue,Actual,169183.08
+2026-07-01,Services,Service revenue,Revenue,Actual,394760.53
+2026-07-01,Services,Sales returns,Revenue,Actual,-2819.72
+2026-07-01,Services,Materials,Cost of sales,Actual,-64959.66
+2026-07-01,Services,Direct labor,Cost of sales,Actual,-259838.65
+2026-07-01,Services,Salaries & wages,Operating expense,Actual,-78557.34
+2026-07-01,Services,Marketing,Operating expense,Actual,-16833.72
+2026-07-01,Services,Rent & facilities,Operating expense,Actual,-19250.00
+2026-07-01,Services,Software & IT,Operating expense,Actual,-11222.48
+2026-07-01,Services,Travel,Operating expense,Actual,-6585.40
+2026-07-01,Services,Depreciation,Depreciation,Actual,-13750.00
+2026-07-01,Services,Interest expense,Interest,Actual,-3300.00
+2026-07-01,Services,Income tax,Tax,Actual,-20838.39
+2026-07-01,Online,Product revenue,Revenue,Actual,397039.43
+2026-07-01,Online,Service revenue,Revenue,Actual,70065.78
+2026-07-01,Online,Sales returns,Revenue,Actual,-18684.21
+2026-07-01,Online,Materials,Cost of sales,Actual,-164142.02
+2026-07-01,Online,Direct labor,Cost of sales,Actual,-88384.17
+2026-07-01,Online,Salaries & wages,Operating expense,Actual,-62778.94
+2026-07-01,Online,Marketing,Operating expense,Actual,-40357.89
+2026-07-01,Online,Rent & facilities,Operating expense,Actual,-14000.00
+2026-07-01,Online,Software & IT,Operating expense,Actual,-8968.42
+2026-07-01,Online,Travel,Operating expense,Actual,-4477.39
+2026-07-01,Online,Depreciation,Depreciation,Actual,-10000.00
+2026-07-01,Online,Interest expense,Interest,Actual,-2400.00
+2026-07-01,Online,Income tax,Tax,Actual,-12698.92
+2026-08-01,Industrial,Product revenue,Revenue,Actual,980617.10
+2026-08-01,Industrial,Service revenue,Revenue,Actual,173050.08
+2026-08-01,Industrial,Sales returns,Revenue,Actual,-11536.67
+2026-08-01,Industrial,Materials,Cost of sales,Actual,-438030.45
+2026-08-01,Industrial,Direct labor,Cost of sales,Actual,-235862.55
+2026-08-01,Industrial,Salaries & wages,Operating expense,Actual,-159898.27
+2026-08-01,Industrial,Marketing,Operating expense,Actual,-45685.22
+2026-08-01,Industrial,Rent & facilities,Operating expense,Actual,-38500.00
+2026-08-01,Industrial,Software & IT,Operating expense,Actual,-22842.61
+2026-08-01,Industrial,Travel,Operating expense,Actual,-13374.96
+2026-08-01,Industrial,Depreciation,Depreciation,Actual,-27500.00
+2026-08-01,Industrial,Interest expense,Interest,Actual,-6600.00
+2026-08-01,Industrial,Income tax,Tax,Actual,-36920.75
+2026-08-01,Consumer,Product revenue,Revenue,Actual,786186.49
+2026-08-01,Consumer,Service revenue,Revenue,Actual,138738.79
+2026-08-01,Consumer,Sales returns,Revenue,Actual,-27747.76
+2026-08-01,Consumer,Materials,Cost of sales,Actual,-339696.12
+2026-08-01,Consumer,Direct labor,Cost of sales,Actual,-182913.29
+2026-08-01,Consumer,Salaries & wages,Operating expense,Actual,-125604.85
+2026-08-01,Consumer,Marketing,Operating expense,Actual,-53830.65
+2026-08-01,Consumer,Rent & facilities,Operating expense,Actual,-31500.00
+2026-08-01,Consumer,Software & IT,Operating expense,Actual,-17943.55
+2026-08-01,Consumer,Travel,Operating expense,Actual,-7190.62
+2026-08-01,Consumer,Depreciation,Depreciation,Actual,-22500.00
+2026-08-01,Consumer,Interest expense,Interest,Actual,-5400.00
+2026-08-01,Consumer,Income tax,Tax,Actual,-26543.62
+2026-08-01,Healthcare,Product revenue,Revenue,Actual,678716.07
+2026-08-01,Healthcare,Service revenue,Revenue,Actual,119773.42
+2026-08-01,Healthcare,Sales returns,Revenue,Actual,-7984.89
+2026-08-01,Healthcare,Materials,Cost of sales,Actual,-251197.33
+2026-08-01,Healthcare,Direct labor,Cost of sales,Actual,-135260.10
+2026-08-01,Healthcare,Salaries & wages,Operating expense,Actual,-110670.64
+2026-08-01,Healthcare,Marketing,Operating expense,Actual,-31620.18
+2026-08-01,Healthcare,Rent & facilities,Operating expense,Actual,-26250.00
+2026-08-01,Healthcare,Software & IT,Operating expense,Actual,-15810.09
+2026-08-01,Healthcare,Travel,Operating expense,Actual,-6608.54
+2026-08-01,Healthcare,Depreciation,Depreciation,Actual,-18750.00
+2026-08-01,Healthcare,Interest expense,Interest,Actual,-4500.00
+2026-08-01,Healthcare,Income tax,Tax,Actual,-45561.05
+2026-08-01,Services,Product revenue,Revenue,Actual,169159.87
+2026-08-01,Services,Service revenue,Revenue,Actual,394706.36
+2026-08-01,Services,Sales returns,Revenue,Actual,-2819.33
+2026-08-01,Services,Materials,Cost of sales,Actual,-64855.51
+2026-08-01,Services,Direct labor,Cost of sales,Actual,-259422.06
+2026-08-01,Services,Salaries & wages,Operating expense,Actual,-78546.57
+2026-08-01,Services,Marketing,Operating expense,Actual,-16831.41
+2026-08-01,Services,Rent & facilities,Operating expense,Actual,-19250.00
+2026-08-01,Services,Software & IT,Operating expense,Actual,-11220.94
+2026-08-01,Services,Travel,Operating expense,Actual,-4640.59
+2026-08-01,Services,Depreciation,Depreciation,Actual,-13750.00
+2026-08-01,Services,Interest expense,Interest,Actual,-3300.00
+2026-08-01,Services,Income tax,Tax,Actual,-21415.16
+2026-08-01,Online,Product revenue,Revenue,Actual,403493.40
+2026-08-01,Online,Service revenue,Revenue,Actual,71204.72
+2026-08-01,Online,Sales returns,Revenue,Actual,-18987.92
+2026-08-01,Online,Materials,Cost of sales,Actual,-167903.36
+2026-08-01,Online,Direct labor,Cost of sales,Actual,-90409.50
+2026-08-01,Online,Salaries & wages,Operating expense,Actual,-63799.43
+2026-08-01,Online,Marketing,Operating expense,Actual,-41013.92
+2026-08-01,Online,Rent & facilities,Operating expense,Actual,-14000.00
+2026-08-01,Online,Software & IT,Operating expense,Actual,-9114.20
+2026-08-01,Online,Travel,Operating expense,Actual,-4008.12
+2026-08-01,Online,Depreciation,Depreciation,Actual,-10000.00
+2026-08-01,Online,Interest expense,Interest,Actual,-2400.00
+2026-08-01,Online,Income tax,Tax,Actual,-12734.80
+2026-09-01,Industrial,Product revenue,Revenue,Actual,1048186.96
+2026-09-01,Industrial,Service revenue,Revenue,Actual,184974.17
+2026-09-01,Industrial,Sales returns,Revenue,Actual,-12331.61
+2026-09-01,Industrial,Materials,Cost of sales,Actual,-495097.34
+2026-09-01,Industrial,Direct labor,Cost of sales,Actual,-266590.87
+2026-09-01,Industrial,Salaries & wages,Operating expense,Actual,-170916.13
+2026-09-01,Industrial,Marketing,Operating expense,Actual,-48833.18
+2026-09-01,Industrial,Rent & facilities,Operating expense,Actual,-38500.00
+2026-09-01,Industrial,Software & IT,Operating expense,Actual,-24416.59
+2026-09-01,Industrial,Travel,Operating expense,Actual,-11885.40
+2026-09-01,Industrial,Depreciation,Depreciation,Actual,-27500.00
+2026-09-01,Industrial,Interest expense,Interest,Actual,-6600.00
+2026-09-01,Industrial,Income tax,Tax,Actual,-31317.60
+2026-09-01,Consumer,Product revenue,Revenue,Actual,820628.08
+2026-09-01,Consumer,Service revenue,Revenue,Actual,144816.72
+2026-09-01,Consumer,Sales returns,Revenue,Actual,-28963.34
+2026-09-01,Consumer,Materials,Cost of sales,Actual,-376112.97
+2026-09-01,Consumer,Direct labor,Cost of sales,Actual,-202522.37
+2026-09-01,Consumer,Salaries & wages,Operating expense,Actual,-131107.40
+2026-09-01,Consumer,Marketing,Operating expense,Actual,-56188.89
+2026-09-01,Consumer,Rent & facilities,Operating expense,Actual,-31500.00
+2026-09-01,Consumer,Software & IT,Operating expense,Actual,-18729.63
+2026-09-01,Consumer,Travel,Operating expense,Actual,-9324.07
+2026-09-01,Consumer,Depreciation,Depreciation,Actual,-22500.00
+2026-09-01,Consumer,Interest expense,Interest,Actual,-5400.00
+2026-09-01,Consumer,Income tax,Tax,Actual,-19943.07
+2026-09-01,Healthcare,Product revenue,Revenue,Actual,729677.09
+2026-09-01,Healthcare,Service revenue,Revenue,Actual,128766.55
+2026-09-01,Healthcare,Sales returns,Revenue,Actual,-8584.44
+2026-09-01,Healthcare,Materials,Cost of sales,Actual,-290641.42
+2026-09-01,Healthcare,Direct labor,Cost of sales,Actual,-156499.23
+2026-09-01,Healthcare,Salaries & wages,Operating expense,Actual,-118980.29
+2026-09-01,Healthcare,Marketing,Operating expense,Actual,-33994.37
+2026-09-01,Healthcare,Rent & facilities,Operating expense,Actual,-26250.00
+2026-09-01,Healthcare,Software & IT,Operating expense,Actual,-16997.18
+2026-09-01,Healthcare,Travel,Operating expense,Actual,-8885.01
+2026-09-01,Healthcare,Depreciation,Depreciation,Actual,-18750.00
+2026-09-01,Healthcare,Interest expense,Interest,Actual,-4500.00
+2026-09-01,Healthcare,Income tax,Tax,Actual,-41846.81
+2026-09-01,Services,Product revenue,Revenue,Actual,182816.07
+2026-09-01,Services,Service revenue,Revenue,Actual,426570.82
+2026-09-01,Services,Sales returns,Revenue,Actual,-3046.93
+2026-09-01,Services,Materials,Cost of sales,Actual,-74645.23
+2026-09-01,Services,Direct labor,Cost of sales,Actual,-298580.94
+2026-09-01,Services,Salaries & wages,Operating expense,Actual,-84887.59
+2026-09-01,Services,Marketing,Operating expense,Actual,-18190.20
+2026-09-01,Services,Rent & facilities,Operating expense,Actual,-19250.00
+2026-09-01,Services,Software & IT,Operating expense,Actual,-12126.80
+2026-09-01,Services,Travel,Operating expense,Actual,-7161.25
+2026-09-01,Services,Depreciation,Depreciation,Actual,-13750.00
+2026-09-01,Services,Interest expense,Interest,Actual,-3300.00
+2026-09-01,Services,Income tax,Tax,Actual,-17867.51
+2026-09-01,Online,Product revenue,Revenue,Actual,407259.47
+2026-09-01,Online,Service revenue,Revenue,Actual,71869.32
+2026-09-01,Online,Sales returns,Revenue,Actual,-19165.15
+2026-09-01,Online,Materials,Cost of sales,Actual,-179878.45
+2026-09-01,Online,Direct labor,Cost of sales,Actual,-96857.63
+2026-09-01,Online,Salaries & wages,Operating expense,Actual,-64394.91
+2026-09-01,Online,Marketing,Operating expense,Actual,-41396.73
+2026-09-01,Online,Rent & facilities,Operating expense,Actual,-14000.00
+2026-09-01,Online,Software & IT,Operating expense,Actual,-9199.27
+2026-09-01,Online,Travel,Operating expense,Actual,-4889.91
+2026-09-01,Online,Depreciation,Depreciation,Actual,-10000.00
+2026-09-01,Online,Interest expense,Interest,Actual,-2400.00
+2026-09-01,Online,Income tax,Tax,Actual,-8867.22
+2026-10-01,Industrial,Product revenue,Revenue,Actual,1056262.26
+2026-10-01,Industrial,Service revenue,Revenue,Actual,186399.22
+2026-10-01,Industrial,Sales returns,Revenue,Actual,-12426.61
+2026-10-01,Industrial,Materials,Cost of sales,Actual,-471907.96
+2026-10-01,Industrial,Direct labor,Cost of sales,Actual,-254104.29
+2026-10-01,Industrial,Salaries & wages,Operating expense,Actual,-172232.88
+2026-10-01,Industrial,Marketing,Operating expense,Actual,-49209.39
+2026-10-01,Industrial,Rent & facilities,Operating expense,Actual,-38500.00
+2026-10-01,Industrial,Software & IT,Operating expense,Actual,-24604.70
+2026-10-01,Industrial,Travel,Operating expense,Actual,-11231.87
+2026-10-01,Industrial,Depreciation,Depreciation,Actual,-27500.00
+2026-10-01,Industrial,Interest expense,Interest,Actual,-6600.00
+2026-10-01,Industrial,Income tax,Tax,Actual,-41842.51
+2026-10-01,Consumer,Product revenue,Revenue,Actual,845805.71
+2026-10-01,Consumer,Service revenue,Revenue,Actual,149259.83
+2026-10-01,Consumer,Sales returns,Revenue,Actual,-29851.97
+2026-10-01,Consumer,Materials,Cost of sales,Actual,-368178.38
+2026-10-01,Consumer,Direct labor,Cost of sales,Actual,-198249.90
+2026-10-01,Consumer,Salaries & wages,Operating expense,Actual,-135129.90
+2026-10-01,Consumer,Marketing,Operating expense,Actual,-57912.81
+2026-10-01,Consumer,Rent & facilities,Operating expense,Actual,-31500.00
+2026-10-01,Consumer,Software & IT,Operating expense,Actual,-19304.27
+2026-10-01,Consumer,Travel,Operating expense,Actual,-9160.43
+2026-10-01,Consumer,Depreciation,Depreciation,Actual,-22500.00
+2026-10-01,Consumer,Interest expense,Interest,Actual,-5400.00
+2026-10-01,Consumer,Income tax,Tax,Actual,-28290.69
+2026-10-01,Healthcare,Product revenue,Revenue,Actual,747205.37
+2026-10-01,Healthcare,Service revenue,Revenue,Actual,131859.77
+2026-10-01,Healthcare,Sales returns,Revenue,Actual,-8790.65
+2026-10-01,Healthcare,Materials,Cost of sales,Actual,-278349.86
+2026-10-01,Healthcare,Direct labor,Cost of sales,Actual,-149880.69
+2026-10-01,Healthcare,Salaries & wages,Operating expense,Actual,-121838.43
+2026-10-01,Healthcare,Marketing,Operating expense,Actual,-34810.98
+2026-10-01,Healthcare,Rent & facilities,Operating expense,Actual,-26250.00
+2026-10-01,Healthcare,Software & IT,Operating expense,Actual,-17405.49
+2026-10-01,Healthcare,Travel,Operating expense,Actual,-7215.03
+2026-10-01,Healthcare,Depreciation,Depreciation,Actual,-18750.00
+2026-10-01,Healthcare,Interest expense,Interest,Actual,-4500.00
+2026-10-01,Healthcare,Income tax,Tax,Actual,-50705.76
+2026-10-01,Services,Product revenue,Revenue,Actual,183927.08
+2026-10-01,Services,Service revenue,Revenue,Actual,429163.19
+2026-10-01,Services,Sales returns,Revenue,Actual,-3065.45
+2026-10-01,Services,Materials,Cost of sales,Actual,-70495.85
+2026-10-01,Services,Direct labor,Cost of sales,Actual,-281983.41
+2026-10-01,Services,Salaries & wages,Operating expense,Actual,-85403.48
+2026-10-01,Services,Marketing,Operating expense,Actual,-18300.74
+2026-10-01,Services,Rent & facilities,Operating expense,Actual,-19250.00
+2026-10-01,Services,Software & IT,Operating expense,Actual,-12200.50
+2026-10-01,Services,Travel,Operating expense,Actual,-6138.91
+2026-10-01,Services,Depreciation,Depreciation,Actual,-13750.00
+2026-10-01,Services,Interest expense,Interest,Actual,-3300.00
+2026-10-01,Services,Income tax,Tax,Actual,-23808.46
+2026-10-01,Online,Product revenue,Revenue,Actual,438510.95
+2026-10-01,Online,Service revenue,Revenue,Actual,77384.29
+2026-10-01,Online,Sales returns,Revenue,Actual,-20635.81
+2026-10-01,Online,Materials,Cost of sales,Actual,-182517.88
+2026-10-01,Online,Direct labor,Cost of sales,Actual,-98278.86
+2026-10-01,Online,Salaries & wages,Operating expense,Actual,-69336.32
+2026-10-01,Online,Marketing,Operating expense,Actual,-44573.35
+2026-10-01,Online,Rent & facilities,Operating expense,Actual,-14000.00
+2026-10-01,Online,Software & IT,Operating expense,Actual,-9905.19
+2026-10-01,Online,Travel,Operating expense,Actual,-5928.37
+2026-10-01,Online,Depreciation,Depreciation,Actual,-10000.00
+2026-10-01,Online,Interest expense,Interest,Actual,-2400.00
+2026-10-01,Online,Income tax,Tax,Actual,-13996.67
+2026-07-01,Industrial,Product revenue,Revenue,Budget,999509.33
+2026-07-01,Industrial,Service revenue,Revenue,Budget,176384.00
+2026-07-01,Industrial,Sales returns,Revenue,Budget,-11758.93
+2026-07-01,Industrial,Materials,Cost of sales,Budget,-429274.56
+2026-07-01,Industrial,Direct labor,Cost of sales,Budget,-231147.84
+2026-07-01,Industrial,Salaries & wages,Operating expense,Budget,-156710.40
+2026-07-01,Industrial,Marketing,Operating expense,Budget,-44774.40
+2026-07-01,Industrial,Rent & facilities,Operating expense,Budget,-38500.00
+2026-07-01,Industrial,Software & IT,Operating expense,Budget,-22387.20
+2026-07-01,Industrial,Travel,Operating expense,Budget,-11193.60
+2026-07-01,Industrial,Depreciation,Depreciation,Budget,-27500.00
+2026-07-01,Industrial,Interest expense,Interest,Budget,-6600.00
+2026-07-01,Industrial,Income tax,Tax,Budget,-36305.28
+2026-07-01,Consumer,Product revenue,Revenue,Budget,803145.90
+2026-07-01,Consumer,Service revenue,Revenue,Budget,141731.63
+2026-07-01,Consumer,Sales returns,Revenue,Budget,-28346.33
+2026-07-01,Consumer,Materials,Cost of sales,Budget,-335106.72
+2026-07-01,Consumer,Direct labor,Cost of sales,Budget,-180442.08
+2026-07-01,Consumer,Salaries & wages,Operating expense,Budget,-123379.20
+2026-07-01,Consumer,Marketing,Operating expense,Budget,-52876.80
+2026-07-01,Consumer,Rent & facilities,Operating expense,Budget,-31500.00
+2026-07-01,Consumer,Software & IT,Operating expense,Budget,-17625.60
+2026-07-01,Consumer,Travel,Operating expense,Budget,-8812.80
+2026-07-01,Consumer,Depreciation,Depreciation,Budget,-22500.00
+2026-07-01,Consumer,Interest expense,Interest,Budget,-5400.00
+2026-07-01,Consumer,Income tax,Tax,Budget,-24872.83
+2026-07-01,Healthcare,Product revenue,Revenue,Budget,700770.91
+2026-07-01,Healthcare,Service revenue,Revenue,Budget,123665.45
+2026-07-01,Healthcare,Sales returns,Revenue,Budget,-8244.36
+2026-07-01,Healthcare,Materials,Cost of sales,Budget,-249958.80
+2026-07-01,Healthcare,Direct labor,Cost of sales,Budget,-134593.20
+2026-07-01,Healthcare,Salaries & wages,Operating expense,Budget,-109872.00
+2026-07-01,Healthcare,Marketing,Operating expense,Budget,-31392.00
+2026-07-01,Healthcare,Rent & facilities,Operating expense,Budget,-26250.00
+2026-07-01,Healthcare,Software & IT,Operating expense,Budget,-15696.00
+2026-07-01,Healthcare,Travel,Operating expense,Budget,-7848.00
+2026-07-01,Healthcare,Depreciation,Depreciation,Budget,-18750.00
+2026-07-01,Healthcare,Interest expense,Interest,Budget,-4500.00
+2026-07-01,Healthcare,Income tax,Tax,Budget,-44625.60
+2026-07-01,Services,Product revenue,Revenue,Budget,173842.01
+2026-07-01,Services,Service revenue,Revenue,Budget,405631.36
+2026-07-01,Services,Sales returns,Revenue,Budget,-2897.37
+2026-07-01,Services,Materials,Cost of sales,Budget,-64310.40
+2026-07-01,Services,Direct labor,Cost of sales,Budget,-257241.60
+2026-07-01,Services,Salaries & wages,Operating expense,Budget,-77616.00
+2026-07-01,Services,Marketing,Operating expense,Budget,-16632.00
+2026-07-01,Services,Rent & facilities,Operating expense,Budget,-19250.00
+2026-07-01,Services,Software & IT,Operating expense,Budget,-11088.00
+2026-07-01,Services,Travel,Operating expense,Budget,-5544.00
+2026-07-01,Services,Depreciation,Depreciation,Budget,-13750.00
+2026-07-01,Services,Interest expense,Interest,Budget,-3300.00
+2026-07-01,Services,Income tax,Tax,Budget,-20560.32
+2026-07-01,Online,Product revenue,Revenue,Budget,406640.00
+2026-07-01,Online,Service revenue,Revenue,Budget,71760.00
+2026-07-01,Online,Sales returns,Revenue,Budget,-19136.00
+2026-07-01,Online,Materials,Cost of sales,Budget,-162177.60
+2026-07-01,Online,Direct labor,Cost of sales,Budget,-87326.40
+2026-07-01,Online,Salaries & wages,Operating expense,Budget,-61824.00
+2026-07-01,Online,Marketing,Operating expense,Budget,-39744.00
+2026-07-01,Online,Rent & facilities,Operating expense,Budget,-14000.00
+2026-07-01,Online,Software & IT,Operating expense,Budget,-8832.00
+2026-07-01,Online,Travel,Operating expense,Budget,-4416.00
+2026-07-01,Online,Depreciation,Depreciation,Budget,-10000.00
+2026-07-01,Online,Interest expense,Interest,Budget,-2400.00
+2026-07-01,Online,Income tax,Tax,Budget,-12211.20
+2026-08-01,Industrial,Product revenue,Revenue,Budget,1020332.44
+2026-08-01,Industrial,Service revenue,Revenue,Budget,180058.67
+2026-08-01,Industrial,Sales returns,Revenue,Budget,-12003.91
+2026-08-01,Industrial,Materials,Cost of sales,Budget,-438217.78
+2026-08-01,Industrial,Direct labor,Cost of sales,Budget,-235963.42
+2026-08-01,Industrial,Salaries & wages,Operating expense,Budget,-159975.20
+2026-08-01,Industrial,Marketing,Operating expense,Budget,-45707.20
+2026-08-01,Industrial,Rent & facilities,Operating expense,Budget,-38500.00
+2026-08-01,Industrial,Software & IT,Operating expense,Budget,-22853.60
+2026-08-01,Industrial,Travel,Operating expense,Budget,-11426.80
+2026-08-01,Industrial,Depreciation,Depreciation,Budget,-27500.00
+2026-08-01,Industrial,Interest expense,Interest,Budget,-6600.00
+2026-08-01,Industrial,Income tax,Tax,Budget,-37424.64
+2026-08-01,Consumer,Product revenue,Revenue,Budget,819878.10
+2026-08-01,Consumer,Service revenue,Revenue,Budget,144684.37
+2026-08-01,Consumer,Sales returns,Revenue,Budget,-28936.87
+2026-08-01,Consumer,Materials,Cost of sales,Budget,-342088.11
+2026-08-01,Consumer,Direct labor,Cost of sales,Budget,-184201.29
+2026-08-01,Consumer,Salaries & wages,Operating expense,Budget,-125949.60
+2026-08-01,Consumer,Marketing,Operating expense,Budget,-53978.40
+2026-08-01,Consumer,Rent & facilities,Operating expense,Budget,-31500.00
+2026-08-01,Consumer,Software & IT,Operating expense,Budget,-17992.80
+2026-08-01,Consumer,Travel,Operating expense,Budget,-8996.40
+2026-08-01,Consumer,Depreciation,Depreciation,Budget,-22500.00
+2026-08-01,Consumer,Interest expense,Interest,Budget,-5400.00
+2026-08-01,Consumer,Income tax,Tax,Budget,-25688.02
+2026-08-01,Healthcare,Product revenue,Revenue,Budget,715370.30
+2026-08-01,Healthcare,Service revenue,Revenue,Budget,126241.82
+2026-08-01,Healthcare,Sales returns,Revenue,Budget,-8416.12
+2026-08-01,Healthcare,Materials,Cost of sales,Budget,-255166.28
+2026-08-01,Healthcare,Direct labor,Cost of sales,Budget,-137397.23
+2026-08-01,Healthcare,Salaries & wages,Operating expense,Budget,-112161.00
+2026-08-01,Healthcare,Marketing,Operating expense,Budget,-32046.00
+2026-08-01,Healthcare,Rent & facilities,Operating expense,Budget,-26250.00
+2026-08-01,Healthcare,Software & IT,Operating expense,Budget,-16023.00
+2026-08-01,Healthcare,Travel,Operating expense,Budget,-8011.50
+2026-08-01,Healthcare,Depreciation,Depreciation,Budget,-18750.00
+2026-08-01,Healthcare,Interest expense,Interest,Budget,-4500.00
+2026-08-01,Healthcare,Income tax,Tax,Budget,-45802.80
+2026-08-01,Services,Product revenue,Revenue,Budget,177463.72
+2026-08-01,Services,Service revenue,Revenue,Budget,414082.01
+2026-08-01,Services,Sales returns,Revenue,Budget,-2957.73
+2026-08-01,Services,Materials,Cost of sales,Budget,-65650.20
+2026-08-01,Services,Direct labor,Cost of sales,Budget,-262600.80
+2026-08-01,Services,Salaries & wages,Operating expense,Budget,-79233.00
+2026-08-01,Services,Marketing,Operating expense,Budget,-16978.50
+2026-08-01,Services,Rent & facilities,Operating expense,Budget,-19250.00
+2026-08-01,Services,Software & IT,Operating expense,Budget,-11319.00
+2026-08-01,Services,Travel,Operating expense,Budget,-5659.50
+2026-08-01,Services,Depreciation,Depreciation,Budget,-13750.00
+2026-08-01,Services,Interest expense,Interest,Budget,-3300.00
+2026-08-01,Services,Income tax,Tax,Budget,-21170.16
+2026-08-01,Online,Product revenue,Revenue,Budget,415111.67
+2026-08-01,Online,Service revenue,Revenue,Budget,73255.00
+2026-08-01,Online,Sales returns,Revenue,Budget,-19534.67
+2026-08-01,Online,Materials,Cost of sales,Budget,-165556.30
+2026-08-01,Online,Direct labor,Cost of sales,Budget,-89145.70
+2026-08-01,Online,Salaries & wages,Operating expense,Budget,-63112.00
+2026-08-01,Online,Marketing,Operating expense,Budget,-40572.00
+2026-08-01,Online,Rent & facilities,Operating expense,Budget,-14000.00
+2026-08-01,Online,Software & IT,Operating expense,Budget,-9016.00
+2026-08-01,Online,Travel,Operating expense,Budget,-4508.00
+2026-08-01,Online,Depreciation,Depreciation,Budget,-10000.00
+2026-08-01,Online,Interest expense,Interest,Budget,-2400.00
+2026-08-01,Online,Income tax,Tax,Budget,-12597.60
+2026-09-01,Industrial,Product revenue,Revenue,Budget,1072390.22
+2026-09-01,Industrial,Service revenue,Revenue,Budget,189245.33
+2026-09-01,Industrial,Sales returns,Revenue,Budget,-12616.36
+2026-09-01,Industrial,Materials,Cost of sales,Budget,-460575.83
+2026-09-01,Industrial,Direct labor,Cost of sales,Budget,-248002.37
+2026-09-01,Industrial,Salaries & wages,Operating expense,Budget,-168137.20
+2026-09-01,Industrial,Marketing,Operating expense,Budget,-48039.20
+2026-09-01,Industrial,Rent & facilities,Operating expense,Budget,-38500.00
+2026-09-01,Industrial,Software & IT,Operating expense,Budget,-24019.60
+2026-09-01,Industrial,Travel,Operating expense,Budget,-12009.80
+2026-09-01,Industrial,Depreciation,Depreciation,Budget,-27500.00
+2026-09-01,Industrial,Interest expense,Interest,Budget,-6600.00
+2026-09-01,Industrial,Income tax,Tax,Budget,-40223.04
+2026-09-01,Consumer,Product revenue,Revenue,Budget,861708.62
+2026-09-01,Consumer,Service revenue,Revenue,Budget,152066.23
+2026-09-01,Consumer,Sales returns,Revenue,Budget,-30413.25
+2026-09-01,Consumer,Materials,Cost of sales,Budget,-359541.59
+2026-09-01,Consumer,Direct labor,Cost of sales,Budget,-193599.32
+2026-09-01,Consumer,Salaries & wages,Operating expense,Budget,-132375.60
+2026-09-01,Consumer,Marketing,Operating expense,Budget,-56732.40
+2026-09-01,Consumer,Rent & facilities,Operating expense,Budget,-31500.00
+2026-09-01,Consumer,Software & IT,Operating expense,Budget,-18910.80
+2026-09-01,Consumer,Travel,Operating expense,Budget,-9455.40
+2026-09-01,Consumer,Depreciation,Depreciation,Budget,-22500.00
+2026-09-01,Consumer,Interest expense,Interest,Budget,-5400.00
+2026-09-01,Consumer,Income tax,Tax,Budget,-27725.98
+2026-09-01,Healthcare,Product revenue,Revenue,Budget,751868.79
+2026-09-01,Healthcare,Service revenue,Revenue,Budget,132682.73
+2026-09-01,Healthcare,Sales returns,Revenue,Budget,-8845.52
+2026-09-01,Healthcare,Materials,Cost of sales,Budget,-268184.96
+2026-09-01,Healthcare,Direct labor,Cost of sales,Budget,-144407.29
+2026-09-01,Healthcare,Salaries & wages,Operating expense,Budget,-117883.50
+2026-09-01,Healthcare,Marketing,Operating expense,Budget,-33681.00
+2026-09-01,Healthcare,Rent & facilities,Operating expense,Budget,-26250.00
+2026-09-01,Healthcare,Software & IT,Operating expense,Budget,-16840.50
+2026-09-01,Healthcare,Travel,Operating expense,Budget,-8420.25
+2026-09-01,Healthcare,Depreciation,Depreciation,Budget,-18750.00
+2026-09-01,Healthcare,Interest expense,Interest,Budget,-4500.00
+2026-09-01,Healthcare,Income tax,Tax,Budget,-48745.80
+2026-09-01,Services,Product revenue,Revenue,Budget,186517.99
+2026-09-01,Services,Service revenue,Revenue,Budget,435208.64
+2026-09-01,Services,Sales returns,Revenue,Budget,-3108.63
+2026-09-01,Services,Materials,Cost of sales,Budget,-68999.70
+2026-09-01,Services,Direct labor,Cost of sales,Budget,-275998.80
+2026-09-01,Services,Salaries & wages,Operating expense,Budget,-83275.50
+2026-09-01,Services,Marketing,Operating expense,Budget,-17844.75
+2026-09-01,Services,Rent & facilities,Operating expense,Budget,-19250.00
+2026-09-01,Services,Software & IT,Operating expense,Budget,-11896.50
+2026-09-01,Services,Travel,Operating expense,Budget,-5948.25
+2026-09-01,Services,Depreciation,Depreciation,Budget,-13750.00
+2026-09-01,Services,Interest expense,Interest,Budget,-3300.00
+2026-09-01,Services,Income tax,Tax,Budget,-22694.76
+2026-09-01,Online,Product revenue,Revenue,Budget,436290.83
+2026-09-01,Online,Service revenue,Revenue,Budget,76992.50
+2026-09-01,Online,Sales returns,Revenue,Budget,-20531.33
+2026-09-01,Online,Materials,Cost of sales,Budget,-174003.05
+2026-09-01,Online,Direct labor,Cost of sales,Budget,-93693.95
+2026-09-01,Online,Salaries & wages,Operating expense,Budget,-66332.00
+2026-09-01,Online,Marketing,Operating expense,Budget,-42642.00
+2026-09-01,Online,Rent & facilities,Operating expense,Budget,-14000.00
+2026-09-01,Online,Software & IT,Operating expense,Budget,-9476.00
+2026-09-01,Online,Travel,Operating expense,Budget,-4738.00
+2026-09-01,Online,Depreciation,Depreciation,Budget,-10000.00
+2026-09-01,Online,Interest expense,Interest,Budget,-2400.00
+2026-09-01,Online,Income tax,Tax,Budget,-13563.60
+2026-10-01,Industrial,Product revenue,Revenue,Budget,1093213.33
+2026-10-01,Industrial,Service revenue,Revenue,Budget,192920.00
+2026-10-01,Industrial,Sales returns,Revenue,Budget,-12861.33
+2026-10-01,Industrial,Materials,Cost of sales,Budget,-469519.05
+2026-10-01,Industrial,Direct labor,Cost of sales,Budget,-252817.95
+2026-10-01,Industrial,Salaries & wages,Operating expense,Budget,-171402.00
+2026-10-01,Industrial,Marketing,Operating expense,Budget,-48972.00
+2026-10-01,Industrial,Rent & facilities,Operating expense,Budget,-38500.00
+2026-10-01,Industrial,Software & IT,Operating expense,Budget,-24486.00
+2026-10-01,Industrial,Travel,Operating expense,Budget,-12243.00
+2026-10-01,Industrial,Depreciation,Depreciation,Budget,-27500.00
+2026-10-01,Industrial,Interest expense,Interest,Budget,-6600.00
+2026-10-01,Industrial,Income tax,Tax,Budget,-41342.40
+2026-10-01,Consumer,Product revenue,Revenue,Budget,878440.82
+2026-10-01,Consumer,Service revenue,Revenue,Budget,155018.97
+2026-10-01,Consumer,Sales returns,Revenue,Budget,-31003.79
+2026-10-01,Consumer,Materials,Cost of sales,Budget,-366522.98
+2026-10-01,Consumer,Direct labor,Cost of sales,Budget,-197358.52
+2026-10-01,Consumer,Salaries & wages,Operating expense,Budget,-134946.00
+2026-10-01,Consumer,Marketing,Operating expense,Budget,-57834.00
+2026-10-01,Consumer,Rent & facilities,Operating expense,Budget,-31500.00
+2026-10-01,Consumer,Software & IT,Operating expense,Budget,-19278.00
+2026-10-01,Consumer,Travel,Operating expense,Budget,-9639.00
+2026-10-01,Consumer,Depreciation,Depreciation,Budget,-22500.00
+2026-10-01,Consumer,Interest expense,Interest,Budget,-5400.00
+2026-10-01,Consumer,Income tax,Tax,Budget,-28541.16
+2026-10-01,Healthcare,Product revenue,Revenue,Budget,766468.18
+2026-10-01,Healthcare,Service revenue,Revenue,Budget,135259.09
+2026-10-01,Healthcare,Sales returns,Revenue,Budget,-9017.27
+2026-10-01,Healthcare,Materials,Cost of sales,Budget,-273392.44
+2026-10-01,Healthcare,Direct labor,Cost of sales,Budget,-147211.31
+2026-10-01,Healthcare,Salaries & wages,Operating expense,Budget,-120172.50
+2026-10-01,Healthcare,Marketing,Operating expense,Budget,-34335.00
+2026-10-01,Healthcare,Rent & facilities,Operating expense,Budget,-26250.00
+2026-10-01,Healthcare,Software & IT,Operating expense,Budget,-17167.50
+2026-10-01,Healthcare,Travel,Operating expense,Budget,-8583.75
+2026-10-01,Healthcare,Depreciation,Depreciation,Budget,-18750.00
+2026-10-01,Healthcare,Interest expense,Interest,Budget,-4500.00
+2026-10-01,Healthcare,Income tax,Tax,Budget,-49923.00
+2026-10-01,Services,Product revenue,Revenue,Budget,190139.70
+2026-10-01,Services,Service revenue,Revenue,Budget,443659.30
+2026-10-01,Services,Sales returns,Revenue,Budget,-3168.99
+2026-10-01,Services,Materials,Cost of sales,Budget,-70339.50
+2026-10-01,Services,Direct labor,Cost of sales,Budget,-281358.00
+2026-10-01,Services,Salaries & wages,Operating expense,Budget,-84892.50
+2026-10-01,Services,Marketing,Operating expense,Budget,-18191.25
+2026-10-01,Services,Rent & facilities,Operating expense,Budget,-19250.00
+2026-10-01,Services,Software & IT,Operating expense,Budget,-12127.50
+2026-10-01,Services,Travel,Operating expense,Budget,-6063.75
+2026-10-01,Services,Depreciation,Depreciation,Budget,-13750.00
+2026-10-01,Services,Interest expense,Interest,Budget,-3300.00
+2026-10-01,Services,Income tax,Tax,Budget,-23304.60
+2026-10-01,Online,Product revenue,Revenue,Budget,444762.50
+2026-10-01,Online,Service revenue,Revenue,Budget,78487.50
+2026-10-01,Online,Sales returns,Revenue,Budget,-20930.00
+2026-10-01,Online,Materials,Cost of sales,Budget,-177381.75
+2026-10-01,Online,Direct labor,Cost of sales,Budget,-95513.25
+2026-10-01,Online,Salaries & wages,Operating expense,Budget,-67620.00
+2026-10-01,Online,Marketing,Operating expense,Budget,-43470.00
+2026-10-01,Online,Rent & facilities,Operating expense,Budget,-14000.00
+2026-10-01,Online,Software & IT,Operating expense,Budget,-9660.00
+2026-10-01,Online,Travel,Operating expense,Budget,-4830.00
+2026-10-01,Online,Depreciation,Depreciation,Budget,-10000.00
+2026-10-01,Online,Interest expense,Interest,Budget,-2400.00
+2026-10-01,Online,Income tax,Tax,Budget,-13950.00
+2026-11-01,Industrial,Product revenue,Revenue,Budget,1103624.89
+2026-11-01,Industrial,Service revenue,Revenue,Budget,194757.33
+2026-11-01,Industrial,Sales returns,Revenue,Budget,-12983.82
+2026-11-01,Industrial,Materials,Cost of sales,Budget,-473990.66
+2026-11-01,Industrial,Direct labor,Cost of sales,Budget,-255225.74
+2026-11-01,Industrial,Salaries & wages,Operating expense,Budget,-173034.40
+2026-11-01,Industrial,Marketing,Operating expense,Budget,-49438.40
+2026-11-01,Industrial,Rent & facilities,Operating expense,Budget,-38500.00
+2026-11-01,Industrial,Software & IT,Operating expense,Budget,-24719.20
+2026-11-01,Industrial,Travel,Operating expense,Budget,-12359.60
+2026-11-01,Industrial,Depreciation,Depreciation,Budget,-27500.00
+2026-11-01,Industrial,Interest expense,Interest,Budget,-6600.00
+2026-11-01,Industrial,Income tax,Tax,Budget,-41902.08
+2026-11-01,Consumer,Product revenue,Revenue,Budget,886806.93
+2026-11-01,Consumer,Service revenue,Revenue,Budget,156495.34
+2026-11-01,Consumer,Sales returns,Revenue,Budget,-31299.07
+2026-11-01,Consumer,Materials,Cost of sales,Budget,-370013.67
+2026-11-01,Consumer,Direct labor,Cost of sales,Budget,-199238.13
+2026-11-01,Consumer,Salaries & wages,Operating expense,Budget,-136231.20
+2026-11-01,Consumer,Marketing,Operating expense,Budget,-58384.80
+2026-11-01,Consumer,Rent & facilities,Operating expense,Budget,-31500.00
+2026-11-01,Consumer,Software & IT,Operating expense,Budget,-19461.60
+2026-11-01,Consumer,Travel,Operating expense,Budget,-9730.80
+2026-11-01,Consumer,Depreciation,Depreciation,Budget,-22500.00
+2026-11-01,Consumer,Interest expense,Interest,Budget,-5400.00
+2026-11-01,Consumer,Income tax,Tax,Budget,-28948.75
+2026-11-01,Healthcare,Product revenue,Revenue,Budget,773767.88
+2026-11-01,Healthcare,Service revenue,Revenue,Budget,136547.27
+2026-11-01,Healthcare,Sales returns,Revenue,Budget,-9103.15
+2026-11-01,Healthcare,Materials,Cost of sales,Budget,-275996.18
+2026-11-01,Healthcare,Direct labor,Cost of sales,Budget,-148613.33
+2026-11-01,Healthcare,Salaries & wages,Operating expense,Budget,-121317.00
+2026-11-01,Healthcare,Marketing,Operating expense,Budget,-34662.00
+2026-11-01,Healthcare,Rent & facilities,Operating expense,Budget,-26250.00
+2026-11-01,Healthcare,Software & IT,Operating expense,Budget,-17331.00
+2026-11-01,Healthcare,Travel,Operating expense,Budget,-8665.50
+2026-11-01,Healthcare,Depreciation,Depreciation,Budget,-18750.00
+2026-11-01,Healthcare,Interest expense,Interest,Budget,-4500.00
+2026-11-01,Healthcare,Income tax,Tax,Budget,-50511.60
+2026-11-01,Services,Product revenue,Revenue,Budget,191950.55
+2026-11-01,Services,Service revenue,Revenue,Budget,447884.62
+2026-11-01,Services,Sales returns,Revenue,Budget,-3199.18
+2026-11-01,Services,Materials,Cost of sales,Budget,-71009.40
+2026-11-01,Services,Direct labor,Cost of sales,Budget,-284037.60
+2026-11-01,Services,Salaries & wages,Operating expense,Budget,-85701.00
+2026-11-01,Services,Marketing,Operating expense,Budget,-18364.50
+2026-11-01,Services,Rent & facilities,Operating expense,Budget,-19250.00
+2026-11-01,Services,Software & IT,Operating expense,Budget,-12243.00
+2026-11-01,Services,Travel,Operating expense,Budget,-6121.50
+2026-11-01,Services,Depreciation,Depreciation,Budget,-13750.00
+2026-11-01,Services,Interest expense,Interest,Budget,-3300.00
+2026-11-01,Services,Income tax,Tax,Budget,-23609.52
+2026-11-01,Online,Product revenue,Revenue,Budget,448998.33
+2026-11-01,Online,Service revenue,Revenue,Budget,79235.00
+2026-11-01,Online,Sales returns,Revenue,Budget,-21129.33
+2026-11-01,Online,Materials,Cost of sales,Budget,-179071.10
+2026-11-01,Online,Direct labor,Cost of sales,Budget,-96422.90
+2026-11-01,Online,Salaries & wages,Operating expense,Budget,-68264.00
+2026-11-01,Online,Marketing,Operating expense,Budget,-43884.00
+2026-11-01,Online,Rent & facilities,Operating expense,Budget,-14000.00
+2026-11-01,Online,Software & IT,Operating expense,Budget,-9752.00
+2026-11-01,Online,Travel,Operating expense,Budget,-4876.00
+2026-11-01,Online,Depreciation,Depreciation,Budget,-10000.00
+2026-11-01,Online,Interest expense,Interest,Budget,-2400.00
+2026-11-01,Online,Income tax,Tax,Budget,-14143.20
+2026-12-01,Industrial,Product revenue,Revenue,Budget,1124448.00
+2026-12-01,Industrial,Service revenue,Revenue,Budget,198432.00
+2026-12-01,Industrial,Sales returns,Revenue,Budget,-13228.80
+2026-12-01,Industrial,Materials,Cost of sales,Budget,-482933.88
+2026-12-01,Industrial,Direct labor,Cost of sales,Budget,-260041.32
+2026-12-01,Industrial,Salaries & wages,Operating expense,Budget,-176299.20
+2026-12-01,Industrial,Marketing,Operating expense,Budget,-50371.20
+2026-12-01,Industrial,Rent & facilities,Operating expense,Budget,-38500.00
+2026-12-01,Industrial,Software & IT,Operating expense,Budget,-25185.60
+2026-12-01,Industrial,Travel,Operating expense,Budget,-12592.80
+2026-12-01,Industrial,Depreciation,Depreciation,Budget,-27500.00
+2026-12-01,Industrial,Interest expense,Interest,Budget,-6600.00
+2026-12-01,Industrial,Income tax,Tax,Budget,-43021.44
+2026-12-01,Consumer,Product revenue,Revenue,Budget,903539.13
+2026-12-01,Consumer,Service revenue,Revenue,Budget,159448.08
+2026-12-01,Consumer,Sales returns,Revenue,Budget,-31889.62
+2026-12-01,Consumer,Materials,Cost of sales,Budget,-376995.06
+2026-12-01,Consumer,Direct labor,Cost of sales,Budget,-202997.34
+2026-12-01,Consumer,Salaries & wages,Operating expense,Budget,-138801.60
+2026-12-01,Consumer,Marketing,Operating expense,Budget,-59486.40
+2026-12-01,Consumer,Rent & facilities,Operating expense,Budget,-31500.00
+2026-12-01,Consumer,Software & IT,Operating expense,Budget,-19828.80
+2026-12-01,Consumer,Travel,Operating expense,Budget,-9914.40
+2026-12-01,Consumer,Depreciation,Depreciation,Budget,-22500.00
+2026-12-01,Consumer,Interest expense,Interest,Budget,-5400.00
+2026-12-01,Consumer,Income tax,Tax,Budget,-29763.94
+2026-12-01,Healthcare,Product revenue,Revenue,Budget,788367.27
+2026-12-01,Healthcare,Service revenue,Revenue,Budget,139123.64
+2026-12-01,Healthcare,Sales returns,Revenue,Budget,-9274.91
+2026-12-01,Healthcare,Materials,Cost of sales,Budget,-281203.65
+2026-12-01,Healthcare,Direct labor,Cost of sales,Budget,-151417.35
+2026-12-01,Healthcare,Salaries & wages,Operating expense,Budget,-123606.00
+2026-12-01,Healthcare,Marketing,Operating expense,Budget,-35316.00
+2026-12-01,Healthcare,Rent & facilities,Operating expense,Budget,-26250.00
+2026-12-01,Healthcare,Software & IT,Operating expense,Budget,-17658.00
+2026-12-01,Healthcare,Travel,Operating expense,Budget,-8829.00
+2026-12-01,Healthcare,Depreciation,Depreciation,Budget,-18750.00
+2026-12-01,Healthcare,Interest expense,Interest,Budget,-4500.00
+2026-12-01,Healthcare,Income tax,Tax,Budget,-51688.80
+2026-12-01,Services,Product revenue,Revenue,Budget,195572.26
+2026-12-01,Services,Service revenue,Revenue,Budget,456335.28
+2026-12-01,Services,Sales returns,Revenue,Budget,-3259.54
+2026-12-01,Services,Materials,Cost of sales,Budget,-72349.20
+2026-12-01,Services,Direct labor,Cost of sales,Budget,-289396.80
+2026-12-01,Services,Salaries & wages,Operating expense,Budget,-87318.00
+2026-12-01,Services,Marketing,Operating expense,Budget,-18711.00
+2026-12-01,Services,Rent & facilities,Operating expense,Budget,-19250.00
+2026-12-01,Services,Software & IT,Operating expense,Budget,-12474.00
+2026-12-01,Services,Travel,Operating expense,Budget,-6237.00
+2026-12-01,Services,Depreciation,Depreciation,Budget,-13750.00
+2026-12-01,Services,Interest expense,Interest,Budget,-3300.00
+2026-12-01,Services,Income tax,Tax,Budget,-24219.36
+2026-12-01,Online,Product revenue,Revenue,Budget,457470.00
+2026-12-01,Online,Service revenue,Revenue,Budget,80730.00
+2026-12-01,Online,Sales returns,Revenue,Budget,-21528.00
+2026-12-01,Online,Materials,Cost of sales,Budget,-182449.80
+2026-12-01,Online,Direct labor,Cost of sales,Budget,-98242.20
+2026-12-01,Online,Salaries & wages,Operating expense,Budget,-69552.00
+2026-12-01,Online,Marketing,Operating expense,Budget,-44712.00
+2026-12-01,Online,Rent & facilities,Operating expense,Budget,-14000.00
+2026-12-01,Online,Software & IT,Operating expense,Budget,-9936.00
+2026-12-01,Online,Travel,Operating expense,Budget,-4968.00
+2026-12-01,Online,Depreciation,Depreciation,Budget,-10000.00
+2026-12-01,Online,Interest expense,Interest,Budget,-2400.00
+2026-12-01,Online,Income tax,Tax,Budget,-14529.60
