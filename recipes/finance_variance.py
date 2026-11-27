@@ -40,6 +40,7 @@ from tdb.twb_kit import (  # noqa: E402
     NL,
     OUTER,
     PLAIN,
+    SLATE,
     H,
     Kit,
     U,
@@ -47,6 +48,7 @@ from tdb.twb_kit import (  # noqa: E402
     assemble,
     esc,
     formatted,
+    kpi_card,
     lines,
     run,
     tooltip,
@@ -126,6 +128,13 @@ calc("Calc_var_txt", "Variance (text)", "string", "measure", "nominal", smoney("
 calc("Calc_adverse_txt", "Unfavorable variance (text)", "string", "measure", "nominal", smoney("[Calc_adverse]"))
 calc("Calc_var_pct_txt", "Variance % (text)", "string", "measure", "nominal",
      'IF ISNULL([Calc_var_pct]) THEN "n/a" ELSE ' + fmt.tableau_pct("[Calc_var_pct]", signed=True) + " END")
+# KPI sparklines: the cards total ALL months, so each line spans all months too (no window filter); the plotted
+# series is shifted to its own minimum (Kit.spark_calc), the tooltip shows the real monthly value
+calc("Calc_one", "Trend (series)", "string", "dimension", "nominal", '"Trend"')
+SPARK_VALUES = ["Calc_actual", "Calc_budget", "Calc_var", "Calc_var_pct"]
+for _v in SPARK_VALUES:
+    K.spark_calc(f"Calc_spark_{_v[5:]}", f"Sparkline {_v[5:]} (shifted)", f"[{_v}]")
+
 # Rank and top-N come from the CSV (account_tier, written by src/tdb/derive.py), not from table calculations.
 
 # fixed instances of base columns
@@ -134,6 +143,7 @@ INST_BASE = K.inst_base = {
     "department": ("department", "None", "none:department:nk", "nominal"),
     "account": ("account", "None", "none:account:nk", "nominal"),
     "month": ("period", "Month-Trunc", "tmn:period:ok", "ordinal"),
+    "month_c": ("period", "Month-Trunc", "tmn:period:qk", "quantitative"),
     "records": ("Number of Records", "Sum", "sum:Number of Records:qk", "quantitative"),
 }
 
@@ -146,6 +156,7 @@ INST_BASE = K.inst_base = {
 PALETTES = K.palettes = {
     "Calc_flag_unfav": [("Unfavorable", ACCENT), ("Favorable", LIGHT)],
     "Calc_flag_month": [("Unfavorable month", ACCENT), ("Favorable month", DARK)],
+    "Calc_one": [("Trend", SLATE)],
 }
 
 
@@ -193,6 +204,13 @@ def worksheets() -> str:
                          ["Net cost: expenses less revenue"], []))
     out.append(kpi_sheet("KPI variance pct", "Calc_var_pct_txt", "Variance % vs budget",
                          ["vs budget ", field("Calc_budget_txt")], ["Calc_budget_txt"]))
+
+    for spark, value, what in zip(SPARKS, SPARK_VALUES, ["actual", "budget", "variance vs budget", "variance % vs budget"],
+                                  strict=True):
+        tip = tooltip(run(f"&lt;{ref('month_c')}&gt;", INK, "Tableau Semibold", 11), NL,
+                      run(f"&lt;{ref(value)}&gt; {what}", "#475569", "Tableau Book", 10))
+        out.append(K.spark_sheet(spark, month="month_c", plot=f"Calc_spark_{value[5:]}", value=value,
+                                 color_flag="Calc_one", used=[], tip=tip))
 
     month_tip = tooltip(run(f"&lt;{ref('month')}&gt;", INK, "Tableau Semibold", 11), NL,
                         run(f"Actual &lt;{ref('Calc_actual_txt')}&gt; vs budget &lt;{ref('Calc_budget_txt')}&gt;",
@@ -256,6 +274,7 @@ def worksheets() -> str:
 SHEETS = ["KPI actual", "KPI budget", "KPI variance", "KPI variance pct", "Monthly actual vs budget",
           "Variance by department", "Top 10 accounts"]
 KPI_SHEETS = SHEETS[:4]
+SPARKS = [f"{k} trend" for k in KPI_SHEETS]  # "KPI ..." names: the validator keeps them out of every filter action
 HIDDEN: list[str] = []
 
 
@@ -266,8 +285,8 @@ def dashboard() -> str:
     iw = W - 2 * OUTER                       # 1256
     kw = (iw - 3 * OUTER) // 4               # 305
     y_head, h_head = OUTER, 52
-    y_kpi, h_kpi = y_head + h_head + OUTER, 112
-    y_trend, h_trend = y_kpi + h_kpi + OUTER, 272
+    y_kpi, h_kpi = y_head + h_head + OUTER, 164
+    y_trend, h_trend = y_kpi + h_kpi + OUTER, 256
     y_low = y_trend + h_trend + OUTER
     h_low = H - OUTER - y_low
     w_dept = 640
@@ -283,8 +302,7 @@ def dashboard() -> str:
         + PLAIN + "</zone>",
     ]
     for i, name in enumerate(KPI_SHEETS):
-        zones.append(f'<zone {zone_box(OUTER + i * (kw + OUTER), y_kpi, kw, h_kpi)} id="{4 + i}" '
-                     f'name="{esc(name)}" show-title="false">{CARD_STYLE}</zone>')
+        zones.append(kpi_card(OUTER + i * (kw + OUTER), y_kpi, kw, h_kpi, (11 + i, 4 + i, 15 + i), name, SPARKS[i]))
     zones += [
         f'<zone {zone_box(OUTER, y_trend, iw, h_trend)} id="8" name="Monthly actual vs budget" show-title="true">{CARD_STYLE}</zone>',
         f'<zone {zone_box(OUTER, y_low, w_dept, h_low)} id="9" name="Variance by department" show-title="true">{CARD_STYLE}</zone>',
@@ -302,7 +320,7 @@ def actions() -> str:
     """One filter action: a department bar filters the monthly chart and the account ranking (not the KPI cards)."""
     src, fld = "Variance by department", "department"
     cap = f"Filter from {src}"
-    exclude = ",".join([src, *KPI_SHEETS, *HIDDEN])
+    exclude = ",".join([src, *KPI_SHEETS, *SPARKS, *HIDDEN])
     expr = f"tsl:{DASH.replace(' ', '%20')}?%5B{DS}%5D.%5B{fld}%5D~s0=&lt;[{fld}]~na&gt;"
     return (
         f"    <action caption='{esc(cap)}' name='[Action1]'>\n"
@@ -319,8 +337,8 @@ def windows() -> str:
     cards = ("<cards><edge name='left'><strip size='160'><card type='pages' /><card type='filters' />"
              "<card type='marks' /></strip></edge></cards>")
     hidden = "".join(f"<window class='worksheet' hidden='true' name='{esc(n)}'>{cards}</window>"
-                     for n in [*KPI_SHEETS, *HIDDEN, "Monthly actual vs budget", "Variance by department", "Top 10 accounts"])
-    views = "".join(f"<viewpoint name='{esc(n)}'><zoom type='entire-view' /></viewpoint>" for n in SHEETS)
+                     for n in [*KPI_SHEETS, *SPARKS, *HIDDEN, "Monthly actual vs budget", "Variance by department", "Top 10 accounts"])
+    views = "".join(f"<viewpoint name='{esc(n)}'><zoom type='entire-view' /></viewpoint>" for n in [*SHEETS, *SPARKS])
     return (f"  <windows source-height='30'>\n    {hidden}\n"
             f"    <window class='dashboard' maximized='true' name='{esc(DASH)}'>\n"
             f"      <viewpoints>{views}</viewpoints>\n      <active id='-1' />\n"
@@ -330,7 +348,7 @@ def windows() -> str:
 def datasource() -> str:
     cols = "".join(f"<column datatype='{dt}' name='{n}' ordinal='{i}' />" for i, (n, dt) in enumerate(CSV_COLUMNS))
     all_cols = "".join(column_xml(n) for n in [*BASE, *CALCS])
-    instances = "".join(f"      {instance_xml(k)}\n" for k in ("Calc_flag_unfav", "Calc_flag_month"))
+    instances = "".join(f"      {instance_xml(k)}\n" for k in ("Calc_flag_unfav", "Calc_flag_month", "Calc_one"))
     pal = "".join(palette_xml(k, False) for k in PALETTES)
     return (
         f"    <datasource caption='{DS_CAPTION}' inline='true' name='{DS}' version='18.1'>\n"
