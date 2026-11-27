@@ -42,6 +42,7 @@ from tdb.twb_kit import (  # noqa: E402
     assemble,
     esc,
     formatted,
+    kpi_card,
     lines,
     run,
     tooltip,
@@ -130,6 +131,15 @@ calc("Calc_prior_lbl", "Prior month (label)", "string", "measure", "nominal",
 calc("Calc_top_flag", "Top 3 flag", "string", "measure", "nominal",
      'IF ATTR([product_tier]) = "Top 3" THEN "Top 3" ELSE "Other top 10" END')
 
+# KPI sparklines: the latest 12 months; the growth line is month-over-month growth (LOOKUP along the month axis,
+# the table-calc idiom Desktop saved in a CPI workbook), so its latest point equals the growth card
+calc("Calc_spark_win", "Sparkline window", "string", "dimension", "nominal",
+     "IF DATETRUNC('month',[order_date]) > DATEADD('month',-12,[Calc_latest_m]) "
+     'THEN "Last 12 months" ELSE "Earlier" END')
+calc("Calc_mom_series", "Revenue growth vs prior month (by month)", "real", "measure", "quantitative",
+     "IF ZN(LOOKUP(SUM([revenue_usd]),-1)) = 0 THEN NULL "
+     "ELSE (SUM([revenue_usd]) - LOOKUP(SUM([revenue_usd]),-1)) / LOOKUP(SUM([revenue_usd]),-1) END", PCT, tc=True)
+
 # Rank and top-N come from the CSV (product_tier, written by src/tdb/derive.py), not from table calculations.
 
 # fixed instances of base columns
@@ -139,6 +149,7 @@ INST_BASE = K.inst_base = {
     "tier": ("product_tier", "None", "none:product_tier:nk", "nominal"),
     "category": ("category", "None", "none:category:nk", "nominal"),
     "month": ("order_date", "Month-Trunc", "tmn:order_date:ok", "ordinal"),
+    "month_c": ("order_date", "Month-Trunc", "tmn:order_date:qk", "quantitative"),
     "records": ("Number of Records", "Sum", "sum:Number of Records:qk", "quantitative"),
 }
 
@@ -172,6 +183,14 @@ def top_filter() -> str:
             f"{members}</groupfilter></filter>")
 
 
+def spark_filter() -> str:
+    """Categorical filter on the window calc (same XML as top_filter): keep the latest 12 months."""
+    lvl = f"[{inst('Calc_spark_win')[2]}]"
+    return (f"<filter class='categorical' column='{ref('Calc_spark_win')}'><groupfilter function='union' "
+            "user:ui-domain='database' user:ui-enumeration='inclusive' user:ui-marker='enumerate'>"
+            f"<groupfilter function='member' level='{lvl}' member='&quot;Last 12 months&quot;' /></groupfilter></filter>")
+
+
 # 'Sep 25' instead of 'September 2025' (custom date formats start with '*', cf. '*m/d/yyyy' on a month-truncated
 # field in Tableau's Superstore sample; discrete headers take it in the label rule)
 MONTH_FMT = K.month_fmt()
@@ -189,6 +208,12 @@ def worksheets() -> str:
                          ["Calc_latest_lbl", "Calc_prior_lbl"]))
     out.append(kpi_sheet("KPI orders", "Calc_orders", "Orders",
                          ["Average order value ", field("Calc_aov")], ["Calc_aov"]))
+    for spark, value, what in zip(SPARKS, ["rev", "Calc_margin", "Calc_mom_series", "Calc_orders"],
+                                  ["revenue", "gross margin", "growth vs prior month", "orders"], strict=True):
+        tip = tooltip(run(f"&lt;{ref('month_c')}&gt;", INK, "Tableau Semibold", 11), NL,
+                      run(f"&lt;{ref(value)}&gt; {what}", "#475569", "Tableau Book", 10))
+        out.append(K.spark_sheet(spark, month="month_c", value=value, color_flag="Calc_one", used=["Calc_spark_win"],
+                                 filters=spark_filter(), tip=tip))
 
     month_tip = tooltip(run(f"&lt;{ref('month')}&gt;", INK, "Tableau Semibold", 11), NL,
                         run(f"&lt;{ref('rev')}&gt; revenue in the month", "#475569", "Tableau Book", 10))
@@ -238,6 +263,7 @@ def worksheets() -> str:
 SHEETS = ["KPI revenue", "KPI margin", "KPI growth", "KPI orders", "Monthly revenue", "Top 10 products",
           "Revenue by category"]
 KPI_SHEETS = SHEETS[:4]
+SPARKS = [f"{k} trend" for k in KPI_SHEETS]  # "KPI ..." names: the validator keeps them out of every filter action
 HIDDEN = ["Tooltip_Product_Trend"]
 
 
@@ -248,8 +274,8 @@ def dashboard() -> str:
     iw = W - 2 * OUTER                       # 1256
     kw = (iw - 3 * OUTER) // 4               # 305
     y_head, h_head = OUTER, 52
-    y_kpi, h_kpi = y_head + h_head + OUTER, 112
-    y_trend, h_trend = y_kpi + h_kpi + OUTER, 292
+    y_kpi, h_kpi = y_head + h_head + OUTER, 164
+    y_trend, h_trend = y_kpi + h_kpi + OUTER, 240
     y_low = y_trend + h_trend + OUTER
     h_low = H - OUTER - y_low
     w_prod = 740
@@ -265,8 +291,7 @@ def dashboard() -> str:
         + PLAIN + "</zone>",
     ]
     for i, name in enumerate(KPI_SHEETS):
-        zones.append(f'<zone {zone_box(OUTER + i * (kw + OUTER), y_kpi, kw, h_kpi)} id="{4 + i}" '
-                     f'name="{esc(name)}" show-title="false">{CARD_STYLE}</zone>')
+        zones.append(kpi_card(OUTER + i * (kw + OUTER), y_kpi, kw, h_kpi, (11 + i, 4 + i, 15 + i), name, SPARKS[i]))
     zones += [
         f'<zone {zone_box(OUTER, y_trend, iw, h_trend)} id="8" name="Monthly revenue" show-title="true">{CARD_STYLE}</zone>',
         f'<zone {zone_box(OUTER, y_low, w_prod, h_low)} id="9" name="Top 10 products" show-title="true">{CARD_STYLE}</zone>',
@@ -285,7 +310,7 @@ def actions() -> str:
     for n, (src, fld, other) in enumerate([("Top 10 products", "product", "Revenue by category"),
                                             ("Revenue by category", "category", "Top 10 products")], start=1):
         cap = f"Filter from {src}"
-        exclude = ",".join([src, other, *KPI_SHEETS, *HIDDEN])
+        exclude = ",".join([src, other, *KPI_SHEETS, *SPARKS, *HIDDEN])
         expr = (f"tsl:{DASH.replace(' ', '%20')}?%5B{DS}%5D.%5B{fld}%5D~s0=&lt;[{fld}]~na&gt;")
         out.append(
             f"    <action caption='{esc(cap)}' name='[Action{n}]'>\n"
@@ -303,8 +328,8 @@ def windows() -> str:
     cards = ("<cards><edge name='left'><strip size='160'><card type='pages' /><card type='filters' />"
              "<card type='marks' /></strip></edge></cards>")
     hidden = "".join(f"<window class='worksheet' hidden='true' name='{esc(n)}'>{cards}</window>"
-                     for n in [*KPI_SHEETS, *HIDDEN, "Monthly revenue", "Top 10 products", "Revenue by category"])
-    views = "".join(f"<viewpoint name='{esc(n)}'><zoom type='entire-view' /></viewpoint>" for n in SHEETS)
+                     for n in [*KPI_SHEETS, *SPARKS, *HIDDEN, "Monthly revenue", "Top 10 products", "Revenue by category"])
+    views = "".join(f"<viewpoint name='{esc(n)}'><zoom type='entire-view' /></viewpoint>" for n in [*SHEETS, *SPARKS])
     return (f"  <windows source-height='30'>\n    {hidden}\n"
             f"    <window class='dashboard' maximized='true' name='{esc(DASH)}'>\n"
             f"      <viewpoints>{views}</viewpoints>\n      <active id='-1' />\n"

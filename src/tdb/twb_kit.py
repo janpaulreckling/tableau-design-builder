@@ -219,3 +219,35 @@ class Kit:
     def month_fmt(self, key: str = "month") -> str:
         """'Mar 26' instead of 'March 2026': custom date formats are written with a leading '*'."""
         return f"<format attr='text-format' field='{self.ref(key)}' value='*mmm yy' />"
+
+    def spark_sheet(self, name: str, *, month: str, value: str, color_flag: str, used: list[str], filters: str = "",
+                    tip: str = "") -> str:
+        """A KPI sparkline: one slate line over a continuous month axis, both axes hidden, no gridlines or headers.
+        The y-axis is the sheet's own (never compare heights across cards). `month` must be a continuous
+        Month-Trunc instance (tmn:...:qk, as Desktop saves it); `color_flag` a one-value palette calc."""
+        enc = f"<color column='{self.ref(color_flag)}' />" + (f"<tooltip column='{self.ref(value)}' />" if tip else "")
+        return self.sheet(name, used=[month, value, color_flag, *used], mark="Line", encodings=enc,
+                          rows=self.ref(value), cols=self.ref(month), filters=filters, tooltip=tip,
+                          palette=self.palette_xml(color_flag, True),
+                          axis_hide=self.hide_axis("rows", value) + self.hide_axis("cols", month))
+
+
+SPARK_PX, CARD_INNER = 36, 8  # sparkline strip height; card and child padding (8 + 8 = the 16px card inset)
+
+
+def kpi_card(x: int, y: int, w: int, h: int, ids: tuple[int, int, int], kpi: str, spark: str) -> str:
+    """A KPI card as Desktop saves one with a mini chart (templates/finance_close.twb, zone 80): a vertical flow
+    container carrying the card border, the KPI text sheet, then the sparkline sheet at a fixed pixel height."""
+    cid, kid, sid = ids
+    child = (f"<zone-style><format attr='border-style' value='none' /><format attr='margin' value='0' />"
+             f"<format attr='padding' value='{CARD_INNER}' /><format attr='background-color' value='{CARD}' /></zone-style>")
+    box = (f"<zone-style><format attr='border-color' value='{BORDER}' /><format attr='border-style' value='solid' />"
+           f"<format attr='border-width' value='1' /><format attr='margin' value='0' />"
+           f"<format attr='padding' value='{CARD_INNER}' /><format attr='background-color' value='{CARD}' /></zone-style>")
+    ih = h - 2 * CARD_INNER
+    return (f'<zone {zone_box(x, y, w, h)} id="{cid}" param="vert" type-v2="layout-flow">'
+            f'<zone {zone_box(x + CARD_INNER, y + CARD_INNER, w - 2 * CARD_INNER, ih - SPARK_PX)} id="{kid}" '
+            f'name="{esc(kpi)}" show-title="false">{child}</zone>'
+            f'<zone {zone_box(x + CARD_INNER, y + CARD_INNER + ih - SPARK_PX, w - 2 * CARD_INNER, SPARK_PX)} '
+            f'fixed-size="{SPARK_PX}" is-fixed="true" id="{sid}" name="{esc(spark)}" show-title="false">{child}</zone>'
+            f"{box}</zone>")
