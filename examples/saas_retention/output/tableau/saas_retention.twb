@@ -182,7 +182,7 @@
       </table>
     </worksheet>
     <worksheet name='Customers with the largest MRR loss'>
-      <layout-options><title><formatted-text><run fontcolor='#0F172A' fontname='Tableau Semibold' fontsize='13'>Customers with the largest MRR loss</run><run>Æ&#10;</run><run fontcolor='#64748B' fontname='Tableau Book' fontsize='9'>The 10 largest net losses in 12 months; the accent marks customers who left, grey those who downgraded · click a bar to filter</run></formatted-text></title></layout-options>
+      <layout-options><title><formatted-text><run fontcolor='#0F172A' fontname='Tableau Semibold' fontsize='13'>Customers with the largest MRR loss</run><run>Æ&#10;</run><run fontcolor='#64748B' fontname='Tableau Book' fontsize='9'>The 10 largest net losses in 12 months across all segments (a segment may show none); the accent marks customers who left, grey those who downgraded · click a bar to filter</run></formatted-text></title></layout-options>
       <table>
         <view>
           <datasources><datasource caption='mrr_by_customer' name='federated.saas' /></datasources>

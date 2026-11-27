@@ -250,8 +250,8 @@ def worksheets() -> str:
                    f"<tooltip column='{ref('Calc_segment_txt')}' /><tooltip column='{ref('Calc_kind_txt')}' />"
                    f"<tooltip column='{ref('Calc_now_txt')}' />"),
         rows=ref("customer"), cols=ref("Calc_lost"), title="Customers with the largest MRR loss",
-        subtitle=f"The {S.TOP_N} largest net losses in 12 months; the accent marks customers who left, grey "
-                 "those who downgraded · click a bar to filter",
+        subtitle=f"The {S.TOP_N} largest net losses in 12 months across all segments (a segment may show none); "
+                 "the accent marks customers who left, grey those who downgraded · click a bar to filter",
         tooltip=tip(f"{f('customer')}", f"{f('Calc_lost_txt')} lost · {f('Calc_kind_txt')}",
                     f"{f('Calc_segment_txt')} · MRR now {f('Calc_now_txt')}"),
         label=bar_label("Calc_lost_txt"), palette=palette_xml("Calc_flag_lost", True),
