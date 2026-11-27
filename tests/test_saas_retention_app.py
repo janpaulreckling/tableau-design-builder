@@ -164,3 +164,23 @@ def test_no_mrr_header_alone_fills_an_older_template_role_it_did_not_fill_before
                 if hit:
                     got.setdefault(f"{name}|{drop}", {})[extra] = hit
     assert got == probes
+
+
+@pytest.mark.parametrize("example", sorted(EXAMPLES))
+def test_every_example_builds_into_its_own_template_with_any_one_role_left_out(example: str, tmp_path: Path) -> None:
+    """Api.build ranks templates by roles they do not know, then by required roles missing: the proposed mapping
+    builds into the example's own template, and with any one role left out the build either still lands there or
+    names that template's own missing column."""
+    csv_name, template = EXAMPLES[example]
+    src = ROOT / "examples" / example / "input" / csv_name
+    info = Api().inspect(str(src))
+    roles = {r["role"]: r["column"] for r in info["roles"] if r["column"]}
+    res = Api().build(str(src), roles, _form(tmp_path / "all", None))
+    assert res["ok"] and res["template"] == template, res.get("error")
+    own = A._contract(template)["roles"]
+    for role in roles:
+        res = Api().build(str(src), {r: c for r, c in roles.items() if r != role}, _form(tmp_path / role, None))
+        if res["ok"]:
+            assert res["template"] == template, (role, res["template"])
+        else:
+            assert f"({own[role]})" in res["error"], (role, res["error"])
