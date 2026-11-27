@@ -220,16 +220,26 @@ class Kit:
         """'Mar 26' instead of 'March 2026': custom date formats are written with a leading '*'."""
         return f"<format attr='text-format' field='{self.ref(key)}' value='*mmm yy' />"
 
-    def spark_sheet(self, name: str, *, month: str, value: str, color_flag: str, used: list[str], filters: str = "",
-                    tip: str = "") -> str:
+    def spark_calc(self, name: str, caption: str, expr: str) -> None:
+        """The plotted sparkline series: the aggregate `expr` minus its lowest point in the window. Tableau's automatic
+        axis starts at zero, which flattens a line far from zero; shifted, zero is the line's own minimum, so the
+        shape fills the strip. WINDOW_MIN is a table calc like LOOKUP (same <table-calc ordering-type='Rows' />)."""
+        self.calc(name, caption, "real", "measure", "quantitative", f"{expr} - WINDOW_MIN({expr})", tc=True)
+
+    def spark_sheet(self, name: str, *, month: str, plot: str, value: str, color_flag: str, used: list[str],
+                    filters: str = "", tip: str = "") -> str:
         """A KPI sparkline: one slate line over a continuous month axis, both axes hidden, no gridlines or headers.
-        The y-axis is the sheet's own (never compare heights across cards). `month` must be a continuous
-        Month-Trunc instance (tmn:...:qk, as Desktop saves it); `color_flag` a one-value palette calc."""
-        enc = f"<color column='{self.ref(color_flag)}' />" + (f"<tooltip column='{self.ref(value)}' />" if tip else "")
-        return self.sheet(name, used=[month, value, color_flag, *used], mark="Line", encodings=enc,
-                          rows=self.ref(value), cols=self.ref(month), filters=filters, tooltip=tip,
+        `plot` is a spark_calc series (own y-axis per card: never compare heights across cards); `value` the real
+        measure, shown in the tooltip. `month` must be a continuous Month-Trunc instance (tmn:...:qk, as Desktop
+        saves it); `color_flag` a one-value palette calc. The null indicator is off (the growth line's first month
+        has no prior month): show-null-value-warning, as in Tableau's World Indicators sample."""
+        enc = f"<color column='{self.ref(color_flag)}' /><tooltip column='{self.ref(value)}' />"
+        no_null = ("<style-rule element='table'><format attr='show-null-value-warning' value='false' /></style-rule>"
+                   "<style-rule element='zeroline'><format attr='line-visibility' value='off' /></style-rule>")
+        return self.sheet(name, used=[month, plot, value, color_flag, *used], mark="Line", encodings=enc,
+                          rows=self.ref(plot), cols=self.ref(month), filters=filters, tooltip=tip,
                           palette=self.palette_xml(color_flag, True),
-                          axis_hide=self.hide_axis("rows", value) + self.hide_axis("cols", month))
+                          axis_hide=self.hide_axis("rows", plot) + self.hide_axis("cols", month) + no_null)
 
 
 SPARK_PX, CARD_INNER = 36, 8  # sparkline strip height; card and child padding (8 + 8 = the 16px card inset)

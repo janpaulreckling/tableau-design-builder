@@ -140,6 +140,10 @@ calc("Calc_mom_series", "Revenue growth vs prior month (by month)", "real", "mea
      "IF ZN(LOOKUP(SUM([revenue_usd]),-1)) = 0 THEN NULL "
      "ELSE (SUM([revenue_usd]) - LOOKUP(SUM([revenue_usd]),-1)) / LOOKUP(SUM([revenue_usd]),-1) END", PCT, tc=True)
 
+for _n, _e in [("rev", "SUM([revenue_usd])"), ("margin", "[Calc_margin]"), ("mom", "[Calc_mom_series]"),
+               ("orders", "[Calc_orders]")]:
+    K.spark_calc(f"Calc_spark_{_n}", f"Sparkline {_n} (shifted)", _e)
+
 # Rank and top-N come from the CSV (product_tier, written by src/tdb/derive.py), not from table calculations.
 
 # fixed instances of base columns
@@ -208,12 +212,13 @@ def worksheets() -> str:
                          ["Calc_latest_lbl", "Calc_prior_lbl"]))
     out.append(kpi_sheet("KPI orders", "Calc_orders", "Orders",
                          ["Average order value ", field("Calc_aov")], ["Calc_aov"]))
-    for spark, value, what in zip(SPARKS, ["rev", "Calc_margin", "Calc_mom_series", "Calc_orders"],
-                                  ["revenue", "gross margin", "growth vs prior month", "orders"], strict=True):
+    for spark, value, plot, what in zip(SPARKS, ["rev", "Calc_margin", "Calc_mom_series", "Calc_orders"],
+                                        ["rev", "margin", "mom", "orders"],
+                                        ["revenue", "gross margin", "growth vs prior month", "orders"], strict=True):
         tip = tooltip(run(f"&lt;{ref('month_c')}&gt;", INK, "Tableau Semibold", 11), NL,
                       run(f"&lt;{ref(value)}&gt; {what}", "#475569", "Tableau Book", 10))
-        out.append(K.spark_sheet(spark, month="month_c", value=value, color_flag="Calc_one", used=["Calc_spark_win"],
-                                 filters=spark_filter(), tip=tip))
+        out.append(K.spark_sheet(spark, month="month_c", plot=f"Calc_spark_{plot}", value=value, color_flag="Calc_one",
+                                 used=["Calc_spark_win"], filters=spark_filter(), tip=tip))
 
     month_tip = tooltip(run(f"&lt;{ref('month')}&gt;", INK, "Tableau Semibold", 11), NL,
                         run(f"&lt;{ref('rev')}&gt; revenue in the month", "#475569", "Tableau Book", 10))

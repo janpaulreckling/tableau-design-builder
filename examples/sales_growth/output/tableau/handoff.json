@@ -10,9 +10,9 @@
   ],
   "warnings": []
  },
- "template_sha256": "168085b30adb00d3",
- "working_copy": "work/jobs/20261127-123002-4a3e/tableau/sales_growth.twb",
- "data_dir": "work/jobs/20261127-123002-4a3e/workbook_data",
+ "template_sha256": "3a9063ac15be06c8",
+ "working_copy": "work/jobs/20261127-133303-ea7e/tableau/sales_growth.twb",
+ "data_dir": "work/jobs/20261127-133303-ea7e/workbook_data",
  "validation": {
   "ok": true,
   "checks": {
@@ -42,5 +42,5 @@
  "design_previews": "",
  "dropped_interactions": [],
  "tableau_rendering": "UNVERIFIED",
- "created_at": 1795800602.519348
+ "created_at": 1795804383.682154
 }
