@@ -34,7 +34,7 @@ Result: **PASSED**
 ## Design rationale
 
 - **Why this template:** The data has an open amount and a due date per invoice, so the question is how much is owed, how late it is, and which customers to call first.
-- **Chart:** KPI cards: open AR, the overdue share, the money over 60 days past due, and DSO (or the average days past due when the file has no paid invoices to measure sales against; the card says why).
+- **Chart:** KPI cards: open AR, the overdue share, the money over 60 days past due, and DSO (or the average days past due when the file has no paid invoices to measure sales against; the card says why). No sparklines: the file is one as-of snapshot, so there is no monthly history of open AR, and a line by invoice month would show invoice age, not a trend.
 - **Chart:** Open AR by days past due as columns in bucket order on a zero baseline, so the shape of the ledger is read left (current) to right (oldest).
 - **Chart:** Top 10 overdue customers as horizontal bars sorted by overdue amount, and the money not yet due by days to due date as columns, for the cash forecast.
 - **Colour:** One accent (#D9531E) on muted slate. The accent marks only the buckets 61+ days past due and the three largest overdue customers; everything else is grey. There is no red/green. Credit notes and paid invoices are never netted into a bucket.

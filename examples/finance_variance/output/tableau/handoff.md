@@ -34,7 +34,7 @@ Result: **PASSED**
 ## Design rationale
 
 - **Why this template:** The data has a period, a department, an actual and a budget, so the question is where spend runs ahead of plan and how it develops over the year.
-- **Chart:** KPI cards: actual, budget, variance in dollars and in percent, all signed as actual minus budget, with the comparison base as context.
+- **Chart:** KPI cards: actual, budget, variance in dollars and in percent, all signed as actual minus budget, with the comparison base as context. Each card carries a slate sparkline over every month in the file, because the cards total all months. Each line has its own scale and no axes: it shows the shape, the tooltip gives the month's value; compare levels on the cards, not line heights.
 - **Chart:** Monthly actual as columns on a zero baseline; each column is labelled with its variance to budget, so the budget comparison is read as a number, not estimated from two bar heights.
 - **Chart:** Variance by department and top 10 accounts as horizontal bars from a zero baseline, sorted by unfavorable variance: length encodes the size of the miss, and the sort puts the biggest one first.
 - **Colour:** One accent (#D9531E) on muted slate. The accent marks unfavorable variance only (over budget for expenses, under budget for revenue); favorable bars are light grey. There is no red/green.
@@ -48,6 +48,7 @@ Result: **PASSED**
 - [ ] Variance card equals Actual minus Budget; Variance % equals that difference divided by Budget.
 - [ ] A department bar equals the sum over its rows of (actual - budget) for expense rows and (budget - actual) for revenue rows.
 - [ ] Clicking a department leaves the four KPI cards unchanged.
+- [ ] Hovering a sparkline shows the month and the card's value for that month; clicking a breakdown bar leaves the sparklines unchanged.
 - [ ] Expected values from the CSV: Actual (net cost): $17,156,438.56; Budget (net cost): $16,711,530.00; Variance vs budget: $444,908.56; Variance % vs budget: 2.7%; Net unfavorable variance: $444,908.56
 
 **Filter actions**

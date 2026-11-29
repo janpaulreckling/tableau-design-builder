@@ -34,7 +34,7 @@ Result: **PASSED**
 ## Design rationale
 
 - **Why this template:** The data is a list of payments with a match status, an exception reason and an aging bucket, so the question is what blocks the close and how old it is.
-- **Chart:** KPI cards: auto-match rate against its 85% target, cash received, items and cash awaiting review.
+- **Chart:** KPI cards: auto-match rate against its 85% target, cash received, items and cash awaiting review. No sparklines: the file is one close period with one as-of date, so there is no monthly series; the match-rate card keeps its progress bar to the 85% target.
 - **Chart:** Match rate by tier, exception queue by reason and unmatched-cash aging as horizontal bars: categories compare by length on a zero baseline.
 - **Colour:** One accent (#D9531E) on muted slate. The accent marks unmatched, blocked and aged cash, the items that need action; there is no categorical palette.
 - **Interaction:** Clicking a bar filters the other charts; the toggle button opens the open-items table.

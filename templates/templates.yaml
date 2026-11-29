@@ -26,7 +26,7 @@ templates:
       rationale:
         why: "The data is a list of payments with a match status, an exception reason and an aging bucket, so the question is what blocks the close and how old it is."
         charts:
-          - "KPI cards: auto-match rate against its 85% target, cash received, items and cash awaiting review."
+          - "KPI cards: auto-match rate against its 85% target, cash received, items and cash awaiting review. No sparklines: the file is one close period with one as-of date, so there is no monthly series; the match-rate card keeps its progress bar to the 85% target."
           - "Match rate by tier, exception queue by reason and unmatched-cash aging as horizontal bars: categories compare by length on a zero baseline."
         colour: "One accent (#D9531E) on muted slate. The accent marks unmatched, blocked and aged cash, the items that need action; there is no categorical palette."
         interaction: "Clicking a bar filters the other charts; the toggle button opens the open-items table."
@@ -51,7 +51,7 @@ templates:
       rationale:
         why: "The data has an order date, revenue and a product, so the questions are how revenue develops over time and which products drive it."
         charts:
-          - "KPI cards: four headline numbers with context (latest month, month vs prior month). The growth card shows a sign, not an arrow, because it compares two real periods."
+          - "KPI cards: four headline numbers with context (latest month, month vs prior month). The growth card shows a sign, not an arrow, because it compares two real periods. Each card carries a slate sparkline of the latest 12 months (the growth line is month-over-month growth). Each line has its own scale and no axes: it shows the shape, the tooltip gives the month's value; compare levels on the cards, not line heights."
           - "Monthly revenue as bars on a zero baseline: one value per month, the latest month in the accent colour."
           - "Top 10 products and revenue by category as horizontal bars: long names stay readable, length encodes the value on a common zero baseline, no stacking."
         colour: "One accent (#D9531E) on muted slate. The accent marks what to read first (latest month, top 3 products); there is no categorical palette and no red/green."
@@ -60,6 +60,7 @@ templates:
         - "Revenue card equals the sum of revenue_usd in the CSV."
         - "Orders card equals the number of distinct order_id values (rows when order_id is blank)."
         - "Growth card equals (latest month revenue - prior month revenue) / prior month revenue, read from the trend bars."
+        - "Hovering a sparkline shows the month and the card's value for that month; clicking a breakdown bar leaves the sparklines unchanged."
   finance_variance:
     file: finance_variance.twb
     use_case: Budget vs actual variance (operating expenses by department and account)
@@ -77,7 +78,7 @@ templates:
       rationale:
         why: "The data has a period, a department, an actual and a budget, so the question is where spend runs ahead of plan and how it develops over the year."
         charts:
-          - "KPI cards: actual, budget, variance in dollars and in percent, all signed as actual minus budget, with the comparison base as context."
+          - "KPI cards: actual, budget, variance in dollars and in percent, all signed as actual minus budget, with the comparison base as context. Each card carries a slate sparkline over every month in the file, because the cards total all months. Each line has its own scale and no axes: it shows the shape, the tooltip gives the month's value; compare levels on the cards, not line heights."
           - "Monthly actual as columns on a zero baseline; each column is labelled with its variance to budget, so the budget comparison is read as a number, not estimated from two bar heights."
           - "Variance by department and top 10 accounts as horizontal bars from a zero baseline, sorted by unfavorable variance: length encodes the size of the miss, and the sort puts the biggest one first."
         colour: "One accent (#D9531E) on muted slate. The accent marks unfavorable variance only (over budget for expenses, under budget for revenue); favorable bars are light grey. There is no red/green."
@@ -87,6 +88,7 @@ templates:
         - "Variance card equals Actual minus Budget; Variance % equals that difference divided by Budget."
         - "A department bar equals the sum over its rows of (actual - budget) for expense rows and (budget - actual) for revenue rows."
         - "Clicking a department leaves the four KPI cards unchanged."
+        - "Hovering a sparkline shows the month and the card's value for that month; clicking a breakdown bar leaves the sparklines unchanged."
   ops_sla:
     file: ops_sla.twb
     use_case: Support SLA (ticket volume, resolution time, open backlog, SLA breaches)
@@ -104,7 +106,7 @@ templates:
       rationale:
         why: "The data has a created and a resolved time per ticket, so the question is how fast tickets are closed, how many wait, and where the SLA is missed."
         charts:
-          - "KPI cards: tickets, median resolution hours (the median, because a few very long tickets distort an average), open backlog, and SLA breach rate against a 10% ceiling."
+          - "KPI cards: tickets, median resolution hours (the median, because a few very long tickets distort an average), open backlog, and SLA breach rate against a 10% ceiling. Each card carries a slate sparkline by ticket creation month over the whole file; the backlog line counts the tickets created that month that are still open. Each line has its own scale and no axes: it shows the shape, the tooltip gives the month's value; compare levels on the cards, not line heights."
           - "SLA breach rate by month as columns on a zero baseline with the ceiling as a reference line, so the months above it are read against one line, not estimated."
           - "Breach rate by category and median resolution by priority as horizontal bars from a zero baseline; the priority bars carry the SLA target as a line on each bar."
         colour: "One accent (#D9531E) on muted slate. The accent marks only months and categories above the breach ceiling and priorities whose median exceeds their target; everything else is grey. There is no red/green."
@@ -114,6 +116,7 @@ templates:
         - "Median resolution equals the median of resolution_hours over resolved tickets."
         - "SLA breach rate equals Breached / (Met + Breached) from the sla_status column; open tickets still within target are not counted."
         - "Clicking a category leaves the four KPI cards unchanged."
+        - "Hovering a sparkline shows the month and the card's value for that month; clicking a breakdown bar leaves the sparklines unchanged."
   ar_aging:
     file: ar_aging.twb
     use_case: Accounts receivable aging (open AR, overdue share, 61+ exposure, DSO, who to call)
@@ -131,7 +134,7 @@ templates:
       rationale:
         why: "The data has an open amount and a due date per invoice, so the question is how much is owed, how late it is, and which customers to call first."
         charts:
-          - "KPI cards: open AR, the overdue share, the money over 60 days past due, and DSO (or the average days past due when the file has no paid invoices to measure sales against; the card says why)."
+          - "KPI cards: open AR, the overdue share, the money over 60 days past due, and DSO (or the average days past due when the file has no paid invoices to measure sales against; the card says why). No sparklines: the file is one as-of snapshot, so there is no monthly history of open AR, and a line by invoice month would show invoice age, not a trend."
           - "Open AR by days past due as columns in bucket order on a zero baseline, so the shape of the ledger is read left (current) to right (oldest)."
           - "Top 10 overdue customers as horizontal bars sorted by overdue amount, and the money not yet due by days to due date as columns, for the cash forecast."
         colour: "One accent (#D9531E) on muted slate. The accent marks only the buckets 61+ days past due and the three largest overdue customers; everything else is grey. There is no red/green. Credit notes and paid invoices are never netted into a bucket."
@@ -158,7 +161,7 @@ templates:
       rationale:
         why: "The data is a monthly P&L by segment and line, so the question is where margin is made or lost: how the last 12 months compare with the same months a year earlier, which months and segments slipped, and which cost line ate into revenue."
         charts:
-          - "KPI cards for the last 12 months of actuals: revenue (growth vs PY), gross margin and operating margin (change in basis points), operating income (dollar change). Operating income is EBIT: revenue less COGS, OpEx and D&A, before interest and tax."
+          - "KPI cards for the last 12 months of actuals: revenue (growth vs PY), gross margin and operating margin (change in basis points), operating income (dollar change). Operating income is EBIT: revenue less COGS, OpEx and D&A, before interest and tax. Each card carries a slate sparkline of the 12 current months (prior-year and budget rows stay off the line). Each line has its own scale and no axes: it shows the shape, the tooltip gives the month's value; compare levels on the cards, not line heights."
           - "Monthly revenue as columns on a zero baseline, each labelled with its gross margin, so volume and margin read in one view without a dual axis."
           - "Gross margin by segment as horizontal bars sorted by margin, and each cost category as a share of revenue, both on a common zero baseline. Margins are always ratios of sums, never averages of row percentages."
         colour: "One accent (#D9531E) on muted slate, only for what got worse than the prior year: months and segments whose gross margin is below the same period a year earlier, operating cost lines (COGS, OpEx, D&A) whose share of revenue went up; interest and tax rise with profit and never take it. Everything else is grey. There is no red/green. The flags compare two aggregates in the view, so they follow the filter actions."
@@ -168,6 +171,7 @@ templates:
         - "Gross margin equals (revenue_amt - cogs_amt) / revenue_amt summed over the Current rows; the change in bps compares it with the Prior rows."
         - "Budget or Forecast rows (comp_period blank) change no number on the dashboard."
         - "Clicking a segment re-colours the months by that segment's margin vs its own prior year and leaves the four KPI cards unchanged."
+        - "Hovering a sparkline shows the month and the card's value for that month; clicking a breakdown bar leaves the sparklines unchanged."
   saas_retention:
     file: saas_retention.twb
     use_case: Subscription revenue retention (MRR growth, net revenue retention, churn, customers with the largest MRR loss)
@@ -185,7 +189,7 @@ templates:
       rationale:
         why: "The data is MRR per customer and month, so the question is whether recurring revenue grows on its own base: how much MRR was added or lost last month, how much of a year-old customer base is still paying (and expanding), which segments leak, and which customers took the most revenue away."
         charts:
-          - "KPI cards: ending MRR (growth vs last month), net new MRR (dollar change vs last month), net revenue retention of the customers paying 12 months ago with gross revenue retention next to it, and logo churn of the latest month with its counts."
+          - "KPI cards: ending MRR (growth vs last month), net new MRR (dollar change vs last month), net revenue retention of the customers paying 12 months ago with gross revenue retention next to it, and logo churn of the latest month with its counts. Ending MRR and net new MRR carry a slate sparkline of the 12-month window; NRR and logo churn have none, because they are cohort ratios, not a monthly series. Each line has its own scale and no axes: it shows the shape, the tooltip gives the month's value; compare levels on the cards, not line heights."
           - "MRR by month as columns on a zero baseline for the 12-month window, each labelled with its net new MRR (new + reactivation + expansion - contraction - churn), so growth and its direction read in one view."
           - "Net revenue retention by segment and the ten customers with the largest net MRR loss as horizontal bars on a common zero baseline. Retention is a ratio of sums (MRR now / MRR then of the same customers), never an average of customer percentages."
         colour: "One accent (#D9531E) on muted slate, only for what needs a retention play: months whose net new MRR is negative, segments below 100% net revenue retention, customers who left (customers who only downgraded stay grey). There is no red/green. The month and segment flags compare aggregates in the view, so they follow the filter actions."
@@ -195,3 +199,4 @@ templates:
         - "Net revenue retention equals the sum of nrr_end divided by the sum of nrr_base; GRR uses grr_end."
         - "MRR by month shows 12 columns (in_window 1); Mar 26 and Jul 26 take the accent in the sample."
         - "Clicking a segment re-colours the months by that segment's own net new MRR and leaves the four KPI cards unchanged."
+        - "Hovering a sparkline shows the month and the card's value for that month; clicking a breakdown bar leaves the sparklines unchanged."
