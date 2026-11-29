@@ -128,6 +128,7 @@
      "month",
      "mrr"
     ],
+    "empty_required": [],
     "matched_optional": [
      "customer_name",
      "segment"
@@ -142,6 +143,7 @@
      "resolved_at"
     ],
     "matched_required": [],
+    "empty_required": [],
     "matched_optional": [],
     "optional_total": 4
    },
@@ -153,6 +155,7 @@
      "product"
     ],
     "matched_required": [],
+    "empty_required": [],
     "matched_optional": [],
     "optional_total": 5
    },
@@ -165,6 +168,7 @@
      "close_date"
     ],
     "matched_required": [],
+    "empty_required": [],
     "matched_optional": [
      "segment"
     ],
@@ -179,6 +183,7 @@
      "budget_usd"
     ],
     "matched_required": [],
+    "empty_required": [],
     "matched_optional": [],
     "optional_total": 3
    },
@@ -193,6 +198,7 @@
     "matched_required": [
      "segment"
     ],
+    "empty_required": [],
     "matched_optional": [],
     "optional_total": 1
    },
@@ -206,6 +212,7 @@
      "open_amount"
     ],
     "matched_required": [],
+    "empty_required": [],
     "matched_optional": [],
     "optional_total": 6
    },
@@ -222,10 +229,11 @@
      "aging_bucket"
     ],
     "matched_required": [],
+    "empty_required": [],
     "matched_optional": [],
     "optional_total": 5
    }
   ]
  },
- "workbook_data": "work/jobs/20261129-004351-86b4/workbook_data"
+ "workbook_data": "work/jobs/20261129-093515-dc4d/workbook_data"
 }

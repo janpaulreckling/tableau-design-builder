@@ -40,6 +40,7 @@ WINDOW_DAYS = 90
 HORIZON = 6          # close-month columns after "Past due": the as-of month and the 5 after it
 SPARK_MONTHS = 12
 TOP_N = 10
+LABEL_MAX = 21     # characters a 1280px dashboard row header shows before Tableau cuts the label
 PAST_DUE, LATER, NO_DATE = "Past due", "Later", "No close date"
 NO_SEGMENT, NO_OWNER = "All deals", "Unassigned"
 # the usual funnel, in order, with a default win probability (Salesforce's standard stage defaults)
@@ -188,11 +189,34 @@ class Book:
         return {o.opp_id: i + 1 for i, o in enumerate(ordered) if o.amount > 0}
 
     def deal_labels(self) -> dict[str, str]:
-        """The deal name, with its ID added when two deals share a name (a bar per deal, never merged)."""
-        seen: dict[str, int] = {}
+        """Short, unique bar labels (a dashboard row header shows about LABEL_MAX characters): the account, with
+        (1), (2) ... by deal size when the account has several open deals; the deal name when the file has no account;
+        cut to fit with an ellipsis, and the ID added if two open deals would still share a label. A closed deal is
+        never a bar, so only open deals count. The full opportunity name stays in the tooltip."""
+        def cut(text: str, room: int) -> str:
+            return text if len(text) <= room else text[:room - 1].rstrip(" -·") + "…"
+
+        by_account: dict[str, list[Opp]] = {}
+        for o in self.open_opps():
+            if o.account:
+                by_account.setdefault(o.account, []).append(o)
+        nth: dict[str, int] = {}
+        for deals in by_account.values():
+            if len(deals) > 1:
+                for i, o in enumerate(sorted(deals, key=lambda o: (-o.amount, o.opp_id))):
+                    nth[o.opp_id] = i + 1
+        base: dict[str, str] = {}
         for o in self.opps:
-            seen[o.name] = seen.get(o.name, 0) + 1
-        return {o.opp_id: o.name if seen[o.name] == 1 else f"{o.name} ({o.opp_id})" for o in self.opps}
+            if o.opp_id in nth:
+                suffix = f" ({nth[o.opp_id]})"
+                base[o.opp_id] = cut(o.account, LABEL_MAX - len(suffix)) + suffix
+            else:
+                base[o.opp_id] = cut(o.account or o.name, LABEL_MAX)
+        open_ids = {o.opp_id for o in self.open_opps()}
+        seen: dict[str, int] = {}
+        for k in open_ids:
+            seen[base[k]] = seen.get(base[k], 0) + 1
+        return {k: f"{t} ({k})" if k in open_ids and seen[t] > 1 else t for k, t in base.items()}
 
     # sparkline months ------------------------------------------------------------------------------------------
     def spark_months(self) -> list[str]:

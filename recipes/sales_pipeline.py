@@ -164,6 +164,7 @@ calc("Calc_bar_txt", "Open pipeline and deals (text)", "string", "measure", "nom
 calc("Calc_prob_txt", "Win probability (text)", "string", "measure", "nominal",
      "IF [Calc_open] = 0 THEN \"n/a\" ELSE " + fmt.tableau_pct("[Calc_weighted] / [Calc_open]") + " END")
 calc("Calc_account_txt", "Account (text)", "string", "measure", "nominal", "MIN([account_name])")
+calc("Calc_name_txt", "Opportunity (text)", "string", "measure", "nominal", "MIN([opportunity_name])")
 calc("Calc_owner_txt", "Owner (text)", "string", "measure", "nominal", "MIN([owner_norm])")
 calc("Calc_stage_txt", "Stage (text)", "string", "measure", "nominal", "MIN([stage_norm])")
 calc("Calc_close_txt", "Expected close (text)", "string", "measure", "nominal", "STR(MIN([close_date]))")
@@ -277,17 +278,17 @@ def worksheets() -> str:
         slices=slices("Calc_open_n"), axis_hide=hide_axis("cols", "Calc_open"), mark_style=MARK_BAR))
     out.append(sheet(
         CHARTS[2],
-        used=["deal", "tier", "Calc_open", "Calc_flag_slip", "Calc_open_txt", "Calc_account_txt", "Calc_owner_txt",
-              "Calc_stage_txt", "Calc_close_txt", "Calc_prob_txt"],
+        used=["deal", "tier", "Calc_open", "Calc_flag_slip", "Calc_open_txt", "Calc_name_txt", "Calc_account_txt",
+              "Calc_owner_txt", "Calc_stage_txt", "Calc_close_txt", "Calc_prob_txt"],
         mark="Bar",
         encodings=(f"<color column='{ref('Calc_flag_slip')}' /><text column='{ref('Calc_open_txt')}' />"
-                   f"<tooltip column='{ref('Calc_account_txt')}' /><tooltip column='{ref('Calc_owner_txt')}' />"
-                   f"<tooltip column='{ref('Calc_stage_txt')}' /><tooltip column='{ref('Calc_close_txt')}' />"
+                   f"<tooltip column='{ref('Calc_name_txt')}' /><tooltip column='{ref('Calc_account_txt')}' />"
+                   f"<tooltip column='{ref('Calc_owner_txt')}' /><tooltip column='{ref('Calc_stage_txt')}' /><tooltip column='{ref('Calc_close_txt')}' />"
                    f"<tooltip column='{ref('Calc_prob_txt')}' />"),
         rows=ref("deal"), cols=ref("Calc_open"), title="Largest open deals",
         subtitle=f"The {P.TOP_N} largest open deals across all stages (a stage may show none); the accent marks "
                  "deals past their close date · click a bar to filter",
-        tooltip=tip(f"{f('deal')}", f"{f('Calc_open_txt')} · {f('Calc_stage_txt')} · {f('Calc_prob_txt')} win "
+        tooltip=tip(f"{f('Calc_name_txt')}", f"{f('Calc_open_txt')} · {f('Calc_stage_txt')} · {f('Calc_prob_txt')} win "
                     "probability", f"{f('Calc_account_txt')} · {f('Calc_owner_txt')} · close {f('Calc_close_txt')}"),
         label=bar_label("Calc_open_txt"), palette=palette_xml("Calc_flag_slip", True),
         filters=keep("tier", [f"Top {P.TOP_N}"]),

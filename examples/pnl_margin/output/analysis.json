@@ -131,6 +131,7 @@
      "category",
      "amount_usd"
     ],
+    "empty_required": [],
     "matched_optional": [
      "scenario"
     ],
@@ -144,6 +145,7 @@
      "resolved_at"
     ],
     "matched_required": [],
+    "empty_required": [],
     "matched_optional": [
      "category"
     ],
@@ -157,6 +159,7 @@
      "mrr"
     ],
     "matched_required": [],
+    "empty_required": [],
     "matched_optional": [
      "segment"
     ],
@@ -170,6 +173,7 @@
      "product"
     ],
     "matched_required": [],
+    "empty_required": [],
     "matched_optional": [
      "category"
     ],
@@ -185,6 +189,7 @@
     "matched_required": [
      "period"
     ],
+    "empty_required": [],
     "matched_optional": [],
     "optional_total": 3
    },
@@ -197,6 +202,7 @@
      "close_date"
     ],
     "matched_required": [],
+    "empty_required": [],
     "matched_optional": [
      "segment"
     ],
@@ -212,6 +218,7 @@
      "open_amount"
     ],
     "matched_required": [],
+    "empty_required": [],
     "matched_optional": [],
     "optional_total": 6
    },
@@ -229,10 +236,11 @@
     "matched_required": [
      "amount_usd"
     ],
+    "empty_required": [],
     "matched_optional": [],
     "optional_total": 5
    }
   ]
  },
- "workbook_data": "work/jobs/20261129-004351-5b6c/workbook_data"
+ "workbook_data": "work/jobs/20261129-093515-3afa/workbook_data"
 }

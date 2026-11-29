@@ -144,3 +144,17 @@ def test_filter_actions_start_at_the_charts_and_never_touch_the_kpi_cards() -> N
         assert all(k in (exclude or "") for k in KPIS) and "KPI bookings trend" in (exclude or "")
     deal = next(p.get("value") for p in acts[2].iter("param") if p.get("name") == "exclude")
     assert CHARTS[1] in (deal or "")  # a one-deal funnel says nothing
+
+
+def test_deal_labels_fit_a_row_header_and_stay_unique_among_open_deals() -> None:
+    long = "Northwind Traders International Holdings"
+    rows = [{**_row("a", "Proposal", "10", "2026-12-01"), "account_name": "Solo Inc", "opportunity_name": "Solo - Pilot"},
+            {**_row("b", "Proposal", "20", "2026-12-01"), "account_name": long, "opportunity_name": "N - Renewal"},
+            {**_row("c", "Proposal", "10", "2026-12-01"), "account_name": long, "opportunity_name": "N - Pilot"},
+            {**_row("d", "Closed Won", "10", "2026-11-01"), "account_name": "Solo Inc", "opportunity_name": "Old"},
+            {**_row("e", "Proposal", "10", "2026-12-01"), "opportunity_name": "A deal name far too long for a header"}]
+    labels = P.classify(rows, ROLES, {}).deal_labels()
+    assert labels["a"] == "Solo Inc" and labels["d"] == "Solo Inc"  # one open deal: the account; closed never a bar
+    assert (labels["b"], labels["c"]) == ("Northwind Trader… (1)", "Northwind Trader… (2)")  # by deal size
+    assert labels["e"] == "A deal name far too…"  # no account: the deal name, cut
+    assert all(len(v) <= P.LABEL_MAX for v in labels.values())

@@ -134,6 +134,7 @@
      "due_date",
      "open_amount"
     ],
+    "empty_required": [],
     "matched_optional": [
      "invoice_amount",
      "payment_terms",
@@ -152,6 +153,7 @@
      "resolved_at"
     ],
     "matched_required": [],
+    "empty_required": [],
     "matched_optional": [],
     "optional_total": 4
    },
@@ -163,6 +165,7 @@
      "mrr"
     ],
     "matched_required": [],
+    "empty_required": [],
     "matched_optional": [],
     "optional_total": 2
    },
@@ -174,6 +177,7 @@
      "product"
     ],
     "matched_required": [],
+    "empty_required": [],
     "matched_optional": [],
     "optional_total": 5
    },
@@ -186,6 +190,7 @@
      "budget_usd"
     ],
     "matched_required": [],
+    "empty_required": [],
     "matched_optional": [],
     "optional_total": 3
    },
@@ -198,6 +203,7 @@
      "close_date"
     ],
     "matched_required": [],
+    "empty_required": [],
     "matched_optional": [],
     "optional_total": 6
    },
@@ -211,6 +217,7 @@
      "amount_usd"
     ],
     "matched_required": [],
+    "empty_required": [],
     "matched_optional": [],
     "optional_total": 1
    },
@@ -228,6 +235,7 @@
     "matched_required": [
      "customer"
     ],
+    "empty_required": [],
     "matched_optional": [
      "as_of_date"
     ],
@@ -235,5 +243,5 @@
    }
   ]
  },
- "workbook_data": "work/jobs/20261129-004350-4344/workbook_data"
+ "workbook_data": "work/jobs/20261129-093515-5d43/workbook_data"
 }

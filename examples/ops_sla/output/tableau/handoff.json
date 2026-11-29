@@ -11,8 +11,8 @@
   "warnings": []
  },
  "template_sha256": "6c0fc8dd34bf5afc",
- "working_copy": "work/jobs/20261129-004350-0771/tableau/ops_sla.twb",
- "data_dir": "work/jobs/20261129-004350-0771/workbook_data",
+ "working_copy": "work/jobs/20261129-093515-32ac/tableau/ops_sla.twb",
+ "data_dir": "work/jobs/20261129-093515-32ac/workbook_data",
  "validation": {
   "ok": true,
   "checks": {
@@ -42,5 +42,5 @@
  "design_previews": "",
  "dropped_interactions": [],
  "tableau_rendering": "UNVERIFIED",
- "created_at": 1795931030.875581
+ "created_at": 1795962915.492183
 }

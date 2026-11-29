@@ -90,7 +90,7 @@ def test_export_with_only_the_required_columns_builds(tmp_path: Path) -> None:
     assert ok["ok"] and ok["validation"]["ok"], ok
     copy = list(csv.DictReader((tmp_path / "o" / "pipeline_opps.csv").open(encoding="utf-8")))
     assert {r["segment_norm"] for r in copy} == {"All deals"} and {r["owner_norm"] for r in copy} == {"Unassigned"}
-    assert all(r["deal_label"] == r["opportunity_id"] for r in copy)  # no name: the ID labels the deal
+    assert all(r["deal_label"] == r["opportunity_id"] for r in copy)  # no name or account: the ID labels the deal
     assert {r["prob"] for r in copy if r["stage_norm"] == "Proposal"} == {"0.6"}  # stage default probability
 
 

@@ -193,6 +193,7 @@
      "age_days",
      "aging_bucket"
     ],
+    "empty_required": [],
     "matched_optional": [
      "source",
      "cash_date",
@@ -210,6 +211,7 @@
      "resolved_at"
     ],
     "matched_required": [],
+    "empty_required": [],
     "matched_optional": [],
     "optional_total": 4
    },
@@ -221,6 +223,7 @@
      "mrr"
     ],
     "matched_required": [],
+    "empty_required": [],
     "matched_optional": [],
     "optional_total": 2
    },
@@ -232,6 +235,7 @@
      "product"
     ],
     "matched_required": [],
+    "empty_required": [],
     "matched_optional": [],
     "optional_total": 5
    },
@@ -246,6 +250,7 @@
     "matched_required": [
      "customer"
     ],
+    "empty_required": [],
     "matched_optional": [
      "as_of_date"
     ],
@@ -260,6 +265,7 @@
      "budget_usd"
     ],
     "matched_required": [],
+    "empty_required": [],
     "matched_optional": [],
     "optional_total": 3
    },
@@ -274,6 +280,7 @@
     "matched_required": [
      "amount_usd"
     ],
+    "empty_required": [],
     "matched_optional": [],
     "optional_total": 1
    },
@@ -286,6 +293,7 @@
      "close_date"
     ],
     "matched_required": [],
+    "empty_required": [],
     "matched_optional": [],
     "optional_total": 6
    }

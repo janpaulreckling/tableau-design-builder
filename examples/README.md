@@ -187,4 +187,4 @@ exported twice (the later row wins). No real company data.
 | `output/verification.json` | Metrics recomputed from the CSV: $8.24M open pipeline (85 deals), $3.93M weighted, 26.0% win rate (32.5% the 90 days before), $1.39M bookings ($2.95M before) |
 
 The accent marks only deals whose expected close date has passed while they are still open: the Past due column ($1.28M
-in 15 deals) and the slipped deal among the ten largest. Not yet opened in Tableau Desktop.
+in 15 deals) and the slipped deal among the ten largest. Rendered in Tableau Desktop 2026.2 (2026-11-29); filter actions not yet clicked through.
