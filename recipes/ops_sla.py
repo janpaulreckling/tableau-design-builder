@@ -39,6 +39,7 @@ from tdb.twb_kit import (  # noqa: E402
     NL,
     OUTER,
     PLAIN,
+    SLATE,
     H,
     Kit,
     U,
@@ -46,6 +47,7 @@ from tdb.twb_kit import (  # noqa: E402
     assemble,
     esc,
     formatted,
+    kpi_card,
     lines,
     run,
     tooltip,
@@ -122,10 +124,19 @@ calc("Calc_flag_unfav", "Above-ceiling flag", "string", "measure", "nominal",
      'IF [Calc_breach_pct] > [Calc_ceiling_line] THEN "Above ceiling" ELSE "Within ceiling" END')
 calc("Calc_flag_prio", "Over-SLA flag", "string", "measure", "nominal",
      'IF [Calc_median] > [Calc_sla_hours] THEN "Over SLA" ELSE "Within SLA" END')
+# KPI sparklines: the cards count ALL tickets in the export, so each line spans all months too (no window filter);
+# months are ticket creation months. The plotted series is shifted to its own minimum (Kit.spark_calc), the tooltip
+# shows the real monthly value.
+calc("Calc_one", "Trend (series)", "string", "dimension", "nominal", '"Trend"')
+SPARK_VALUES = ["Calc_tickets", "Calc_median", "Calc_open", "Calc_breach_pct"]
+SPARK_TEXT = ["Calc_tickets_txt", "Calc_median_txt", "Calc_open", "Calc_breach_txt"]
+for _v in SPARK_VALUES:
+    K.spark_calc(f"Calc_spark_{_v[5:]}", f"Sparkline {_v[5:]} (shifted)", f"[{_v}]")
 
 # fixed instances of base columns
 INST_BASE = K.inst_base = {
     "month": ("created_date", "Month-Trunc", "tmn:created_date:ok", "ordinal"),
+    "month_c": ("created_date", "Month-Trunc", "tmn:created_date:qk", "quantitative"),
     "category": ("category", "None", "none:category:nk", "nominal"),
     "priority": ("priority", "None", "none:priority:nk", "nominal"),
     "records": ("Number of Records", "Sum", "sum:Number of Records:qk", "quantitative"),
@@ -140,6 +151,7 @@ INST_BASE = K.inst_base = {
 PALETTES = K.palettes = {
     "Calc_flag_unfav": [("Above ceiling", ACCENT), ("Within ceiling", LIGHT)],
     "Calc_flag_prio": [("Over SLA", ACCENT), ("Within SLA", LIGHT)],
+    "Calc_one": [("Trend", SLATE)],
 }
 
 
@@ -163,6 +175,13 @@ def worksheets() -> str:
     out.append(kpi_sheet("KPI median", "Calc_median_txt", "Median resolution", ["Resolved tickets only"], []))
     out.append(kpi_sheet("KPI backlog", "Calc_open", "Open backlog", ["Not yet resolved"], []))
     out.append(kpi_sheet("KPI sla", "Calc_breach_txt", "SLA breach rate", [field("Calc_ceiling_txt")], ["Calc_ceiling_txt"]))
+
+    whats = ["tickets created", "median resolution", "of these still open", "breach rate"]
+    for spark, value, text, what in zip(SPARKS, SPARK_VALUES, SPARK_TEXT, whats, strict=True):
+        tip = tooltip(run(f"&lt;{ref('month_c')}&gt;", INK, "Tableau Semibold", 11), NL,
+                      run(f"&lt;{ref(text)}&gt; {what}", "#475569", "Tableau Book", 10))
+        out.append(K.spark_sheet(spark, month="month_c", plot=f"Calc_spark_{value[5:]}", value=text,
+                                 color_flag="Calc_one", used=[], tip=tip))
 
     month_tip = tooltip(run(f"&lt;{ref('month')}&gt;", INK, "Tableau Semibold", 11), NL,
                         run(f"Breach rate &lt;{ref('Calc_breach_txt')}&gt; · &lt;{ref('Calc_ceiling_txt')}&gt;",
@@ -221,6 +240,7 @@ def worksheets() -> str:
 
 KPI_SHEETS = ["KPI tickets", "KPI median", "KPI backlog", "KPI sla"]
 CHARTS = ["SLA breach rate by month", "SLA breach rate by category", "Resolution time by priority"]
+SPARKS = [f"{k} trend" for k in KPI_SHEETS]  # "KPI ..." names: the validator keeps them out of every filter action
 SHEETS = [*KPI_SHEETS, *CHARTS]
 HIDDEN: list[str] = []
 
@@ -232,8 +252,8 @@ def dashboard() -> str:
     iw = W - 2 * OUTER                       # 1256
     kw = (iw - 3 * OUTER) // 4               # 305
     y_head, h_head = OUTER, 52
-    y_kpi, h_kpi = y_head + h_head + OUTER, 112
-    y_trend, h_trend = y_kpi + h_kpi + OUTER, 272
+    y_kpi, h_kpi = y_head + h_head + OUTER, 164
+    y_trend, h_trend = y_kpi + h_kpi + OUTER, 256
     y_low = y_trend + h_trend + OUTER
     h_low = H - OUTER - y_low
     w_cat = 640
@@ -249,8 +269,7 @@ def dashboard() -> str:
         + PLAIN + "</zone>",
     ]
     for i, name in enumerate(KPI_SHEETS):
-        zones.append(f'<zone {zone_box(OUTER + i * (kw + OUTER), y_kpi, kw, h_kpi)} id="{4 + i}" '
-                     f'name="{esc(name)}" show-title="false">{CARD_STYLE}</zone>')
+        zones.append(kpi_card(OUTER + i * (kw + OUTER), y_kpi, kw, h_kpi, (11 + i, 4 + i, 15 + i), name, SPARKS[i]))
     zones += [
         f'<zone {zone_box(OUTER, y_trend, iw, h_trend)} id="8" name="{CHARTS[0]}" show-title="true">{CARD_STYLE}</zone>',
         f'<zone {zone_box(OUTER, y_low, w_cat, h_low)} id="9" name="{CHARTS[1]}" show-title="true">{CARD_STYLE}</zone>',
@@ -267,7 +286,7 @@ def dashboard() -> str:
 def action(n: int, src: str, fld: str) -> str:
     """Filter action: a bar on `src` filters every other chart on `fld` (the KPI cards and the source are excluded)."""
     cap = f"Filter from {src}"
-    exclude = ",".join([src, *KPI_SHEETS, *HIDDEN])
+    exclude = ",".join([src, *KPI_SHEETS, *SPARKS, *HIDDEN])
     expr = f"tsl:{DASH.replace(' ', '%20')}?%5B{DS}%5D.%5B{fld}%5D~s0=&lt;[{fld}]~na&gt;"
     return (
         f"    <action caption='{esc(cap)}' name='[Action{n}]'>\n"
@@ -289,8 +308,8 @@ def windows() -> str:
     cards = ("<cards><edge name='left'><strip size='160'><card type='pages' /><card type='filters' />"
              "<card type='marks' /></strip></edge></cards>")
     hidden = "".join(f"<window class='worksheet' hidden='true' name='{esc(n)}'>{cards}</window>"
-                     for n in [*KPI_SHEETS, *HIDDEN, *CHARTS])
-    views = "".join(f"<viewpoint name='{esc(n)}'><zoom type='entire-view' /></viewpoint>" for n in SHEETS)
+                     for n in [*KPI_SHEETS, *SPARKS, *HIDDEN, *CHARTS])
+    views = "".join(f"<viewpoint name='{esc(n)}'><zoom type='entire-view' /></viewpoint>" for n in [*SHEETS, *SPARKS])
     return (f"  <windows source-height='30'>\n    {hidden}\n"
             f"    <window class='dashboard' maximized='true' name='{esc(DASH)}'>\n"
             f"      <viewpoints>{views}</viewpoints>\n      <active id='-1' />\n"

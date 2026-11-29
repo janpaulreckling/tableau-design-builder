@@ -34,7 +34,7 @@ Result: **PASSED**
 ## Design rationale
 
 - **Why this template:** The data has a created and a resolved time per ticket, so the question is how fast tickets are closed, how many wait, and where the SLA is missed.
-- **Chart:** KPI cards: tickets, median resolution hours (the median, because a few very long tickets distort an average), open backlog, and SLA breach rate against a 10% ceiling.
+- **Chart:** KPI cards: tickets, median resolution hours (the median, because a few very long tickets distort an average), open backlog, and SLA breach rate against a 10% ceiling. Each card carries a slate sparkline by ticket creation month over the whole file; the backlog line counts the tickets created that month that are still open. Each line has its own scale and no axes: it shows the shape, the tooltip gives the month's value; compare levels on the cards, not line heights.
 - **Chart:** SLA breach rate by month as columns on a zero baseline with the ceiling as a reference line, so the months above it are read against one line, not estimated.
 - **Chart:** Breach rate by category and median resolution by priority as horizontal bars from a zero baseline; the priority bars carry the SLA target as a line on each bar.
 - **Colour:** One accent (#D9531E) on muted slate. The accent marks only months and categories above the breach ceiling and priorities whose median exceeds their target; everything else is grey. There is no red/green.
@@ -48,6 +48,7 @@ Result: **PASSED**
 - [ ] Median resolution equals the median of resolution_hours over resolved tickets.
 - [ ] SLA breach rate equals Breached / (Met + Breached) from the sla_status column; open tickets still within target are not counted.
 - [ ] Clicking a category leaves the four KPI cards unchanged.
+- [ ] Hovering a sparkline shows the month and the card's value for that month; clicking a breakdown bar leaves the sparklines unchanged.
 - [ ] Expected values from the CSV: Tickets: 750; Median resolution: 6.9 h; Open backlog: 58; SLA breach rate: 13.2%
 
 **Filter actions**

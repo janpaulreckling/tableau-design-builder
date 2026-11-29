@@ -58,7 +58,8 @@ def test_workbook_passes_validation_and_fits_the_canvas() -> None:
 
 def test_four_kpis_and_three_views() -> None:
     text = _text()
-    assert re.findall(r"<worksheet name='([^']*)'", text) == [*KPIS, *CHARTS]
+    sparks = [f"{k} trend" for k in KPIS]  # each card carries a sparkline sheet
+    assert re.findall(r"<worksheet name='([^']*)'", text) == [*KPIS, *sparks, *CHARTS]
     assert "<dashboard name='SLA dashboard'>" in text
     assert "Support SLA · Resolution and Backlog" in text and "Click a bar to filter" in text
     assert "Above ceiling / over SLA" in text and "Within ceiling" in text
@@ -89,7 +90,7 @@ def test_flag_calcs_are_aggregate_measure_nominal_with_usr_instances() -> None:
     root = ET.parse(TWB).getroot()
     for ws in root.iter("worksheet"):
         color = ws.find("table/panes/pane/encodings/color")
-        if color is None:
+        if color is None or ws.get("name", "").endswith(" trend"):  # sparklines: one-value series colour (Calc_one)
             continue
         flag = re.search(r"\[usr:(Calc_[a-z_]+):nk\]", color.get("column", ""))
         assert flag, ws.get("name")
@@ -122,7 +123,7 @@ def test_two_filter_actions_with_the_right_sources_and_excludes() -> None:
     assert [a.find("source").get("worksheet") for a in acts] == [CHARTS[1], CHARTS[2]]  # type: ignore[union-attr]
     for a, src, fld in zip(acts, (CHARTS[1], CHARTS[2]), ("category", "priority"), strict=True):
         exclude = set(next(p.get("value", "") for p in a.iter("param") if p.get("name") == "exclude").split(","))
-        assert exclude == {src, *KPIS}  # month + the other bar chart are filtered, the cards never
+        assert exclude == {src, *KPIS, *(f"{k} trend" for k in KPIS)}  # month + other bar filtered, cards never
         link = a.find("link")
         assert link is not None and f"%5B{fld}%5D" in link.get("expression", "")
 
