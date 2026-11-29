@@ -34,7 +34,7 @@ Result: **PASSED**
 ## Design rationale
 
 - **Why this template:** The data is a monthly P&L by segment and line, so the question is where margin is made or lost: how the last 12 months compare with the same months a year earlier, which months and segments slipped, and which cost line ate into revenue.
-- **Chart:** KPI cards for the last 12 months of actuals: revenue (growth vs PY), gross margin and operating margin (change in basis points), operating income (dollar change). Operating income is EBIT: revenue less COGS, OpEx and D&A, before interest and tax.
+- **Chart:** KPI cards for the last 12 months of actuals: revenue (growth vs PY), gross margin and operating margin (change in basis points), operating income (dollar change). Operating income is EBIT: revenue less COGS, OpEx and D&A, before interest and tax. Each card carries a slate sparkline of the 12 current months (prior-year and budget rows stay off the line). Each line has its own scale and no axes: it shows the shape, the tooltip gives the month's value; compare levels on the cards, not line heights.
 - **Chart:** Monthly revenue as columns on a zero baseline, each labelled with its gross margin, so volume and margin read in one view without a dual axis.
 - **Chart:** Gross margin by segment as horizontal bars sorted by margin, and each cost category as a share of revenue, both on a common zero baseline. Margins are always ratios of sums, never averages of row percentages.
 - **Colour:** One accent (#D9531E) on muted slate, only for what got worse than the prior year: months and segments whose gross margin is below the same period a year earlier, operating cost lines (COGS, OpEx, D&A) whose share of revenue went up; interest and tax rise with profit and never take it. Everything else is grey. There is no red/green. The flags compare two aggregates in the view, so they follow the filter actions.
@@ -48,6 +48,7 @@ Result: **PASSED**
 - [ ] Gross margin equals (revenue_amt - cogs_amt) / revenue_amt summed over the Current rows; the change in bps compares it with the Prior rows.
 - [ ] Budget or Forecast rows (comp_period blank) change no number on the dashboard.
 - [ ] Clicking a segment re-colours the months by that segment's margin vs its own prior year and leaves the four KPI cards unchanged.
+- [ ] Hovering a sparkline shows the month and the card's value for that month; clicking a breakdown bar leaves the sparklines unchanged.
 - [ ] Expected values from the CSV: Revenue: $47,542,174.84; Gross margin: 42.8%; Operating margin: 15.3%; Operating income: $7,259,060.59
 
 **Filter actions**

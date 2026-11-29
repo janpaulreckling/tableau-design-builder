@@ -39,6 +39,7 @@ from tdb.twb_kit import (  # noqa: E402
     NL,
     OUTER,
     PLAIN,
+    SLATE,
     H,
     Kit,
     U,
@@ -46,6 +47,7 @@ from tdb.twb_kit import (  # noqa: E402
     assemble,
     esc,
     formatted,
+    kpi_card,
     lines,
     run,
     tooltip,
@@ -123,6 +125,13 @@ for _s in ("cur", "py"):
     calc(f"Calc_share_{_s}", f"Share of revenue, {_when}", "real", "measure", "quantitative",
          f"IF MIN({{EXCLUDE [category_norm] : {side('revenue_amt', _cond)}}}) = 0 THEN NULL "
          f"ELSE [Calc_cost_{_s}] / MIN({{EXCLUDE [category_norm] : {side('revenue_amt', _cond)}}}) END", PCT)
+# KPI sparklines: the cards cover the Current window, so each line keeps only Current rows (one point per month of
+# that window); the plotted series is shifted to its own minimum (Kit.spark_calc), the tooltip shows the real value
+calc("Calc_one", "Trend (series)", "string", "dimension", "nominal", '"Trend"')
+SPARK_VALUES = ["Calc_revenue_cur", "Calc_gm_cur", "Calc_om_cur", "Calc_opinc_cur"]
+SPARK_TEXT = ["Calc_revenue_txt", "Calc_gm_txt", "Calc_om_txt", "Calc_opinc_txt"]
+for _v in SPARK_VALUES:
+    K.spark_calc(f"Calc_spark_{_v[5:-4]}", f"Sparkline {_v[5:-4]} (shifted)", f"[{_v}]")
 calc("Calc_month_order", "Month order", "integer", "measure", "quantitative", "MIN([month_order])")
 calc("Calc_is_cost", "Is a cost line", "integer", "measure", "quantitative", "MAX([is_cost])")
 calc("Calc_revenue_txt", "Revenue (text)", "string", "measure", "nominal", fmt.tableau_money("[Calc_revenue_cur]"))
@@ -154,6 +163,7 @@ calc("Calc_flag_cost", "Operating cost share above PY flag", "string", "measure"
 
 INST_BASE = K.inst_base = {
     "month": ("month_label", "None", "none:month_label:nk", "nominal"),
+    "month_c": ("period", "Month-Trunc", "tmn:period:qk", "quantitative"),
     "segment": ("segment", "None", "none:segment:nk", "nominal"),
     "category": ("category_norm", "None", "none:category_norm:nk", "nominal"),
     "comp": ("comp_period", "None", "none:comp_period:nk", "nominal"),
@@ -162,6 +172,7 @@ INST_BASE = K.inst_base = {
 PALETTES = K.palettes = {
     "Calc_flag_gm": [("Below PY", ACCENT), ("Other", LIGHT)],
     "Calc_flag_cost": [("Above PY", ACCENT), ("Other", LIGHT)],
+    "Calc_one": [("Trend", SLATE)],
 }
 
 
@@ -197,6 +208,7 @@ def f(key: str) -> str:
 
 KPI_SHEETS = ["KPI revenue", "KPI gross margin", "KPI operating margin", "KPI operating income"]
 CHARTS = ["Monthly revenue and margin", "Gross margin by segment", "Costs as a share of revenue"]
+SPARKS = [f"{k} trend" for k in KPI_SHEETS]  # "KPI ..." names: the validator keeps them out of every filter action
 SHEETS = [*KPI_SHEETS, *CHARTS]
 COMPARED = keep("comp", [P.CURRENT, P.PRIOR])
 
@@ -210,6 +222,13 @@ def worksheets() -> str:
         kpi_sheet(KPI_SHEETS[3], "Calc_opinc_txt", "Operating income (EBIT)", [field("Calc_opinc_vs")],
                   ["Calc_opinc_vs"]),
     ]
+    current = keep("comp", [P.CURRENT])
+    whats = ["revenue", "gross margin", "operating margin", "operating income"]
+    for spark, value, text, what in zip(SPARKS, SPARK_VALUES, SPARK_TEXT, whats, strict=True):
+        stip = tooltip(run(f"&lt;{ref('month_c')}&gt;", INK, "Tableau Semibold", 11), NL,
+                       run(f"&lt;{ref(text)}&gt; {what}", "#475569", "Tableau Book", 10))
+        out.append(K.spark_sheet(spark, month="month_c", plot=f"Calc_spark_{value[5:-4]}", value=text,
+                                 color_flag="Calc_one", used=["comp"], filters=current, tip=stip))
     out.append(sheet(
         CHARTS[0],
         used=["month", "comp", "Calc_revenue_cur", "Calc_month_order", "Calc_flag_gm", "Calc_gm_txt",
@@ -266,8 +285,8 @@ def dashboard() -> str:
     iw = W - 2 * OUTER
     kw = (iw - 3 * OUTER) // 4
     y_head, h_head = OUTER, 52
-    y_kpi, h_kpi = y_head + h_head + OUTER, 112
-    y_main, h_main = y_kpi + h_kpi + OUTER, 280
+    y_kpi, h_kpi = y_head + h_head + OUTER, 164
+    y_main, h_main = y_kpi + h_kpi + OUTER, 264
     y_low = y_main + h_main + OUTER
     h_low = H - OUTER - y_low
     w_left = 640
@@ -283,8 +302,7 @@ def dashboard() -> str:
         + PLAIN + "</zone>",
     ]
     for i, name in enumerate(KPI_SHEETS):
-        zones.append(f'<zone {zone_box(OUTER + i * (kw + OUTER), y_kpi, kw, h_kpi)} id="{4 + i}" '
-                     f'name="{esc(name)}" show-title="false">{CARD_STYLE}</zone>')
+        zones.append(kpi_card(OUTER + i * (kw + OUTER), y_kpi, kw, h_kpi, (11 + i, 4 + i, 15 + i), name, SPARKS[i]))
     zones += [
         f'<zone {zone_box(OUTER, y_main, iw, h_main)} id="8" name="{CHARTS[0]}" show-title="true">{CARD_STYLE}</zone>',
         f'<zone {zone_box(OUTER, y_low, w_left, h_low)} id="9" name="{CHARTS[1]}" show-title="true">{CARD_STYLE}</zone>',
@@ -301,7 +319,7 @@ def dashboard() -> str:
 def action(n: int, src: str, fld: str) -> str:
     """Filter action from `src` on `fld` to the other two charts; the KPI cards and the source are never filtered."""
     cap = f"Filter from {src}"
-    exclude = ",".join([src, *KPI_SHEETS])
+    exclude = ",".join([src, *KPI_SHEETS, *SPARKS])
     dash = esc(DASH).replace(" ", "%20")
     expr = f"tsl:{dash}?%5B{DS}%5D.%5B{fld}%5D~s0=&lt;[{fld}]~na&gt;"
     return (
@@ -324,8 +342,9 @@ def actions() -> str:
 def windows() -> str:
     cards = ("<cards><edge name='left'><strip size='160'><card type='pages' /><card type='filters' />"
              "<card type='marks' /></strip></edge></cards>")
-    hidden = "".join(f"<window class='worksheet' hidden='true' name='{esc(n)}'>{cards}</window>" for n in SHEETS)
-    views = "".join(f"<viewpoint name='{esc(n)}'><zoom type='entire-view' /></viewpoint>" for n in SHEETS)
+    hidden = "".join(f"<window class='worksheet' hidden='true' name='{esc(n)}'>{cards}</window>"
+                     for n in [*KPI_SHEETS, *SPARKS, *CHARTS])
+    views = "".join(f"<viewpoint name='{esc(n)}'><zoom type='entire-view' /></viewpoint>" for n in [*SHEETS, *SPARKS])
     return (f"  <windows source-height='30'>\n    {hidden}\n"
             f"    <window class='dashboard' maximized='true' name='{esc(DASH)}'>\n"
             f"      <viewpoints>{views}</viewpoints>\n      <active id='-1' />\n"

@@ -51,7 +51,8 @@ def test_recipe_output_is_the_committed_template_and_validates(tmp_path: Path) -
 
 def test_four_kpi_cards_compare_with_the_prior_year_or_say_why_not() -> None:
     root = ET.parse(TWB).getroot()
-    assert [w.get("name") for w in root.iter("worksheet")] == [*KPIS, *CHARTS]
+    sparks = [f"{k} trend" for k in KPIS]  # each card carries a sparkline sheet
+    assert [w.get("name") for w in root.iter("worksheet")] == [*KPIS, *sparks, *CHARTS]
     for vs in ("Calc_revenue_vs", "Calc_gm_vs", "Calc_om_vs", "Calc_opinc_vs"):
         text = _formula(root, vs)
         assert "MIN([py_ok]) = 1" in text and "MIN([py_note])" in text and '" vs PY"' in text
@@ -73,7 +74,7 @@ def test_flags_are_aggregate_measures_comparing_two_margins_in_slate_and_one_acc
     assert _formula(root, "Calc_flag_gm") == 'IF [Calc_gm_cur] < [Calc_gm_py] THEN "Below PY" ELSE "Other" END'
     assert 'MIN([category_norm]) <> "Interest/Tax"' in _formula(root, "Calc_flag_cost")  # tax rises with profit
     text = TWB.read_text(encoding="utf-8")
-    assert set(re.findall(r"<map to='(#[0-9A-Fa-f]{6})'>", text)) == {"#D9531E", "#94A3B8"}
+    assert set(re.findall(r"<map to='(#[0-9A-Fa-f]{6})'>", text)) == {"#D9531E", "#94A3B8", "#64748B"}  # + slate sparklines
 
 
 def test_every_chart_keeps_only_current_and_prior_rows_and_months_sort_by_their_csv_order() -> None:
@@ -104,6 +105,7 @@ def test_filter_actions_link_months_and_segments_and_never_touch_the_kpi_cards()
     assert [a.find("source").get("worksheet") for a in acts] == CHARTS[:2]  # type: ignore[union-attr]
     excl = [set(next(p.get("value", "") for p in a.iter("param") if p.get("name") == "exclude").split(","))
             for a in acts]
-    assert excl == [{CHARTS[0], *KPIS}, {CHARTS[1], *KPIS}]
+    sparks = {f"{k} trend" for k in KPIS}  # the cards and their sparklines never filter
+    assert excl == [{CHARTS[0], *KPIS, *sparks}, {CHARTS[1], *KPIS, *sparks}]
     exprs = [str(a.find("link").get("expression")) for a in acts]  # type: ignore[union-attr]
     assert "%5Bmonth_label%5D" in exprs[0] and "%5Bsegment%5D" in exprs[1]
