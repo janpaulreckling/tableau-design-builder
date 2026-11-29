@@ -38,6 +38,7 @@ from tdb.twb_kit import (  # noqa: E402
     NL,
     OUTER,
     PLAIN,
+    SLATE,
     H,
     Kit,
     U,
@@ -45,6 +46,7 @@ from tdb.twb_kit import (  # noqa: E402
     assemble,
     esc,
     formatted,
+    kpi_card,
     lines,
     run,
     tooltip,
@@ -115,6 +117,12 @@ calc("Calc_churn", "Logo churn", "real", "measure", "quantitative", ratio("logo_
 calc("Calc_mrr", "MRR", "real", "measure", "quantitative", "SUM([mrr])", USD)
 calc("Calc_net_new", "Net new MRR", "real", "measure", "quantitative", "SUM([net_new_mrr])", USD)
 calc("Calc_lost", "Net MRR lost (12 months)", "real", "measure", "quantitative", "MAX([lost_mrr])", USD)
+# KPI sparklines on the two monthly cards only (NRR and logo churn are 12-month cohort ratios, not a monthly
+# series): MRR and net new MRR per month of the 12-month window, shifted to their own minimum (Kit.spark_calc)
+calc("Calc_one", "Trend (series)", "string", "dimension", "nominal", '"Trend"')
+SPARK_VALUES = ["Calc_mrr", "Calc_net_new"]
+for _v in SPARK_VALUES:
+    K.spark_calc(f"Calc_spark_{_v[5:]}", f"Sparkline {_v[5:]} (shifted)", f"[{_v}]")
 calc("Calc_month_order", "Month order", "integer", "measure", "quantitative", "MIN([month_order])")
 calc("Calc_in_window", "In the 12-month window", "integer", "measure", "quantitative", "MAX([in_window])")
 calc("Calc_end_txt", "Ending MRR (text)", "string", "measure", "nominal", fmt.tableau_money("[Calc_end_cur]"))
@@ -157,6 +165,7 @@ calc("Calc_flag_lost", "Churned or contracted flag", "string", "measure", "nomin
 
 INST_BASE = K.inst_base = {
     "month": ("month_label", "None", "none:month_label:nk", "nominal"),
+    "month_c": ("month", "Month-Trunc", "tmn:month:qk", "quantitative"),
     "segment": ("segment", "None", "none:segment:nk", "nominal"),
     "customer": ("customer_name", "None", "none:customer_name:nk", "nominal"),
     "tier": ("lost_tier", "None", "none:lost_tier:nk", "nominal"),
@@ -165,6 +174,7 @@ PALETTES = K.palettes = {
     "Calc_flag_month": [("Net loss", ACCENT), ("Other", LIGHT)],
     "Calc_flag_nrr": [("Below 100%", ACCENT), ("Other", LIGHT)],
     "Calc_flag_lost": [("Churned", ACCENT), ("Contracted", LIGHT)],
+    "Calc_one": [("Trend", SLATE)],
 }
 
 
@@ -200,6 +210,7 @@ def f(key: str) -> str:
 
 KPI_SHEETS = ["KPI ending MRR", "KPI net new MRR", "KPI NRR", "KPI logo churn"]
 CHARTS = ["MRR by month", "Net revenue retention by segment", "Customers with the largest MRR loss"]
+SPARKS = [f"{k} trend" for k in KPI_SHEETS[:2]]  # "KPI ..." names: the validator keeps them out of filter actions
 SHEETS = [*KPI_SHEETS, *CHARTS]
 IN_WINDOW = at_least("Calc_in_window", 1, 1)
 
@@ -211,6 +222,11 @@ def worksheets() -> str:
         kpi_sheet(KPI_SHEETS[2], "Calc_nrr_txt", "Net revenue retention", [field("Calc_nrr_ctx")], ["Calc_nrr_ctx"]),
         kpi_sheet(KPI_SHEETS[3], "Calc_churn_txt", "Logo churn", [field("Calc_churn_ctx")], ["Calc_churn_ctx"]),
     ]
+    for spark, value, text, what in zip(SPARKS, SPARK_VALUES, ["Calc_mrr_txt", "Calc_net_new_txt"],
+                                        ["MRR at month end", "net new MRR"], strict=True):
+        stip = tip(f"{f('month_c')}", f"{f(text)} {what}")
+        out.append(K.spark_sheet(spark, month="month_c", plot=f"Calc_spark_{value[5:]}", value=text,
+                                 color_flag="Calc_one", used=["Calc_in_window"], filters=IN_WINDOW, tip=stip))
     out.append(sheet(
         CHARTS[0],
         used=["month", "Calc_mrr", "Calc_month_order", "Calc_in_window", "Calc_flag_month", "Calc_net_new_txt",
@@ -265,8 +281,8 @@ def dashboard() -> str:
     iw = W - 2 * OUTER
     kw = (iw - 3 * OUTER) // 4
     y_head, h_head = OUTER, 52
-    y_kpi, h_kpi = y_head + h_head + OUTER, 112
-    y_main, h_main = y_kpi + h_kpi + OUTER, 280
+    y_kpi, h_kpi = y_head + h_head + OUTER, 164
+    y_main, h_main = y_kpi + h_kpi + OUTER, 264
     y_low = y_main + h_main + OUTER
     h_low = H - OUTER - y_low
     w_left = 560
@@ -282,8 +298,12 @@ def dashboard() -> str:
         + PLAIN + "</zone>",
     ]
     for i, name in enumerate(KPI_SHEETS):
-        zones.append(f'<zone {zone_box(OUTER + i * (kw + OUTER), y_kpi, kw, h_kpi)} id="{4 + i}" '
-                     f'name="{esc(name)}" show-title="false">{CARD_STYLE}</zone>')
+        x = OUTER + i * (kw + OUTER)
+        if i < len(SPARKS):
+            zones.append(kpi_card(x, y_kpi, kw, h_kpi, (11 + i, 4 + i, 15 + i), name, SPARKS[i]))
+        else:  # cohort ratios: a plain card of the same height
+            zones.append(f'<zone {zone_box(x, y_kpi, kw, h_kpi)} id="{4 + i}" '
+                         f'name="{esc(name)}" show-title="false">{CARD_STYLE}</zone>')
     zones += [
         f'<zone {zone_box(OUTER, y_main, iw, h_main)} id="8" name="{CHARTS[0]}" show-title="true">{CARD_STYLE}</zone>',
         f'<zone {zone_box(OUTER, y_low, w_left, h_low)} id="9" name="{CHARTS[1]}" show-title="true">{CARD_STYLE}</zone>',
@@ -300,7 +320,7 @@ def dashboard() -> str:
 def action(n: int, src: str, fld: str, also_exclude: tuple[str, ...] = ()) -> str:
     """Filter action from `src` on `fld`; the KPI cards, the source and `also_exclude` are never filtered."""
     cap = f"Filter from {src}"
-    exclude = ",".join([src, *KPI_SHEETS, *also_exclude])
+    exclude = ",".join([src, *KPI_SHEETS, *SPARKS, *also_exclude])
     dash = esc(DASH).replace(" ", "%20")
     expr = f"tsl:{dash}?%5B{DS}%5D.%5B{fld}%5D~s0=&lt;[{fld}]~na&gt;"
     return (
@@ -324,8 +344,9 @@ def actions() -> str:
 def windows() -> str:
     cards = ("<cards><edge name='left'><strip size='160'><card type='pages' /><card type='filters' />"
              "<card type='marks' /></strip></edge></cards>")
-    hidden = "".join(f"<window class='worksheet' hidden='true' name='{esc(n)}'>{cards}</window>" for n in SHEETS)
-    views = "".join(f"<viewpoint name='{esc(n)}'><zoom type='entire-view' /></viewpoint>" for n in SHEETS)
+    hidden = "".join(f"<window class='worksheet' hidden='true' name='{esc(n)}'>{cards}</window>"
+                     for n in [*KPI_SHEETS, *SPARKS, *CHARTS])
+    views = "".join(f"<viewpoint name='{esc(n)}'><zoom type='entire-view' /></viewpoint>" for n in [*SHEETS, *SPARKS])
     return (f"  <windows source-height='30'>\n    {hidden}\n"
             f"    <window class='dashboard' maximized='true' name='{esc(DASH)}'>\n"
             f"      <viewpoints>{views}</viewpoints>\n      <active id='-1' />\n"
