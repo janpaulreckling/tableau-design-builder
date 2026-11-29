@@ -82,6 +82,17 @@ def test_flags_are_aggregate_measures_in_slate_and_one_accent() -> None:
     assert set(re.findall(r"<map to='(#[0-9A-Fa-f]{6})'>", text)) == {"#D9531E", "#94A3B8", "#64748B"}  # + slate sparklines
 
 
+def test_net_loss_month_label_carries_the_accent_when_its_column_is_flat() -> None:
+    """Filtered to one churned customer, the churn month's MRR column is 0 high: the label keeps the accent."""
+    root = ET.parse(TWB).getroot()
+    assert _formula(root, "Calc_net_loss_txt") == "IF [Calc_net_new] < 0 THEN [Calc_net_new_txt] END"
+    assert _formula(root, "Calc_net_gain_txt") == "IF [Calc_net_new] >= 0 THEN [Calc_net_new_txt] END"
+    runs = _ws(root, CHARTS[0]).findall(".//customized-label/formatted-text/run")
+    colors = {next(k for k in ("gain", "loss") if f"Calc_net_{k}_txt" in (r.text or "")): r.get("fontcolor")
+              for r in runs}
+    assert colors["loss"] == "#D9531E" and colors["gain"] != "#D9531E"
+
+
 def test_months_show_the_window_in_csv_order_and_customers_the_top_ten() -> None:
     root = ET.parse(TWB).getroot()
     ws = _ws(root, CHARTS[0])

@@ -133,6 +133,12 @@ calc("Calc_churn_txt", "Logo churn (text)", "string", "measure", "nominal", pct_
 calc("Calc_mrr_txt", "MRR (text)", "string", "measure", "nominal", fmt.tableau_money("[Calc_mrr]"))
 calc("Calc_net_new_txt", "Net new MRR in the view (text)", "string", "measure", "nominal",
      fmt.tableau_smoney("[Calc_net_new]"))
+# month-chart label split by sign: a net-loss month keeps its accent in the label even when a filter (one churned
+# customer) shrinks its column to zero height
+calc("Calc_net_gain_txt", "Net new MRR gain label (text)", "string", "measure", "nominal",
+     'IF [Calc_net_new] >= 0 THEN [Calc_net_new_txt] END')
+calc("Calc_net_loss_txt", "Net new MRR loss label (text)", "string", "measure", "nominal",
+     'IF [Calc_net_new] < 0 THEN [Calc_net_new_txt] END')
 calc("Calc_lost_txt", "Net MRR lost (text)", "string", "measure", "nominal", fmt.tableau_money("[Calc_lost]"))
 calc("Calc_moves_txt", "MRR movements (text)", "string", "measure", "nominal",
      '"New " + (' + fmt.tableau_smoney("SUM([new_mrr]) + SUM([reactivation_mrr])") + ') + " · expansion " + ('
@@ -230,16 +236,20 @@ def worksheets() -> str:
     out.append(sheet(
         CHARTS[0],
         used=["month", "Calc_mrr", "Calc_month_order", "Calc_in_window", "Calc_flag_month", "Calc_net_new_txt",
-              "Calc_mrr_txt", "Calc_moves_txt"],
+              "Calc_net_gain_txt", "Calc_net_loss_txt", "Calc_mrr_txt", "Calc_moves_txt"],
         mark="Bar",
-        encodings=(f"<color column='{ref('Calc_flag_month')}' /><text column='{ref('Calc_net_new_txt')}' />"
+        encodings=(f"<color column='{ref('Calc_flag_month')}' /><text column='{ref('Calc_net_gain_txt')}' />"
+                   f"<text column='{ref('Calc_net_loss_txt')}' /><tooltip column='{ref('Calc_net_new_txt')}' />"
                    f"<tooltip column='{ref('Calc_mrr_txt')}' /><tooltip column='{ref('Calc_moves_txt')}' />"),
         rows=ref("Calc_mrr"), cols=ref("month"), title="MRR by month",
         subtitle="Columns are MRR at month end, labels the net new MRR; the accent marks months that lost more "
                  "than they won",
         tooltip=tip(f"{f('month')}", f"MRR {f('Calc_mrr_txt')} · net new {f('Calc_net_new_txt')}",
                     f"{f('Calc_moves_txt')}"),
-        label=bar_label("Calc_net_new_txt", 9), palette=palette_xml("Calc_flag_month", True),
+        label=("<customized-label>" + formatted(run(field("Calc_net_gain_txt"), INK, "Tableau Book", 9),
+                                                run(field("Calc_net_loss_txt"), ACCENT, "Tableau Semibold", 9))
+               + "</customized-label>"),
+        palette=palette_xml("Calc_flag_month", True),
         filters=IN_WINDOW,
         sort=f"<sort class='computed' column='{ref('month')}' direction='ASC' using='{ref('Calc_month_order')}' />",
         slices=slices("Calc_in_window"), axis_hide=hide_axis("rows", "Calc_mrr"), mark_style=MARK_BAR))
