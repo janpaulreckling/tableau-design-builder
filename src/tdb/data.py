@@ -16,7 +16,7 @@ from typing import Any
 import yaml
 
 from . import fmt as F
-from . import pnl, receivables, saas, sla
+from . import pipeline, pnl, receivables, saas, sla
 from .paths import resolve
 
 Row = dict[str, str]
@@ -505,6 +505,47 @@ def _saas_months(vd: VerifiedData) -> list[str]:
     return saas.classify(vd.items, vd.roles, vd.config).months
 
 
+def _derive_pipeline_metrics(vd: VerifiedData, cfg: dict[str, Any]) -> None:
+    """Pipeline metrics via src/tdb/pipeline.py (the same rules as the workbook's CSV columns). Win rate and bookings
+    carry the 90 days before as the delta baseline; the pipeline figures are a snapshot without one. A figure that is
+    not computable (no as-of date, no closed deals) is left out, never shown as 0."""
+    m = pipeline.compute_metrics(vd.items, vd.roles, cfg)
+    book = m["book"]
+    vd.warnings.extend(book.warnings)
+    cov = m["coverage"]
+    notes = {"open_pipeline": f"{m['open_count']} open deals"
+             + (f"; {cov:.1f}x the bookings of the last {pipeline.WINDOW_DAYS} days" if cov is not None else ""),
+             "weighted_pipeline": "open amount x win probability"
+             + (f" ({m['weighted_pipeline'] / m['open_pipeline']:.0%} of open)" if m["open_pipeline"] else ""),
+             "win_rate": f"{m['won']} won of {m['won'] + m['lost']} closed, {book.window_label()}",
+             "bookings": f"{m['won']} deals won, {book.window_label()}"}
+    for key, spec in cfg["metrics"].items():
+        d = spec["derive"]
+        if m[d] is None:
+            continue
+        vd.metrics[key] = Metric(key, spec["label"], spec["unit"], m[d], "derived", note=notes.get(d, ""),
+                                 baseline=m.get(d + "_prior"))
+
+
+def _reconcile_pipeline(vd: VerifiedData) -> dict[str, Any]:
+    """The control total is the open pipeline (what the CRM reports for deals not yet closed)."""
+    total = pipeline.classify(vd.items, vd.roles, vd.config).open_pipeline()
+    if vd.control_total is None:
+        return {"status": "not_reconciled", "detail": [
+            "No control total was provided, so the open pipeline was not reconciled to an outside number."]}
+    diff = round(total - vd.control_total, 2)
+    if abs(diff) <= 0.005:
+        return {"status": "verified", "detail": [
+            f"Open pipeline ({fmt_value(total, 'usd')}) ties to the control total you entered."]}
+    return {"status": "failed", "detail": [
+        f"Open pipeline is {fmt_value(total, 'usd')} but the control total you entered is "
+        f"{fmt_value(vd.control_total, 'usd')} (difference {fmt_value(diff, 'usd')})."]}
+
+
+def _pipeline_months(vd: VerifiedData) -> set[str]:
+    return {o.close.strftime("%Y-%m") for o in pipeline.classify(vd.items, vd.roles, vd.config).opps if o.close}
+
+
 def _ops_months(vd: VerifiedData) -> set[str]:
     return {t.created.strftime("%Y-%m") for t in sla.classify_rows(vd.items, vd.roles, vd.config) if t.created}
 
@@ -531,6 +572,8 @@ KINDS: dict[str, Kind] = {k.name: k for k in (
     Kind("pnl", _derive_pnl_metrics, _pnl_months, ("segment", "line")),  # control total: plain sum of the amounts
     Kind("subscriptions", _derive_subscriptions_metrics, _saas_months, ("segment",),
          reconcile=_reconcile_subscriptions),
+    Kind("pipeline", _derive_pipeline_metrics, _pipeline_months, ("segment", "owner", "stage"),
+         reconcile=_reconcile_pipeline),
 )}
 
 

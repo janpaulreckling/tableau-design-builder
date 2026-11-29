@@ -200,3 +200,31 @@ templates:
         - "MRR by month shows 12 columns (in_window 1); Mar 26 and Jul 26 take the accent in the sample."
         - "Clicking a segment re-colours the months by that segment's own net new MRR and leaves the four KPI cards unchanged."
         - "Hovering a sparkline shows the month and the card's value for that month; clicking a breakdown bar leaves the sparklines unchanged."
+  sales_pipeline:
+    file: sales_pipeline.twb
+    use_case: Sales pipeline review (open and weighted pipeline, win rate, bookings, slipped deals)
+    audience: CRO, VP Sales, sales managers, RevOps
+    dashboard: Sales pipeline dashboard
+    data_file: pipeline_opps.csv
+    contract: pipeline_opps.yaml   # pipeline rules: status from the stage, win probability, past due, 90-day windows
+    kpis: [open pipeline with coverage of recent bookings, weighted pipeline, win rate (last 90 days) vs prior 90 days, bookings (last 90 days) vs prior 90 days]
+    required: [opportunity_id, stage, amount, close_date]
+    optional: [opportunity_name, account_name, owner, segment, probability, created_date]
+    design:
+      layout: header, four KPI cards, full-width open pipeline by expected close month (Past due first), then open pipeline by stage along the funnel and the ten largest open deals (F-pattern)
+      palette: muted slate; burnt orange #D9531E is the only accent and marks what needs action (open deals whose expected close date has passed)
+      source: recipes/sales_pipeline.py (generated from scratch; regenerate with that recipe)
+      rationale:
+        why: "The data is one row per CRM opportunity, so the questions are how much revenue is in play, how much of it is likely to close, whether the team is winning more or less often than last quarter, and which deals have already slipped past the date the forecast counts on."
+        charts:
+          - "KPI cards: open pipeline with its coverage of the last 90 days' bookings, weighted pipeline (open amount x win probability) with its share of the open amount, win rate by deal count and bookings of the deals closed in the last 90 days, each against the 90 days before. Win rate and bookings carry a slate sparkline of the 12 full months before the as-of month (the incomplete current month is left out, so the line never ends on a false dip); the two pipeline cards are today's snapshot and have none. Each line has its own scale and no axes: it shows the shape, the tooltip gives the month's value; compare levels on the cards, not line heights."
+          - "Open pipeline by expected close month as columns on a zero baseline: Past due first, then the as-of month and the five after it, then Later, each labelled with its amount and deal count, so the forecast's timing and its slippage read in one view."
+          - "Open pipeline by stage and the ten largest open deals as horizontal bars on a common zero baseline. Stages follow the funnel order, not the bar length, so the shape of the funnel is visible; the stage bars stay neutral grey because a stage is not in itself a problem."
+        colour: "One accent (#D9531E) on muted slate, only for what needs action: the Past due column and every top-10 deal whose expected close date has passed while it is still open. There is no red/green. The flags compare aggregates in the view, so they follow the filter actions."
+        interaction: "Clicking a close month filters the stages and the deal list (click Past due to see which stages and deals slipped); clicking a stage filters the close months and the deal list; clicking a deal filters the close months to that deal (dashboard filter actions). The ten deals are ranked on the whole file, so a stage shows those of the ten that belong to it. The KPI cards always show the full file."
+      verify:
+        - "Open pipeline equals the sum of open_amt; weighted pipeline the sum of weighted_amt (open amount x prob)."
+        - "Win rate equals the won deals over the closed deals with closed_back 0; the delta compares it with closed_back 1 in basis points."
+        - "Open pipeline by expected close shows Past due first in the accent, then Nov 26 to Apr 27 and Later in grey in the sample."
+        - "Clicking Past due filters the stage bars and the deal list to the slipped deals and leaves the four KPI cards unchanged."
+        - "Hovering a sparkline shows the month and the card's value for that month; clicking a breakdown bar leaves the sparklines unchanged."

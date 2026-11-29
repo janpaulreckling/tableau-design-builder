@@ -157,6 +157,20 @@
     "optional_total": 5
    },
    {
+    "name": "sales_pipeline",
+    "missing_required": [
+     "opportunity_id",
+     "stage",
+     "amount",
+     "close_date"
+    ],
+    "matched_required": [],
+    "matched_optional": [
+     "segment"
+    ],
+    "optional_total": 6
+   },
+   {
     "name": "finance_variance",
     "missing_required": [
      "period",
@@ -213,5 +227,5 @@
    }
   ]
  },
- "workbook_data": "work/jobs/20261129-002143-7d11/workbook_data"
+ "workbook_data": "work/jobs/20261129-004351-86b4/workbook_data"
 }

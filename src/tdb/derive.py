@@ -12,6 +12,8 @@ pnl      -> category_norm, amount_norm, comp_period, month_key/label/order, reve
             segment_rank, segment_tier, py_ok, py_note, window_label (src/tdb/pnl.py)
 subscriptions -> a customer-month table (not a row-for-row copy): movement, the movement amounts, net_new_mrr,
             nrr_base/nrr_end/grr_end, logo_start/logo_churned, lost_mrr, lost_rank, lost_tier (src/tdb/saas.py)
+pipeline -> as_of, stage_norm/order, status, probability, open/weighted/won amounts, past due, close-month bucket,
+            90-day window, sparkline month, deal_label/rank/tier (src/tdb/pipeline.py)
 Ties break on the name, so the output is deterministic. The ranking covers the whole file (it does not
 re-rank when a dashboard filter is applied). The source CSV is never modified.
 """
@@ -23,7 +25,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
-from . import pnl, receivables, saas, sla
+from . import pipeline, pnl, receivables, saas, sla
 from .data import adverse_variance, kind_of, parse_number
 
 TOP_N = 10
@@ -48,12 +50,18 @@ SAAS_DERIVED = ["month_label", "month_order", "months_back", "prev_mrr", "moveme
                 "is_latest", "nrr_base", "nrr_end", "grr_end", "logo_start", "logo_churned", "lost_mrr", "lost_rank",
                 "lost_tier", "lost_kind", "window_label", "nrr_note", "row_type"]
 
+PIPE_RAW_ROLES = ["id", "deal", "customer", "owner", "segment", "stage", "amount", "probability", "date", "created"]
+PIPE_DERIVED = ["as_of", "stage_norm", "stage_order", "status", "is_open", "is_won", "is_lost", "is_closed", "prob",
+                "open_amt", "weighted_amt", "won_amt", "is_past_due", "past_due_amt", "close_label", "close_order",
+                "closed_back", "spark_month", "in_spark", "owner_norm", "segment_norm", "deal_label", "deal_rank",
+                "deal_tier", "window_label"]
+
 
 # columns each kind adds to the workbook's CSV copy; one entry per kind in data.KINDS (a test checks this)
 DERIVED: dict[str, list[str]] = {"cash": [], "sales": ["product_rank", "product_tier"],
                                  "variance": ["account_rank", "account_tier"], "ops": OPS_DERIVED,
                                  "receivables": AR_DERIVED, "pnl": PNL_DERIVED,
-                                 "subscriptions": SAAS_DERIVED}
+                                 "subscriptions": SAAS_DERIVED, "pipeline": PIPE_DERIVED}
 
 
 def derived_columns(kind: str | None) -> list[str]:
@@ -99,6 +107,9 @@ def enrich(src: Path, dest: Path, kind: str | None, cfg: dict[str, Any]) -> list
         return extra
     if kind == "subscriptions":
         _write_subscriptions(rows, dest, cfg)
+        return extra
+    if kind == "pipeline":
+        _write_pipeline(rows, dest, cfg)
         return extra
     totals: dict[str, float] = defaultdict(float)
     key_col = roles["product"] if kind == "sales" else roles.get("account", "")
@@ -235,3 +246,39 @@ def _write_subscriptions(rows: list[dict[str, str]], dest: Path, cfg: dict[str, 
                 "Top 10" if rank is not None and rank <= saas.TOP_N else "Other",
                 ("Churned" if r.customer_id in churned else "Contracted") if rank is not None else "",
                 b.window_label, b.nrr_note, r.row_type])
+
+
+def _write_pipeline(rows: list[dict[str, str]], dest: Path, cfg: dict[str, Any]) -> None:
+    """CRM opportunities: one row per opportunity (a repeated ID keeps its last row, src/tdb/pipeline.py), the ten
+    contract columns (blank when the source lacks an optional one), then the derived columns in workbook order."""
+    roles = cfg["roles"]
+    raw_cols = [roles.get(r, r) for r in PIPE_RAW_ROLES]
+    b = pipeline.classify(rows, roles, cfg)
+    by_id = {(r.get(roles["id"]) or "").strip(): r for r in rows}
+    ranks, names = b.deal_ranks(), b.deal_labels()
+    spark = set(b.spark_months())
+    as_of = b.as_of.isoformat() if b.as_of else ""
+    with dest.open("w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh, lineterminator="\n")
+        w.writerow(raw_cols + PIPE_DERIVED)
+        for o in b.opps:
+            src = by_id[o.opp_id]
+            raw = [src.get(roles[r], "") if roles.get(r) else "" for r in PIPE_RAW_ROLES]
+            raw[PIPE_RAW_ROLES.index("date")] = o.close.isoformat() if o.close else ""
+            if roles.get("created"):
+                raw[PIPE_RAW_ROLES.index("created")] = o.created.isoformat() if o.created else ""
+            order, close_label = b.close_bucket(o)
+            back = b.closed_back(o)
+            month = o.close.strftime("%Y-%m") if o.close and o.status != pipeline.OPEN else ""
+            rank = ranks.get(o.opp_id)
+            past_due = b.past_due(o)
+            w.writerow(raw + [
+                as_of, o.stage, b.stage_order[o.stage], o.status, int(o.status == pipeline.OPEN),
+                int(o.status == pipeline.WON), int(o.status == pipeline.LOST), int(o.status != pipeline.OPEN),
+                _fmt_num(o.prob), _fmt_num(o.open_amt), _fmt_num(o.weighted),
+                _fmt_num(o.amount if o.status == pipeline.WON else 0.0), int(past_due),
+                _fmt_num(o.amount if past_due else 0.0), close_label, "" if order < 0 else order,
+                "" if back is None else back, f"{month}-01" if month in spark else "", int(month in spark),
+                o.owner, o.segment, names[o.opp_id], "" if rank is None else rank,
+                f"Top {pipeline.TOP_N}" if rank is not None and rank <= pipeline.TOP_N else "Other",
+                b.window_label()])

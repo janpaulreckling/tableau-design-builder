@@ -1,0 +1,19 @@
+{
+ "ok": true,
+ "problems": [],
+ "metrics": {
+  "open_pipeline": 8238750.0,
+  "weighted_pipeline": 3930035.0,
+  "win_rate": 0.2604166666666667,
+  "bookings": 1392000.0
+ },
+ "reconciliation": {
+  "status": "not_reconciled",
+  "detail": [
+   "No control total was provided, so the open pipeline was not reconciled to an outside number."
+  ]
+ },
+ "warnings": [
+  "1 opportunity ID(s) appear more than once; the last row of each is used."
+ ]
+}

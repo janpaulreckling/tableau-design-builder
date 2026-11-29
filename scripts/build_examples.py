@@ -45,6 +45,8 @@ EXAMPLES = {
                    ["pnl_lines.csv"], ["analysis.json", "verification.json"]),
     "saas_retention": (ROOT / "briefs" / "saas_retention_cro.yaml", ROOT / "datasets" / "mrr_by_customer.yaml",
                        ["mrr_by_customer.csv"], ["analysis.json", "verification.json"]),
+    "sales_pipeline": (ROOT / "briefs" / "sales_pipeline_cro.yaml", ROOT / "datasets" / "pipeline_opps.yaml",
+                       ["pipeline_opps.csv"], ["analysis.json", "verification.json"]),
 }
 
 

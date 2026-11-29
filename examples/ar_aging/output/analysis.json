@@ -190,6 +190,18 @@
     "optional_total": 3
    },
    {
+    "name": "sales_pipeline",
+    "missing_required": [
+     "opportunity_id",
+     "stage",
+     "amount",
+     "close_date"
+    ],
+    "matched_required": [],
+    "matched_optional": [],
+    "optional_total": 6
+   },
+   {
     "name": "pnl_margin",
     "missing_required": [
      "period",
@@ -223,5 +235,5 @@
    }
   ]
  },
- "workbook_data": "work/jobs/20261127-214027-b836/workbook_data"
+ "workbook_data": "work/jobs/20261129-004350-4344/workbook_data"
 }

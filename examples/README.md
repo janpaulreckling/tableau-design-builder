@@ -166,3 +166,25 @@ of their revenue, SMB and Education far less. No real company data.
 
 The accent marks what needs a retention play only: the two months with a net MRR loss, the two segments below 100% NRR
 and, among the ten customers with the largest net loss, those who left. Not yet opened in Tableau Desktop.
+
+## `sales_pipeline/`: sales pipeline review (synthetic data)
+
+**Business question:** how much revenue is in play, how much of it is likely to close, is the team still winning at its
+usual rate, and which deals have slipped past the date the forecast counts on?
+
+**Data:** 859 synthetic CRM opportunities (`scripts/make_pipeline_sample.py`, fixed seed) exported on 2026-11-27: deals
+created since Jan 2025 in three segments (Enterprise, Mid-Market, SMB), worked by eight reps through Prospecting ->
+Negotiation -> Closed Won / Closed Lost. A competitor entering the Mid-Market and SMB in September 2026 pulls the win rate
+and bookings of the last 90 days below the 90 days before; large Enterprise deals slip, so 15 open deals are past their
+expected close date. About one row in ten leaves the probability blank (the stage default applies) and one opportunity is
+exported twice (the later row wins). No real company data.
+
+| File | What it is |
+|---|---|
+| `input/pipeline_opps.csv` | One row per opportunity: ID, name, account, owner, segment, stage, amount, probability, close date, created date |
+| `output/tableau/sales_pipeline.twb` | The generated workbook from the `sales_pipeline` template; reads `pipeline_opps.csv` (one row per opportunity with the derived pipeline columns) from the same folder |
+| `output/tableau/handoff.md` | Why this template, design rationale, validation result and the verification checklist |
+| `output/verification.json` | Metrics recomputed from the CSV: $8.24M open pipeline (85 deals), $3.93M weighted, 26.0% win rate (32.5% the 90 days before), $1.39M bookings ($2.95M before) |
+
+The accent marks only deals whose expected close date has passed while they are still open: the Past due column ($1.28M
+in 15 deals) and the slipped deal among the ten largest. Not yet opened in Tableau Desktop.

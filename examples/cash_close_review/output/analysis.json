@@ -276,6 +276,18 @@
     ],
     "matched_optional": [],
     "optional_total": 1
+   },
+   {
+    "name": "sales_pipeline",
+    "missing_required": [
+     "opportunity_id",
+     "stage",
+     "amount",
+     "close_date"
+    ],
+    "matched_required": [],
+    "matched_optional": [],
+    "optional_total": 6
    }
   ]
  }

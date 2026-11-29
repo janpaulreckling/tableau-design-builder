@@ -189,6 +189,20 @@
     "optional_total": 3
    },
    {
+    "name": "sales_pipeline",
+    "missing_required": [
+     "opportunity_id",
+     "stage",
+     "amount",
+     "close_date"
+    ],
+    "matched_required": [],
+    "matched_optional": [
+     "segment"
+    ],
+    "optional_total": 6
+   },
+   {
     "name": "ar_aging",
     "missing_required": [
      "invoice_id",
@@ -220,5 +234,5 @@
    }
   ]
  },
- "workbook_data": "work/jobs/20261127-214027-fd79/workbook_data"
+ "workbook_data": "work/jobs/20261129-004351-5b6c/workbook_data"
 }

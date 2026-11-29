@@ -1,0 +1,46 @@
+{
+ "label": "TABLEAU WORKBOOK - template layout, rendering UNVERIFIED",
+ "template": {
+  "name": "sales_pipeline",
+  "use_case": "Sales pipeline review (open and weighted pipeline, win rate, bookings, slipped deals)",
+  "chosen_by": "auto",
+  "reasons": [
+   "all 4 required columns present (opportunity_id, stage, amount, close_date)",
+   "6/6 optional columns present"
+  ],
+  "warnings": []
+ },
+ "template_sha256": "9707670061496cff",
+ "working_copy": "work/jobs/20261129-004351-7a21/tableau/sales_pipeline.twb",
+ "data_dir": "work/jobs/20261129-004351-7a21/workbook_data",
+ "validation": {
+  "ok": true,
+  "checks": {
+   "well_formed_xml": true,
+   "datatypes_valid": true,
+   "formulas_balanced": true,
+   "no_dropdown_filters": true,
+   "no_static_colour_override": true,
+   "fields_declared": true,
+   "kpi_cards_never_filtered": true,
+   "fields_in_csv": true,
+   "zone_ids_unique": true,
+   "zones_reference_existing_sheets": true,
+   "in_bounds": true,
+   "no_overlaps": true
+  },
+  "info": {
+   "no_hidden_zones": true,
+   "floating_zones": 0,
+   "canvas_px": [
+    1280,
+    860
+   ]
+  }
+ },
+ "validation_summary": "PASSED",
+ "design_previews": "",
+ "dropped_interactions": [],
+ "tableau_rendering": "UNVERIFIED",
+ "created_at": 1795931031.46616
+}

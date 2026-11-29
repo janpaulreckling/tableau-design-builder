@@ -64,10 +64,11 @@ def _read_csv(csv_path: Path) -> tuple[list[str], list[dict[str, str]]]:
         return [h.strip() for h in (reader.fieldnames or [])], rows
 
 
-def _score(name: str, spec: dict[str, Any], header: set[str]) -> dict[str, Any]:
+def _score(name: str, spec: dict[str, Any], header: set[str], filled: set[str]) -> dict[str, Any]:
     req, opt = list(spec.get("required", [])), list(spec.get("optional", []))
     return {"name": name, "missing_required": [c for c in req if c not in header],
             "matched_required": [c for c in req if c in header],
+            "empty_required": [c for c in req if c in header and c not in filled],
             "matched_optional": [c for c in opt if c in header], "optional_total": len(opt)}
 
 
@@ -79,8 +80,12 @@ def match(csv_path: Path, override: str | None = None, manifest: Path = MANIFEST
         raise TemplateError(f"unknown template '{override}'; available: {', '.join(sorted(specs))}")
     header_list, rows = _read_csv(csv_path)
     header = set(header_list)
-    scores = [_score(n, s, header) for n, s in specs.items()]
-    ranking = sorted(scores, key=lambda s: (len(s["missing_required"]), -len(s["matched_optional"]), s["name"]))
+    filled = {h for h in header if any((r.get(h) or "").strip() for r in rows)}
+    scores = [_score(n, s, header, filled) for n, s in specs.items()]
+    # a template whose required columns exist but hold no value (empty extra columns in an export) ranks after one
+    # whose required columns carry data; it still qualifies when nothing else does
+    ranking = sorted(scores, key=lambda s: (len(s["missing_required"]), len(s["empty_required"]),
+                                            -len(s["matched_optional"]), s["name"]))
 
     if override:
         pick = next(s for s in scores if s["name"] == override)

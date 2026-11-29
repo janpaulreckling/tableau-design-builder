@@ -27,9 +27,11 @@ MAX_UNMAPPED = 2  # required roles the analyst may map by hand before the file c
 # template columns whose values must parse, checked before the pipeline runs: column -> kind
 NUMERIC = {"amount_usd": "number", "age_days": "whole number", "revenue_usd": "number",
            "cost_usd": "number", "units": "whole number", "actual_usd": "number", "budget_usd": "number",
-           "prior_year_usd": "number", "sla_hours": "number", "open_amount": "number", "invoice_amount": "number"}
+           "prior_year_usd": "number", "sla_hours": "number", "open_amount": "number", "invoice_amount": "number",
+           "amount": "number", "probability": "number"}
 # template columns that must hold a date or timestamp (2026-03-31, 2026-03-31 14:05, 3/31/2026)
-DATES = {"order_date", "period", "created_at", "resolved_at", "invoice_date", "due_date", "paid_date", "as_of_date"}
+DATES = {"order_date", "period", "created_at", "resolved_at", "invoice_date", "due_date", "paid_date", "as_of_date",
+         "close_date", "created_date"}
 
 TIMESTAMPS = {"created_at", "resolved_at"}  # written as ISO timestamps, time of day kept (SLA hours need it)
 
@@ -121,6 +123,23 @@ KIND_SYNONYMS: dict[str, dict[str, list[str]]] = {
                   "revenue_month", "billing_period"],
         "mrr": ["monthly_recurring_revenue", "mrr_usd", "recurring_revenue", "subscription_revenue", "mrr_amount",
                 "monthly_mrr", "current_mrr"]},
+    # sales_pipeline (CRM opportunities): every pipeline header is scoped here, so no older template can take one;
+    # 'amount' only means a deal value inside a pipeline contract
+    "pipeline": {
+        "opportunity_id": ["opp_id", "opportunity_number", "deal_id", "id", "record_id", "opportunityid", "opp_number"],
+        "opportunity_name": ["opp_name", "deal_name", "opportunity", "deal", "name", "deal_title"],
+        "account_name": ["account", "customer", "customer_name", "company", "company_name", "client", "client_name"],
+        "owner": ["opportunity_owner", "owner_name", "rep", "sales_rep", "account_executive", "ae", "salesperson",
+                  "assigned_to", "deal_owner"],
+        "segment": ["market_segment", "customer_segment", "territory", "team", "sales_team", "business_unit"],
+        "stage": ["stage_name", "deal_stage", "sales_stage", "pipeline_stage", "opportunity_stage", "status"],
+        "amount": ["deal_value", "deal_amount", "opportunity_amount", "amount_usd", "value", "total_value", "acv",
+                   "tcv", "contract_value"],
+        "probability": ["probability_pct", "win_probability", "prob", "close_probability", "likelihood",
+                        "probability_percent"],
+        "close_date": ["expected_close_date", "close", "closed_date", "closedate", "target_close_date", "date",
+                       "expected_close"],
+        "created_date": ["created", "created_at", "create_date", "createddate", "opened_date", "open_date"]},
 }
 
 
@@ -180,6 +199,19 @@ def _header(csv_path: Path) -> tuple[list[str], int]:
     if rows == 0:
         raise _UserError("The CSV has a header but no data rows.")
     return header, rows
+
+
+def _filled_columns(csv_path: Path) -> set[str]:
+    """Header names (stripped) of the columns that hold at least one non-blank value."""
+    with csv_path.open(newline="", encoding="utf-8-sig") as fh:
+        reader = csv.reader(fh)
+        header = [h.strip() for h in next(reader, [])]
+        filled: set[str] = set()
+        for row in reader:
+            filled.update(h for h, v in zip(header, row, strict=False) if v.strip())
+            if len(filled) == len(header):
+                break
+    return filled
 
 
 def _check_types(csv_path: Path, mapping: dict[str, str], contract: dict[str, Any]) -> None:
@@ -340,8 +372,9 @@ class Api:
 
     def _inspect(self, csv_path: Path) -> dict[str, Any]:
         header, rows = _header(csv_path)
+        filled = _filled_columns(csv_path)
         # Try every template with its own contract: which one reads this file?
-        fits: list[tuple[int, int, str, list[dict[str, Any]], dict[str, Any], dict[str, Any]]] = []
+        fits: list[tuple[int, int, int, str, list[dict[str, Any]], dict[str, Any], dict[str, Any]]] = []
         near: list[tuple[int, int, str, list[dict[str, Any]], dict[str, Any], dict[str, Any]]] = []
         known = {_norm(c) for spec in TL.load_manifest().values()
                  for c in [*spec.get("required", []), *spec.get("optional", [])]}
@@ -357,7 +390,9 @@ class Api:
                 hit, warnings = self._match(csv_path, mapping, contract, name)
                 hit["warnings"] = warnings
                 hit["reasons"] = [x for x in hit["reasons"] if x != "chosen with --template"]
-                fits.append((-len(mapping), idx, name, roles, contract, hit))
+                # required columns that exist but hold no value rank the template last (empty extra columns)
+                empty = sum(1 for col, user in mapping.items() if col in _required_columns(name) and user not in filled)
+                fits.append((empty, -len(mapping), idx, name, roles, contract, hit))
                 continue
             except TL.TemplateError:
                 pass
@@ -367,7 +402,7 @@ class Api:
             tpl = self._match_if_user_maps(csv_path, name, mapping, contract, unmapped, free)
             if tpl is not None:
                 near.append((len(unmapped), idx, name, roles, contract, tpl))
-        pool = sorted(fits, key=lambda t: t[:2]) or sorted(near, key=lambda t: t[:2])
+        pool = [t[1:] for t in sorted(fits, key=lambda t: t[:3])] or sorted(near, key=lambda t: t[:2])
         template: dict[str, Any] | None = None
         no_fit: str | None = None
         if pool:

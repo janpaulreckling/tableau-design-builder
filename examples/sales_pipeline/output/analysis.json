@@ -1,0 +1,241 @@
+{
+ "title": "Sales pipeline review",
+ "audience": "CRO, VP Sales and sales managers reviewing the pipeline before the weekly forecast call",
+ "primary_decision": "Which deals need attention to land the quarter, and is the team still winning at its usual rate?",
+ "profile": "executive",
+ "profile_scores": {
+  "operator": 0,
+  "executive": 3,
+  "diagnostic": 0
+ },
+ "profile_cues": {
+  "operator": [],
+  "executive": [
+   "leadership",
+   "vp"
+  ],
+  "diagnostic": []
+ },
+ "display": {
+  "width": 1280,
+  "height": 860,
+  "medium": "desktop"
+ },
+ "wants": [
+  {
+   "text": "open pipeline by expected close month with slipped deals",
+   "supported": true,
+   "reason": "fields present: n/a"
+  },
+  {
+   "text": "open pipeline by stage",
+   "supported": false,
+   "reason": "no field for aging in the data"
+  },
+  {
+   "text": "largest open deals",
+   "supported": true,
+   "reason": "fields present: n/a"
+  }
+ ],
+ "metric_definitions": [
+  {
+   "key": "open_pipeline",
+   "label": "Open pipeline",
+   "unit": "usd",
+   "provenance": "derived",
+   "note": "85 open deals; 5.9x the bookings of the last 90 days"
+  },
+  {
+   "key": "weighted_pipeline",
+   "label": "Weighted pipeline",
+   "unit": "usd",
+   "provenance": "derived",
+   "note": "open amount x win probability (48% of open)"
+  },
+  {
+   "key": "win_rate",
+   "label": "Win rate",
+   "unit": "pct",
+   "provenance": "derived",
+   "note": "25 won of 96 closed, closed Aug 30 - Nov 27, 2026"
+  },
+  {
+   "key": "bookings",
+   "label": "Bookings",
+   "unit": "usd",
+   "provenance": "derived",
+   "note": "25 deals won, closed Aug 30 - Nov 27, 2026"
+  }
+ ],
+ "dimensions": {
+  "customer": 244,
+  "segment": 3,
+  "owner": 8,
+  "stage": 7
+ },
+ "missing_fields": [
+  "invoice_id",
+  "payout_id",
+  "due_date"
+ ],
+ "data_issues": [],
+ "raw": {
+  "title": "Sales pipeline review",
+  "audience": "CRO, VP Sales and sales managers reviewing the pipeline before the weekly forecast call",
+  "primary_decision": "Which deals need attention to land the quarter, and is the team still winning at its usual rate?",
+  "context": "Reviewed weekly from the CRM's opportunity export (one row per open or closed deal). Leadership wants the open and probability-weighted pipeline, how many quarters of recent bookings it covers, the win rate and bookings of the last 90 days against the 90 days before, when the open deals are expected to close, how the pipeline spreads across the funnel stages, and which of the largest deals have slipped past their expected close date.\n",
+  "wants": [
+   "open pipeline by expected close month with slipped deals",
+   "open pipeline by stage",
+   "largest open deals"
+  ],
+  "display": {
+   "width": 1280,
+   "height": 860,
+   "medium": "desktop"
+  }
+ },
+ "data_source": "examples/sales_pipeline/input",
+ "is_fixture": false,
+ "dataset_fingerprint": "8b206ea7e9b390fc",
+ "template": {
+  "name": "sales_pipeline",
+  "path": "templates/sales_pipeline.twb",
+  "dashboard": "Sales pipeline dashboard",
+  "data_file": "pipeline_opps.csv",
+  "use_case": "Sales pipeline review (open and weighted pipeline, win rate, bookings, slipped deals)",
+  "chosen_by": "auto",
+  "matched_required": [
+   "opportunity_id",
+   "stage",
+   "amount",
+   "close_date"
+  ],
+  "matched_optional": [
+   "opportunity_name",
+   "account_name",
+   "owner",
+   "segment",
+   "probability",
+   "created_date"
+  ],
+  "reasons": [
+   "all 4 required columns present (opportunity_id, stage, amount, close_date)",
+   "6/6 optional columns present"
+  ],
+  "warnings": [],
+  "ranking": [
+   {
+    "name": "sales_pipeline",
+    "missing_required": [],
+    "matched_required": [
+     "opportunity_id",
+     "stage",
+     "amount",
+     "close_date"
+    ],
+    "matched_optional": [
+     "opportunity_name",
+     "account_name",
+     "owner",
+     "segment",
+     "probability",
+     "created_date"
+    ],
+    "optional_total": 6
+   },
+   {
+    "name": "saas_retention",
+    "missing_required": [
+     "customer_id",
+     "month",
+     "mrr"
+    ],
+    "matched_required": [],
+    "matched_optional": [
+     "segment"
+    ],
+    "optional_total": 2
+   },
+   {
+    "name": "ops_sla",
+    "missing_required": [
+     "ticket_id",
+     "created_at",
+     "resolved_at"
+    ],
+    "matched_required": [],
+    "matched_optional": [],
+    "optional_total": 4
+   },
+   {
+    "name": "sales_growth",
+    "missing_required": [
+     "order_date",
+     "revenue_usd",
+     "product"
+    ],
+    "matched_required": [],
+    "matched_optional": [],
+    "optional_total": 5
+   },
+   {
+    "name": "finance_variance",
+    "missing_required": [
+     "period",
+     "department",
+     "actual_usd",
+     "budget_usd"
+    ],
+    "matched_required": [],
+    "matched_optional": [],
+    "optional_total": 3
+   },
+   {
+    "name": "pnl_margin",
+    "missing_required": [
+     "period",
+     "line_item",
+     "category",
+     "amount_usd"
+    ],
+    "matched_required": [
+     "segment"
+    ],
+    "matched_optional": [],
+    "optional_total": 1
+   },
+   {
+    "name": "ar_aging",
+    "missing_required": [
+     "invoice_id",
+     "customer",
+     "invoice_date",
+     "due_date",
+     "open_amount"
+    ],
+    "matched_required": [],
+    "matched_optional": [],
+    "optional_total": 6
+   },
+   {
+    "name": "finance_close",
+    "missing_required": [
+     "source_id",
+     "amount_usd",
+     "customer",
+     "status",
+     "match_tier",
+     "exception_reason",
+     "age_days",
+     "aging_bucket"
+    ],
+    "matched_required": [],
+    "matched_optional": [],
+    "optional_total": 5
+   }
+  ]
+ },
+ "workbook_data": "work/jobs/20261129-004351-7a21/workbook_data"
+}

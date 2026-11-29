@@ -1,0 +1,13 @@
+title: Sales pipeline review
+audience: CRO, VP Sales and sales managers reviewing the pipeline before the weekly forecast call
+primary_decision: Which deals need attention to land the quarter, and is the team still winning at its usual rate?
+context: >
+  Reviewed weekly from the CRM's opportunity export (one row per open or closed deal). Leadership wants the open and
+  probability-weighted pipeline, how many quarters of recent bookings it covers, the win rate and bookings of the
+  last 90 days against the 90 days before, when the open deals are expected to close, how the pipeline spreads
+  across the funnel stages, and which of the largest deals have slipped past their expected close date.
+wants:
+  - open pipeline by expected close month with slipped deals
+  - open pipeline by stage
+  - largest open deals
+display: {width: 1280, height: 860, medium: desktop}
