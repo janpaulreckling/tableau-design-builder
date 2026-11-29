@@ -48,6 +48,10 @@ def pyinstaller_args() -> list[str]:
         str(ROOT / "src"),
         "--hidden-import",
         "tdb.app.api",
+        # CSVs are opened with utf-8-sig (Excel's BOM); codecs are looked up by name at runtime, so PyInstaller's
+        # import scan misses them and the bundled app failed with "unknown encoding: utf-8-sig"
+        "--collect-submodules",
+        "encodings",
         "--osx-bundle-identifier",
         BUNDLE_ID,
     ]
