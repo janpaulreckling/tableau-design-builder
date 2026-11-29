@@ -19,6 +19,10 @@
         warnings: ["No due date column found; ageing needs one."] },
       no_fit_reason: null, roles, default_out_dir: "/Users/demo/Documents/Tableau Output/finance_close",
     }, 500),
+    assess: () => wait({ ok: true, template: { name: "finance_close" }, choices: [],
+      assumptions: ["Open items are judged as of the reporting date."],
+      reporting: { date: "2026-03-31", source: "inferred: the latest date in the file", overridable: false },
+      warnings: [], reconciles: "the sum of the amount column" }, 300),
     build: (csv, r, form) => wait({
       ok: true, job_id: "job-demo", template: "finance_close", workbook: "/Users/demo/out/finance_close.twb", out_dir: form.out_dir,
       validation: { ok: true, summary: "12 of 12 checks passed.", checks: { "XML well-formed": true, "Datatypes mapped": true } },
@@ -26,6 +30,10 @@
         ? { status: "not_reconciled", detail: ["No control total supplied."] }
         : { status: "failed", detail: ["Dashboard total 1,249,000.00 vs control 1,250,000.00 (diff 1,000.00)."] },
       kpis: [{ label: "Open items", value: "312" }, { label: "Open amount", value: "$1.25M" }],
+      status: { import: { label: "Import and data contract", state: "passed", detail: "1,842 rows read." },
+        workbook: { label: "Workbook structure (headless)", state: "passed", detail: "Checked without Tableau." },
+        rendering: { label: "Tableau rendering", state: "not_verified", detail: "Not checked in Tableau Desktop." } },
+      assumptions: [], reporting: { date: "2026-03-31", source: "inferred" }, action_summary: "",
       preview: null, warnings: [],
     }, 1500),
     open_in_tableau: () => wait({ ok: true }, 100),

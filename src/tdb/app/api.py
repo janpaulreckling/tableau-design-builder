@@ -10,8 +10,10 @@ from __future__ import annotations
 
 import csv
 import re
+import secrets
 import shutil
 import subprocess
+from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -19,7 +21,7 @@ from typing import Any
 import yaml
 
 from .. import data as D
-from .. import handoff, jobs, paths, sla, twb_validate
+from .. import export, handoff, jobs, numparse, paths, pipeline, sla, status, twb_validate
 from .. import templates as TL
 
 TABLEAU_DESKTOP_BUNDLE = "com.tableausoftware.tableaudesktop"
@@ -28,10 +30,13 @@ MAX_UNMAPPED = 2  # required roles the analyst may map by hand before the file c
 NUMERIC = {"amount_usd": "number", "age_days": "whole number", "revenue_usd": "number",
            "cost_usd": "number", "units": "whole number", "actual_usd": "number", "budget_usd": "number",
            "prior_year_usd": "number", "sla_hours": "number", "open_amount": "number", "invoice_amount": "number",
-           "amount": "number", "probability": "number"}
+           "amount": "number"}  # probability: its own column-level rule (src/tdb/numparse.py), never rounded
 # template columns that must hold a date or timestamp (2026-03-31, 2026-03-31 14:05, 3/31/2026)
 DATES = {"order_date", "period", "created_at", "resolved_at", "invoice_date", "due_date", "paid_date", "as_of_date",
          "close_date", "created_date"}
+
+# contract keys that describe the SAMPLE's data conventions; for an analyst's file they come from the file or the user
+USER_CHOICES = ("probability_unit", "duplicate_policy", "snapshot_complete", "as_of")
 
 TIMESTAMPS = {"created_at", "resolved_at"}  # written as ISO timestamps, time of day kept (SLA hours need it)
 
@@ -84,6 +89,7 @@ SYNONYMS: dict[str, list[str]] = {
     "priority": ["severity", "urgency"],
     "agent": ["assignee", "owner", "assigned_to", "handler"],
     "sla_hours": ["sla", "sla_target", "target_hours"],
+    "sla_met": ["made_sla", "met_sla", "sla_achieved", "within_sla", "sla_met_flag", "sla_compliant"],
     # ar_aging (open invoices)
     "invoice_id": ["invoice", "invoice_no", "invoice_number", "inv_no", "document_no", "document_number", "doc_no"],
     "invoice_date": ["inv_date", "document_date", "doc_date", "invoice_dt", "billing_date", "date"],
@@ -214,9 +220,16 @@ def _filled_columns(csv_path: Path) -> set[str]:
     return filled
 
 
+def _day_first(raw: str | None) -> bool:
+    """'31/03/2026' style: unreadable as US m/d/Y but readable as d/m/Y (never silently swapped)."""
+    m = re.match(r"^\s*(\d{1,2})/(\d{1,2})/(\d{4})", raw or "")
+    return m is not None and int(m.group(1)) > 12 and int(m.group(2)) <= 12
+
+
 def _check_types(csv_path: Path, mapping: dict[str, str], contract: dict[str, Any]) -> None:
     """Fail early, in plain English, when a mapped numeric column holds text (e.g. 'Widget' as the amount)
-    or a mapped date column holds something that is not a date."""
+    or a mapped date column holds something that is not a date. Supported formats: numbers per src/tdb/numparse.py
+    (1,234.56 / $1,234.56 / (1,234.56)); dates ISO 2026-03-31 or US 3/31/2026, with an optional time."""
     checks = {user: (col, NUMERIC.get(col, "date")) for col, user in mapping.items()
               if col in NUMERIC or col in DATES}
     if not checks:
@@ -224,21 +237,35 @@ def _check_types(csv_path: Path, mapping: dict[str, str], contract: dict[str, An
     with csv_path.open(newline="", encoding="utf-8-sig") as f:
         for n, row in enumerate(csv.DictReader(f), start=2):
             for user, (col, kind) in checks.items():
-                if not (row.get(user) or "").strip():
+                raw = row.get(user)
+                if not (raw or "").strip():
                     continue
+                where = f"Column '{user}' is mapped to {_label(contract, _role_of(contract, col))}"
                 if kind == "date":
-                    ok = _iso_date(row.get(user)) is not None
-                    kind = "date such as 2026-03-31"
-                else:
-                    try:
-                        v = D.parse_number(row.get(user))
-                        ok = kind == "number" or v.is_integer()
-                    except ValueError:
-                        ok = False
+                    if _iso_date(raw) is not None:
+                        continue
+                    hint = (" It looks day-first (31/03/2026); only ISO 2026-03-31 or US 3/31/2026 are read, so "
+                            "convert the column first." if _day_first(raw) else "")
+                    raise _UserError(f"{where}, which needs a date such as 2026-03-31 or 3/31/2026, but row {n} "
+                                     f"contains '{raw}'.{hint} Choose a different column or fix the file.")
+                try:
+                    v = D.parse_number(raw)
+                    ok = kind == "number" or v.is_integer()
+                except ValueError:
+                    ok = False
                 if not ok:
-                    raise _UserError(f"Column '{user}' is mapped to {_label(contract, _role_of(contract, col))}, "
-                                     f"which needs a {kind}, but row {n} contains '{row.get(user)}'. "
-                                     "Choose a different column or fix the file.")
+                    raise _UserError(f"{where}, which needs a {kind} ({numparse.NUMBER_FORMATS}), but row {n} "
+                                     f"contains '{raw}'. Choose a different column or fix the file.")
+
+
+def _probability_column(csv_path: Path, user_col: str, chosen: str | None) -> numparse.ProbabilityUnit:
+    """The probability column's unit, decided once for the column (raises _UserError for bad values)."""
+    with csv_path.open(newline="", encoding="utf-8-sig") as f:
+        values = [(n, row.get(user_col)) for n, row in enumerate(csv.DictReader(f), start=2)]
+    try:
+        return numparse.resolve_probability_unit(values, chosen, user_col)
+    except numparse.InputValueError as exc:
+        raise _UserError(str(exc)) from exc
 
 
 def _role_of(contract: dict[str, Any], col: str) -> str:
@@ -331,6 +358,44 @@ def _write_renamed(src: Path, dest: Path, mapping: dict[str, str], target_cols: 
                     row[i] = _iso_ts(row[i]) or row[i]
                 writer.writerow(row + pad)
     return blank
+
+
+@dataclass
+class _Prepared:
+    template_name: str
+    contract: dict[str, Any]
+    mapping: dict[str, str]
+    cfg: dict[str, Any]
+    job_root: Path
+    data_dir: Path
+    data_file: str
+    dataset_path: Path
+    template: dict[str, Any]
+    warnings: list[str]
+    choices: list[dict[str, Any]]
+    vd: D.VerifiedData | None
+
+
+def _reconciles(contract: dict[str, Any]) -> str:
+    return status.RECONCILES.get(str(contract.get("kind") or "cash"), "")
+
+
+def export_build(parent: Path, base: str, writers: dict[str, Any], workbook: str, vd: D.VerifiedData,
+                 prep: _Prepared, source_csv: Path) -> dict[str, Any]:
+    """Publish the build into a new folder under `parent` (src/tdb/export.py) with a handoff that names the final,
+    relative file names, the five validation statuses, the assumptions and the policies applied."""
+    result: dict[str, Any] = {}
+
+    def finalize(stage: Path, check: dict[str, Any]) -> dict[str, str]:
+        result["status"] = status.build_status(vd, check, prep.template_name)
+        files = sorted([*writers, "handoff.md"])
+        return {"handoff.md": handoff.export_markdown(prep.template_name, files, check, result["status"], vd,
+                                                      status.action_summary(vd), source_csv.name)}
+
+    out = export.publish(parent, base, writers, workbook, finalize, protect=(source_csv,))
+    out["validation"] = {"ok": bool(out["validation"]["ok"]), "summary": twb_validate.summary(out["validation"]),
+                         "checks": out["validation"]["checks"]}
+    return out | {"status": result["status"]}
 
 
 class Api:
@@ -458,7 +523,25 @@ class Api:
         return ({"name": m.name, "use_case": m.use_case, "dashboard": m.dashboard,
                  "reasons": m.reasons, "warnings": m.warnings, "data_file": m.data_file}, m.warnings)
 
-    # ---- build ---------------------------------------------------------------------------
+    # ---- assess + build ------------------------------------------------------------------
+    def assess(self, csv_path: str, roles: dict[str, str], form: dict[str, Any]) -> dict[str, Any]:
+        """Before generation: the material assumptions, the reporting date and its source, and the choices the file
+        needs (probability unit, duplicate IDs, snapshot completeness). Writes nothing outside the app's work folder."""
+        try:
+            prep = self._prepare(Path(csv_path), roles or {}, form or {}, need_form=False)
+            try:
+                return {"ok": True, "template": prep.template, "choices": prep.choices,
+                        "assumptions": prep.vd.assumptions if prep.vd else [],
+                        "reporting": prep.vd.reporting if prep.vd else {},
+                        "warnings": prep.warnings + (prep.vd.warnings if prep.vd else []),
+                        "reconciles": _reconciles(prep.contract)}
+            finally:
+                shutil.rmtree(prep.job_root, ignore_errors=True)
+        except _UserError as exc:
+            return _fail(str(exc))
+        except (Exception, SystemExit) as exc:
+            return _fail(f"The file could not be checked: {exc}")
+
     def build(self, csv_path: str, roles: dict[str, str], form: dict[str, Any]) -> dict[str, Any]:
         try:
             return self._build(Path(csv_path), roles or {}, form or {})
@@ -467,22 +550,14 @@ class Api:
         except (Exception, SystemExit) as exc:
             return _fail(f"The workbook could not be built: {exc}")
 
-    def _build(self, csv_path: Path, roles: dict[str, str], form: dict[str, Any]) -> dict[str, Any]:
+    def _prepare(self, csv_path: Path, roles: dict[str, str], form: dict[str, Any], need_form: bool = True) -> _Prepared:
         header, _rows = _header(csv_path)
-        audience = str(form.get("audience") or "").strip()
-        decision = str(form.get("decision") or "").strip()
-        if not audience or not decision:
-            raise _UserError("Please fill in both the audience and the decision this dashboard supports.")
-        out_raw = str(form.get("out_dir") or "").strip()
-        if not out_raw:
-            raise _UserError("Please choose an output folder.")
-        out_dir = Path(out_raw).expanduser().resolve()
         ct = form.get("control_total")
         control: float | None = None
         if ct not in (None, ""):
             try:
-                control = float(str(ct).replace(",", "").replace("$", ""))
-            except ValueError as exc:
+                control = numparse.parse_amount(str(ct))
+            except numparse.InputValueError as exc:
                 raise _UserError(f"The control total '{ct}' is not a number.") from exc
 
         # roles: {role: user header}; the template (and so the contract) is the one the roles belong to: first the
@@ -518,65 +593,115 @@ class Api:
         if absent:
             raise _UserError(f"Required column(s) missing: {', '.join(absent)}. Map each one to a column "
                              "in your file, or add it to the CSV and try again.")
-
         _check_types(csv_path, mapping, contract)
 
-        job_root = paths.work_dir() / "app" / datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+        # The shipped contract describes the SAMPLE; its data conventions never carry over to an analyst's file.
+        cfg = {k: v for k, v in contract.items() if k not in USER_CHOICES}
+        choices: list[dict[str, Any]] = []
+        prob_col = mapping.get(contract["roles"].get("probability", "\0"))
+        if prob_col:
+            unit_choice = str(form.get("probability_unit") or "").strip().lower() or None
+            unit = _probability_column(csv_path, prob_col, unit_choice)
+            if unit.ambiguous:
+                choices.append({"key": "probability_unit", "label": f"How should '{prob_col}' be read?",
+                                "detail": "Every value is between 0 and 1 and has no % sign.",
+                                "options": [{"value": "fraction", "label": "Fractions: 0.25 means 25%"},
+                                            {"value": "percent", "label": "Percentage points: 0.25 means 0.25%"}]})
+            elif unit.unit:
+                cfg["probability_unit"] = unit.unit
+        if form.get("duplicate_policy"):
+            cfg["duplicate_policy"] = str(form["duplicate_policy"])
+        if form.get("snapshot_complete") is not None and form.get("snapshot_complete") != "":
+            cfg["snapshot_complete"] = form["snapshot_complete"] in (True, "true", "yes", "1")
+        as_of = str(form.get("as_of") or "").strip()
+        if as_of:
+            if _iso_date(as_of) is None:
+                raise _UserError(f"The as-of date '{as_of}' is not a date such as 2026-03-31.")
+            cfg["as_of"] = _iso_date(as_of)
+
+        job_root = paths.work_dir() / "app" / (datetime.now().strftime("%Y%m%d-%H%M%S-%f") + "-" + secrets.token_hex(3))
         data_dir = job_root / "data"
         try:
             tpl, tpl_warnings = self._match(csv_path, mapping, contract, tname)
         except TL.TemplateError as exc:
             raise _UserError(str(exc)) from exc
         data_file = tpl["data_file"]
-        if (out_dir / data_file).exists() and (out_dir / data_file).resolve() == csv_path.resolve():
-            raise _UserError("The output folder contains your original CSV under the name the workbook "
-                             "needs. Choose a different output folder so your file is not overwritten.")
-
         blank = _write_renamed(csv_path, data_dir / data_file, mapping, list(contract["roles"].values()))
         warnings = list(tpl_warnings)
         warnings += [f"Column '{u}' in your file was read as '{t}'." for t, u in mapping.items() if t != u]
         warnings += [f"Optional column '{c}' is not in your file; it is left blank, so charts that use it "
                      "will be empty." for c in blank]
-
-        brief = {"title": f"{csv_path.stem} - dashboard", "audience": audience, "primary_decision": decision}
-        brief_path = job_root / "brief.yaml"
-        brief_path.write_text(yaml.safe_dump(brief, sort_keys=False))
-        cfg = dict(contract)
         cfg.update({"name": "app_" + _norm(csv_path.stem), "label": csv_path.name,
                     "primary_source": str(data_dir), "fallback_source": str(data_dir),
                     "tables": {"items": data_file}, "control_total": control})
         dataset_path = job_root / "dataset.yaml"
         dataset_path.write_text(yaml.safe_dump(cfg, sort_keys=False))
+        prep = _Prepared(tname, contract, mapping, cfg, job_root, data_dir, data_file, dataset_path, tpl, warnings,
+                         choices, None)
+        if choices:
+            return prep
+        try:
+            prep.vd = D.load(dataset_path)
+        except pipeline.DuplicateIdError as exc:
+            choices.append({"key": "duplicate_policy", "label": "Repeated opportunity IDs", "detail": str(exc),
+                            "options": [{"value": "last_row", "label": "Use the last row of each (the export lists "
+                                                                       "history oldest first)"},
+                                        {"value": "exclude", "label": "Leave those opportunities out"}]})
+            return prep
+        except numparse.InputValueError as exc:
+            shutil.rmtree(job_root, ignore_errors=True)
+            raise _UserError(str(exc)) from exc
+        if prep.vd.config.get("kind") == "subscriptions" and "snapshot_complete" not in cfg \
+                and any("NOT confirmed" in a for a in prep.vd.assumptions):
+            choices.append({"key": "snapshot_complete", "label": "Does this export list every paying customer in "
+                            "every month?", "detail": "Customers without a row in a later month are counted as churned. "
+                            "That is only right for a complete monthly snapshot.",
+                            "options": [{"value": "true", "label": "Yes, it is a complete monthly snapshot"},
+                                        {"value": "false", "label": "Not sure: build, and flag churn as unconfirmed"}]})
+        return prep
 
-        job_id = jobs.submit(brief_path, dataset_path, mode="auto", foreground=True,
-                             template=tname)
+    def _build(self, csv_path: Path, roles: dict[str, str], form: dict[str, Any]) -> dict[str, Any]:
+        audience = str(form.get("audience") or "").strip()
+        decision = str(form.get("decision") or "").strip()
+        if not audience or not decision:
+            raise _UserError("Please fill in both the audience and the decision this dashboard supports.")
+        out_raw = str(form.get("out_dir") or "").strip()
+        if not out_raw:
+            raise _UserError("Please choose an output folder.")
+        parent = Path(out_raw).expanduser().resolve()
+        prep = self._prepare(csv_path, roles, form)
+        pending = [c for c in prep.choices if not (c["key"] == "snapshot_complete" and "snapshot_complete" in form)]
+        if pending:
+            shutil.rmtree(prep.job_root, ignore_errors=True)
+            raise _UserError("Please answer first: " + "; ".join(c["label"] for c in pending))
+        brief = {"title": f"{csv_path.stem} - dashboard", "audience": audience, "primary_decision": decision}
+        brief_path = prep.job_root / "brief.yaml"
+        brief_path.write_text(yaml.safe_dump(brief, sort_keys=False))
+
+        job_id = jobs.submit(brief_path, prep.dataset_path, mode="auto", foreground=True, template=prep.template_name)
         jd = jobs.job_dir(job_id)
         st = jobs.read_status(jd)
         if st.get("state") != "handoff_ready":
             raise _UserError(f"The pipeline stopped ({st.get('state')}): {st.get('error', 'unknown error')}")
-
-        out_dir.mkdir(parents=True, exist_ok=True)
+        vd = D.load(prep.dataset_path)
         built = jd / "tableau"
         twb_src = next(built.glob("*.twb"))
-        twb_out = out_dir / twb_src.name
-        twb_out.write_text(handoff._point_at_data(twb_src.read_text(encoding="utf-8"), out_dir),
-                           encoding="utf-8")
-        wb_data = jd / "workbook_data" / data_file  # the CSV copy the workbook reads (adds rank columns)
-        shutil.copy2(wb_data if wb_data.exists() else data_dir / data_file, out_dir / data_file)
-        shutil.copy2(built / "handoff.md", out_dir / "handoff.md")
-        check = twb_validate.validate(twb_out, csv_dir=out_dir)
-
-        vd = D.load(dataset_path)
+        wb_data = jd / "workbook_data" / prep.data_file  # the CSV copy the workbook reads (adds derived columns)
+        export = export_build(parent, f"{prep.template_name} - {csv_path.stem}", {
+            twb_src.name: lambda dest: dest.write_text(
+                handoff._point_at_data(twb_src.read_text(encoding="utf-8"), Path(".")), encoding="utf-8"),
+            prep.data_file: lambda dest: shutil.copy2(wb_data if wb_data.exists() else prep.data_dir / prep.data_file,
+                                                      dest)},
+            twb_src.name, vd, prep, source_csv=csv_path)
         kpis = [{"label": m.label, "value": D.fmt(m), "delta": D.fmt_delta(m)} for m in vd.metrics.values()
                 if m.provenance != "not-reported"]
-        warnings += vd.warnings
         previews = sorted(jd.glob("preview_*.html"))
-        return {"ok": True, "job_id": job_id, "template": tpl["name"], "workbook": str(twb_out),
-                "out_dir": str(out_dir),
-                "validation": {"ok": bool(check["ok"]), "summary": twb_validate.summary(check),
-                               "checks": check["checks"]},
-                "reconciliation": vd.reconciliation, "kpis": kpis,
-                "preview": str(previews[0]) if previews else None, "warnings": warnings}
+        return {"ok": True, "job_id": job_id, "template": prep.template["name"], "workbook": export["workbook"],
+                "out_dir": export["folder"], "files": export["files"],
+                "validation": export["validation"], "status": export["status"],
+                "reconciliation": vd.reconciliation, "kpis": kpis, "assumptions": vd.assumptions,
+                "reporting": vd.reporting, "action_summary": status.action_summary(vd),
+                "preview": str(previews[0]) if previews else None, "warnings": prep.warnings + vd.warnings}
 
     # ---- macOS helpers -------------------------------------------------------------------
     def open_in_tableau(self, path: str) -> dict[str, Any]:

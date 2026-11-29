@@ -16,7 +16,7 @@ from typing import Any
 import yaml
 
 from . import fmt as F
-from . import pipeline, pnl, receivables, saas, sla
+from . import numparse, pipeline, pnl, receivables, saas, sla
 from .paths import resolve
 
 Row = dict[str, str]
@@ -25,15 +25,9 @@ Row = dict[str, str]
 def parse_number(raw: str | None) -> float:
     """Read a number the way finance exports write it: '$2,082.08', '(150.00)' (negative), '-3', ''.
 
-    Blank is 0. Anything else raises ValueError, so text in a numeric column never passes silently."""
-    s = (raw or "").strip().replace(",", "").replace("$", "").replace(" ", "")
-    if not s:
-        return 0.0
-    neg = s.startswith("(") and s.endswith(")")
-    if neg:
-        s = s[1:-1]
-    v = float(s)
-    return -v if neg else v
+    Blank is 0. Anything else raises ValueError (src/tdb/numparse.py: comma decimals, 'nan' and text are rejected),
+    so text in a numeric column never passes silently."""
+    return numparse.amount_or_zero(raw)
 
 
 @dataclass
@@ -72,6 +66,8 @@ class VerifiedData:
     config: dict[str, Any] = field(default_factory=dict)
     fingerprint: str = ""
     warnings: list[str] = field(default_factory=list)  # what a kind's rules left out or assumed (shown in the app)
+    assumptions: list[str] = field(default_factory=list)  # material rules applied, in business language (pre-build)
+    reporting: dict[str, Any] = field(default_factory=dict)  # {"date", "source", "overridable"}: the as-of date
 
     def amount(self, row: Row) -> float:
         return parse_number(row[self.roles["amount"]])
@@ -118,8 +114,11 @@ def load(dataset_path: Path, force_fixture: bool = False) -> VerifiedData:
     # The control-total table is optional: without it nothing is reconciled to an outside figure.
     summaries = _read_csv(src / tables["summary"]) if tables.get("summary") else []
     summary: Row = summaries[-1] if summaries else {}
-    roles: dict[str, str] = cfg["roles"]
     columns = set(items[0].keys()) if items else set()
+    # roles listed under optional_roles may be absent from the file; they are dropped, not an error
+    optional = set(cfg.get("optional_roles") or [])
+    roles: dict[str, str] = {r: c for r, c in cfg["roles"].items() if c in columns or r not in optional}
+    cfg["roles"] = roles
     available = {role for role, col in roles.items() if col in columns}
     # Roles a dashboard brief commonly asks for that this contract cannot supply.
     wanted_elsewhere = ["invoice_id", "owner", "payout_id", "due_date"]
@@ -167,6 +166,7 @@ def load(dataset_path: Path, force_fixture: bool = False) -> VerifiedData:
         if role in available:
             vd.dimensions[role] = _order([r[roles[role]] for r in items], cfg.get(role + "_order"))
     kind.derive(vd, cfg)
+    _latest_month_report(vd)
     for key, spec in cfg.get("metrics", {}).items():  # presentation flags from the contract
         if key in vd.metrics:
             m = vd.metrics[key]
@@ -177,6 +177,18 @@ def load(dataset_path: Path, force_fixture: bool = False) -> VerifiedData:
                 m.baseline = float(cfg[base] if isinstance(base, str) else base)
     vd.reconciliation = _reconcile(vd)
     return vd
+
+
+def _report(vd: VerifiedData, value: str | None, source: str, overridable: bool) -> None:
+    vd.reporting = {"date": value, "source": source if value else "not found", "overridable": overridable}
+
+
+def _latest_month_report(vd: VerifiedData) -> None:
+    """Sales, variance and P&L: the reporting period is the latest month in the file (no as-of override)."""
+    kind = kind_of(vd.config)
+    if not vd.reporting and kind.months_from is not None:
+        months = sorted(kind.months_from(vd))
+        _report(vd, pnl.label(months[-1]) if months else None, "inferred: the latest month in the file", False)
 
 
 def _reconcile(vd: VerifiedData) -> dict[str, Any]:
@@ -220,6 +232,10 @@ def _derive_ops_metrics(vd: VerifiedData, cfg: dict[str, Any]) -> None:
     """Support-ticket metrics via src/tdb/sla.py (the same rules the workbook's CSV columns use).
     median_hours and sla_breach_pct are left out when not computable (no resolved tickets), never shown as 0."""
     derived = sla.compute_metrics(vd.items, vd.roles, cfg)
+    vd.assumptions.extend(sla.assumptions(vd.items, vd.roles, cfg))
+    stamp = sla.as_of_time((r.get(vd.roles["date"]) for r in vd.items), (r.get(vd.roles["resolved"]) for r in vd.items))
+    _report(vd, stamp.strftime("%Y-%m-%d %H:%M") if stamp else None,
+            "inferred: the latest created or resolved timestamp in the file", False)
     for key, spec in cfg["metrics"].items():
         value = derived[spec["derive"]]
         if value is None:
@@ -425,6 +441,8 @@ def _derive_receivables_metrics(vd: VerifiedData, cfg: dict[str, Any]) -> None:
     The fourth card is DSO or, when DSO cannot be computed honestly, average days past due; its label and
     context line come from that decision. Overdue share is left out without open AR, never shown as 0."""
     m = receivables.compute_metrics(vd.items, vd.roles, cfg)
+    as_of, src = receivables.as_of_with_source(vd.items, vd.roles, cfg)
+    _report(vd, as_of.isoformat() if as_of else None, src, True)
     for key, spec in cfg["metrics"].items():
         if spec["derive"] == "kpi4":
             k4 = m["kpi4"]
@@ -474,6 +492,18 @@ def _derive_subscriptions_metrics(vd: VerifiedData, cfg: dict[str, Any]) -> None
     m = saas.compute_metrics(vd.items, vd.roles, cfg)
     book = m["book"]
     vd.warnings.extend(book.warnings)
+    _report(vd, pnl.label(book.latest) if book.latest else None, "inferred: the latest month in the file", False)
+    if book.absent_churn:
+        n = book.absent_churn
+        if cfg.get("snapshot_complete") is True:
+            vd.assumptions.append(f"{n} churn event(s) come from a customer having no row in a later month. They count "
+                                  "as churn because the export is confirmed to list every paying customer every month.")
+        else:
+            vd.assumptions.append(f"{n} churn event(s) come only from a customer having no row in a later month. That is "
+                                  "churn only if the export lists every paying customer every month (NOT confirmed); "
+                                  "otherwise churn, logo churn and NRR are overstated.")
+            vd.warnings.append(f"Churn not confirmed: {n} customer-month(s) are missing rather than 0. Confirm the export "
+                               "is a complete monthly snapshot.")
     notes = {"nrr": book.nrr_note + (f"; GRR {fmt_value(m['grr'], 'pct')}" if m["grr"] is not None else ""),
              "logo_churn": f"{m['churned']} of {m['paying_before']} customers in {pnl.label(book.latest)}"
              if book.latest else ""}
@@ -512,6 +542,8 @@ def _derive_pipeline_metrics(vd: VerifiedData, cfg: dict[str, Any]) -> None:
     m = pipeline.compute_metrics(vd.items, vd.roles, cfg)
     book = m["book"]
     vd.warnings.extend(book.warnings)
+    vd.assumptions.extend(book.assumptions)
+    _report(vd, book.as_of.isoformat() if book.as_of else None, book.as_of_source, True)
     cov = m["coverage"]
     notes = {"open_pipeline": f"{m['open_count']} open deals"
              + (f"; {cov:.1f}x the bookings of the last {pipeline.WINDOW_DAYS} days" if cov is not None else ""),

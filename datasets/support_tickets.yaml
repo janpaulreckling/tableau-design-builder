@@ -15,6 +15,8 @@ roles:                       # semantic role -> column in items
   category: category
   agent: agent
   sla_hours: sla_hours       # optional per-ticket SLA target in hours; blank -> sla_hours_by_priority
+  sla_met: sla_met           # optional precomputed SLA result (true/false, e.g. ServiceNow made_sla); beats the hours rule
+optional_roles: [sla_met]    # may be absent from the file (dropped, not an error)
 labels:                      # analyst-facing names for the app's mapping screen
   id: Ticket ID
   date: Created at
@@ -23,6 +25,7 @@ labels:                      # analyst-facing names for the app's mapping screen
   category: Category
   agent: Agent
   sla_hours: SLA target (hours)
+  sla_met: SLA met (source flag)
 # SLA rules (src/tdb/sla.py applies them per ticket; the workbook only aggregates the derived flags):
 # - target hours: the ticket's own sla_hours, else this table by lower-cased priority, else default_sla_hours.
 # - Met: resolved within target. Breached: resolved after target, OR still open and already older than target

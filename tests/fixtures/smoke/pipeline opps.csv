@@ -1,0 +1,61 @@
+opportunity_id,opportunity_name,account_name,owner,segment,stage,amount,probability,close_date,created_date
+OPP-0001,Zoë Ångström AB – Deal 1,Zoë Ångström AB,Zoë Ångström,Mid-Market,Qualification,"$134,593.17",20,2025-11-16,2025-08-16
+OPP-0002,Łódź Logistics – Deal 2,Łódź Logistics,Björn Ødegaard,Enterprise,Needs Analysis,"$104,358.46",40,2025-10-30,2025-06-23
+OPP-0003,São Paulo Saúde – Deal 3,São Paulo Saúde,José Núñez,Mid-Market,Closed Lost,"$146,096.26",0,2026-07-23,2026-02-24
+OPP-0004,Nordlicht Øst AS – Deal 4,Nordlicht Øst AS,Zoë Ångström,Enterprise,Negotiation,"$143,878.03",,2026-08-10,2026-07-17
+OPP-0005,Café Müller GmbH – Deal 5,Café Müller GmbH,Björn Ødegaard,Mid-Market,Closed Won,"$9,786.96",100,2026-08-17,2026-05-31
+OPP-0006,Zoë Ångström AB – Deal 6,Zoë Ångström AB,José Núñez,Enterprise,Closed Won,"$11,859.71",100,2025-11-28,2025-08-08
+OPP-0007,Łódź Logistics – Deal 7,Łódź Logistics,Zoë Ångström,Mid-Market,Prospecting,"$13,357.36",10,2026-02-19,2026-01-18
+OPP-0008,São Paulo Saúde – Deal 8,São Paulo Saúde,Björn Ødegaard,Enterprise,Qualification,"$69,892.23",,2026-08-05,2026-05-15
+OPP-0009,Nordlicht Øst AS – Deal 9,Nordlicht Øst AS,José Núñez,Mid-Market,Closed Lost,"$149,871.45",0,2026-02-26,2026-01-20
+OPP-0010,Café Müller GmbH – Deal 10,Café Müller GmbH,Zoë Ångström,Enterprise,Proposal,"$69,457.26",60,2025-08-23,2025-07-18
+OPP-0011,Zoë Ångström AB – Deal 11,Zoë Ångström AB,Björn Ødegaard,Mid-Market,Negotiation,"$29,116.69",80,2025-10-04,2025-07-09
+OPP-0012,Łódź Logistics – Deal 12,Łódź Logistics,José Núñez,Enterprise,Closed Won,"$78,523.08",,2025-12-02,2025-09-14
+OPP-0013,São Paulo Saúde – Deal 13,São Paulo Saúde,Zoë Ångström,Mid-Market,Closed Lost,"$94,142.50",0,2026-01-21,2025-12-13
+OPP-0014,Nordlicht Øst AS – Deal 14,Nordlicht Øst AS,Björn Ødegaard,Enterprise,Prospecting,"$133,967.57",10,2025-11-26,2025-10-26
+OPP-0015,Café Müller GmbH – Deal 15,Café Müller GmbH,José Núñez,Mid-Market,Closed Lost,"$104,845.50",0,2025-10-19,2025-09-10
+OPP-0016,Zoë Ångström AB – Deal 16,Zoë Ångström AB,Zoë Ångström,Enterprise,Needs Analysis,"$130,065.70",,2026-01-14,2025-10-09
+OPP-0017,Łódź Logistics – Deal 17,Łódź Logistics,Björn Ødegaard,Mid-Market,Proposal,"$12,514.79",60,2025-10-28,2025-06-07
+OPP-0018,São Paulo Saúde – Deal 18,São Paulo Saúde,José Núñez,Enterprise,Closed Won,"$28,446.35",100,2026-06-25,2026-05-11
+OPP-0019,Nordlicht Øst AS – Deal 19,Nordlicht Øst AS,Zoë Ångström,Mid-Market,Closed Won,"$77,471.16",100,2026-01-28,2025-10-27
+OPP-0020,Café Müller GmbH – Deal 20,Café Müller GmbH,Björn Ødegaard,Enterprise,Closed Lost,"$107,955.00",,2026-08-17,2026-06-28
+OPP-0021,Zoë Ångström AB – Deal 21,Zoë Ångström AB,José Núñez,Mid-Market,Closed Lost,"$11,337.53",0,2025-12-02,2025-07-14
+OPP-0022,Łódź Logistics – Deal 22,Łódź Logistics,Zoë Ångström,Enterprise,Qualification,"$97,273.76",20,2025-12-06,2025-07-10
+OPP-0023,São Paulo Saúde – Deal 23,São Paulo Saúde,Björn Ødegaard,Mid-Market,Needs Analysis,"$20,932.66",40,2026-02-27,2025-12-16
+OPP-0024,Nordlicht Øst AS – Deal 24,Nordlicht Øst AS,José Núñez,Enterprise,Closed Won,"$111,708.54",,2025-09-11,2025-07-17
+OPP-0025,Café Müller GmbH – Deal 25,Café Müller GmbH,Zoë Ångström,Mid-Market,Negotiation,"$145,213.02",80,2026-01-24,2025-12-02
+OPP-0026,Zoë Ångström AB – Deal 26,Zoë Ångström AB,Björn Ødegaard,Enterprise,Closed Won,"$13,820.02",100,2026-05-18,2026-02-16
+OPP-0027,Łódź Logistics – Deal 27,Łódź Logistics,José Núñez,Mid-Market,Closed Lost,"$74,778.02",0,2026-02-21,2025-09-27
+OPP-0028,São Paulo Saúde – Deal 28,São Paulo Saúde,Zoë Ångström,Enterprise,Prospecting,"$85,559.55",,2025-09-10,2025-08-21
+OPP-0029,Nordlicht Øst AS – Deal 29,Nordlicht Øst AS,Björn Ødegaard,Mid-Market,Qualification,"$25,202.26",20,2026-04-01,2025-12-25
+OPP-0030,Café Müller GmbH – Deal 30,Café Müller GmbH,José Núñez,Enterprise,Closed Won,"$14,641.39",100,2026-03-20,2025-12-10
+OPP-0031,Zoë Ångström AB – Deal 31,Zoë Ångström AB,Zoë Ångström,Mid-Market,Proposal,"$58,538.66",60,2025-09-12,2025-06-01
+OPP-0032,Łódź Logistics – Deal 32,Łódź Logistics,Björn Ødegaard,Enterprise,Negotiation,"$15,009.40",,2025-10-10,2025-08-01
+OPP-0033,São Paulo Saúde – Deal 33,São Paulo Saúde,José Núñez,Mid-Market,Closed Lost,"$39,959.46",0,2026-01-19,2025-10-27
+OPP-0034,Nordlicht Øst AS – Deal 34,Nordlicht Øst AS,Zoë Ångström,Enterprise,Closed Lost,"$60,609.97",0,2026-01-25,2025-12-17
+OPP-0035,Café Müller GmbH – Deal 35,Café Müller GmbH,Björn Ødegaard,Mid-Market,Prospecting,"$11,283.83",10,2026-09-20,2026-06-22
+OPP-0036,Zoë Ångström AB – Deal 36,Zoë Ångström AB,José Núñez,Enterprise,Closed Won,"$23,116.56",,2025-09-28,2025-06-27
+OPP-0037,Łódź Logistics – Deal 37,Łódź Logistics,Zoë Ångström,Mid-Market,Needs Analysis,"$114,936.08",40,2026-02-23,2025-10-15
+OPP-0038,São Paulo Saúde – Deal 38,São Paulo Saúde,Björn Ødegaard,Enterprise,Proposal,"$93,160.00",60,2026-10-24,2026-07-01
+OPP-0039,Nordlicht Øst AS – Deal 39,Nordlicht Øst AS,José Núñez,Mid-Market,Closed Lost,"$128,953.69",0,2026-11-20,2026-07-21
+OPP-0040,Café Müller GmbH – Deal 40,Café Müller GmbH,Zoë Ångström,Enterprise,Closed Won,"$15,200.79",,2026-07-14,2026-06-04
+OPP-0041,Zoë Ångström AB – Deal 41,Zoë Ångström AB,Björn Ødegaard,Mid-Market,Closed Lost,"$141,160.08",0,2026-05-12,2025-12-28
+OPP-0042,Łódź Logistics – Deal 42,Łódź Logistics,José Núñez,Enterprise,Closed Won,"$61,836.63",100,2026-07-28,2026-04-26
+OPP-0043,São Paulo Saúde – Deal 43,São Paulo Saúde,Zoë Ångström,Mid-Market,Qualification,"$25,902.30",20,2026-04-30,2026-03-09
+OPP-0044,Nordlicht Øst AS – Deal 44,Nordlicht Øst AS,Björn Ødegaard,Enterprise,Needs Analysis,"$44,537.83",,2026-02-23,2025-11-23
+OPP-0045,Café Müller GmbH – Deal 45,Café Müller GmbH,José Núñez,Mid-Market,Closed Lost,"$84,599.82",0,2026-09-08,2026-06-14
+OPP-0046,Zoë Ångström AB – Deal 46,Zoë Ångström AB,Zoë Ångström,Enterprise,Negotiation,"$136,132.56",80,2026-03-25,2025-11-02
+OPP-0047,Łódź Logistics – Deal 47,Łódź Logistics,Björn Ødegaard,Mid-Market,Closed Won,"$20,939.63",100,2025-10-02,2025-08-01
+OPP-0048,São Paulo Saúde – Deal 48,São Paulo Saúde,José Núñez,Enterprise,Closed Won,"$109,201.52",,2026-07-09,2026-02-12
+OPP-0049,Nordlicht Øst AS – Deal 49,Nordlicht Øst AS,Zoë Ångström,Mid-Market,Prospecting,"$65,234.85",10,2026-04-02,2025-11-18
+OPP-0050,Café Müller GmbH – Deal 50,Café Müller GmbH,Björn Ødegaard,Enterprise,Qualification,"$10,648.17",20,2025-11-28,2025-09-07
+OPP-0051,Zoë Ångström AB – Deal 51,Zoë Ångström AB,José Núñez,Mid-Market,Closed Lost,"$44,139.04",0,2026-04-24,2026-03-12
+OPP-0052,Łódź Logistics – Deal 52,Łódź Logistics,Zoë Ångström,Enterprise,Proposal,"$14,097.95",,2025-12-21,2025-10-11
+OPP-0053,São Paulo Saúde – Deal 53,São Paulo Saúde,Björn Ødegaard,Mid-Market,Negotiation,"$87,969.02",80,2026-04-26,2025-12-29
+OPP-0054,Nordlicht Øst AS – Deal 54,Nordlicht Øst AS,José Núñez,Enterprise,Closed Won,"$46,516.87",100,2026-01-10,2025-09-16
+OPP-0055,Café Müller GmbH – Deal 55,Café Müller GmbH,Zoë Ångström,Mid-Market,Closed Lost,"$52,182.74",0,2025-11-26,2025-07-02
+OPP-0056,Zoë Ångström AB – Deal 56,Zoë Ångström AB,Björn Ødegaard,Enterprise,Prospecting,"$127,753.54",,2026-01-23,2025-12-02
+OPP-0057,Łódź Logistics – Deal 57,Łódź Logistics,José Núñez,Mid-Market,Closed Lost,"$11,226.13",0,2026-09-23,2026-07-10
+OPP-0058,São Paulo Saúde – Deal 58,São Paulo Saúde,Zoë Ångström,Enterprise,Needs Analysis,"$84,217.19",40,2026-02-01,2025-10-06
+OPP-0059,Nordlicht Øst AS – Deal 59,Nordlicht Øst AS,Björn Ødegaard,Mid-Market,Proposal,"$10,363.48",60,2026-04-17,2026-01-08
+OPP-0060,Café Müller GmbH – Deal 60,Café Müller GmbH,José Núñez,Enterprise,Closed Won,"$125,389.46",,2026-05-25,2026-01-04

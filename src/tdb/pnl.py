@@ -29,6 +29,7 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
+from . import numparse
 from .sla import parse_ts
 
 REVENUE, COGS, OPEX, DA, INT_TAX, OTHER = "Revenue", "COGS", "OpEx", "D&A", "Interest/Tax", "Other"
@@ -44,12 +45,8 @@ _MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct",
 
 
 def _num(raw: str | None) -> float:
-    s = (raw or "").strip().replace(",", "").replace("$", "").replace(" ", "")
-    if not s:
-        return 0.0
-    if s.startswith("(") and s.endswith(")"):
-        s = "-" + s[1:-1]
-    return float(s)
+    """Blank is 0; the formats and rejections of src/tdb/numparse.py."""
+    return numparse.amount_or_zero(raw)
 
 
 def shift(ym: str, months: int) -> str:

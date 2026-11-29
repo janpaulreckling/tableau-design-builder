@@ -21,6 +21,7 @@ CONTRACT = paths.ROOT / "datasets" / "support_tickets.yaml"
 SAMPLE = paths.ROOT / "examples" / "ops_sla" / "input" / "support_tickets.csv"
 CFG: dict[str, Any] = yaml.safe_load(CONTRACT.read_text())
 ROLES: dict[str, str] = CFG["roles"]
+PROPOSED: dict[str, str | None] = {**ROLES, "sla_met": None}  # sla_met: optional, absent from the sample
 OPS_COLUMNS = ["ticket_id", "created_at", "resolved_at", "priority", "category", "agent", "sla_hours",
                "created_date", "resolution_hours", "sla_target_hours", "sla_status", "is_open", "is_met",
                "is_breached"]
@@ -334,8 +335,8 @@ def test_renamed_copy_keeps_time_of_day_in_ticket_timestamps(tmp_path: Path) -> 
 def test_sample_maps_every_role_exactly() -> None:
     header = list(_rows()[0])
     roles = A._propose(header, CFG, {"ticket_id", "created_at", "resolved_at"})
-    assert {r["role"]: r["column"] for r in roles} == ROLES
-    assert all(r["confidence"] == "exact" for r in roles)
+    assert {r["role"]: r["column"] for r in roles} == PROPOSED
+    assert all(r["confidence"] == "exact" for r in roles if r["role"] != "sla_met")
     assert {r["role"] for r in roles if r["required"]} == {"id", "date", "resolved"}
 
 
@@ -344,7 +345,7 @@ def test_synonyms_map_a_foreign_ticket_export() -> None:
     roles = A._propose(header, CFG, {"ticket_id", "created_at", "resolved_at"})
     assert {r["role"]: r["column"] for r in roles} == {
         "id": "Case ID", "date": "Opened At", "resolved": "Closed At", "priority": "Severity",
-        "category": "Queue", "agent": "Assignee", "sla_hours": "SLA"}
+        "category": "Queue", "agent": "Assignee", "sla_hours": "SLA", "sla_met": None}
 
 
 def test_every_synonym_of_the_brief_is_registered() -> None:
@@ -377,7 +378,7 @@ def test_text_in_sla_hours_is_rejected(tmp_path: Path) -> None:
 def test_app_routes_the_sample_to_ops_sla() -> None:
     info = Api().inspect(str(SAMPLE))
     assert info["ok"] and info["template"]["name"] == "ops_sla" and info["no_fit_reason"] is None
-    assert {r["role"]: r["column"] for r in info["roles"]} == ROLES
+    assert {r["role"]: r["column"] for r in info["roles"]} == PROPOSED
 
 
 # --- the new synonyms must not change how the other templates read their files -------------------

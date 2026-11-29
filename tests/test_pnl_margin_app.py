@@ -11,6 +11,7 @@ from typing import Any
 
 import pytest
 
+from helpers import build_dir
 from tdb import paths, twb_validate
 from tdb import templates as TL
 from tdb.app import api as A
@@ -73,12 +74,12 @@ def test_erp_export_routes_to_pnl_margin_and_reconciles_on_the_raw_sum(tmp_path:
     ok = api.build(str(src), roles, _form(out, raw))
     assert ok["ok"], ok
     assert ok["reconciliation"]["status"] == "verified"
-    assert ok["validation"]["ok"] and twb_validate.validate(out / "pnl_margin.twb", csv_dir=out)["ok"]
+    assert ok["validation"]["ok"] and twb_validate.validate(build_dir(out) / "pnl_margin.twb", csv_dir=build_dir(out))["ok"]
     kpis = {k["label"]: (k["value"], k["delta"]) for k in ok["kpis"]}
     assert kpis == {"Revenue": ("$47.54M", "▲ +6.6% vs PY"), "Gross margin": ("42.8%", "▲ +15 bps vs PY"),
                     "Operating margin": ("15.3%", "▲ +47 bps vs PY"), "Operating income": ("$7.26M", "▲ +$657.9K vs PY")}
     assert any("'Budget' (390 rows)" in w for w in ok["warnings"])
-    copy = list(csv.DictReader((out / "pnl_lines.csv").open(encoding="utf-8")))
+    copy = list(csv.DictReader((build_dir(out) / "pnl_lines.csv").open(encoding="utf-8")))
     assert copy[0]["period"] == "2024-11-01" and copy[0]["amount_usd"] == "999590.25"  # ISO dates, plain numbers
     assert {r["comp_period"] for r in copy} == {"Current", "Prior", ""}
 
@@ -97,7 +98,7 @@ def test_one_year_without_scenario_column_builds_without_deltas_and_says_why(tmp
     assert ok["ok"], ok
     assert all(k["delta"] == "" for k in ok["kpis"]) and len(ok["kpis"]) == 4
     assert any("No like-for-like prior year" in w for w in ok["warnings"])
-    copy = list(csv.DictReader((tmp_path / "o" / "pnl_lines.csv").open(encoding="utf-8")))
+    copy = list(csv.DictReader((build_dir(tmp_path / "o") / "pnl_lines.csv").open(encoding="utf-8")))
     assert {r["py_note"] for r in copy} == {"No prior year in the file"} and {r["py_ok"] for r in copy} == {"0"}
     assert {r["scenario"] for r in copy} == {""}  # optional column added blank: every row is Actual
 
@@ -123,11 +124,12 @@ def test_pnl_synonyms_leave_every_older_template_mapping_unchanged() -> None:
     seen = set()
     for name in OLDER:
         contract = A._contract(name)
-        cols = list(contract["roles"].values())
+        new_roles = {"sla_met"}  # optional roles added after the baseline was frozen
+        cols = [c for r, c in contract["roles"].items() if r not in new_roles]
         for drop in [None, *cols]:
             header = [c for c in cols if c != drop] + PNL_HEADERS
             got = {r["role"]: r["column"] for r in A._propose(header, contract, A._required_columns(name))
-                   if r["column"]}
+                   if r["column"] and r["role"] not in new_roles}
             key = f"{name}|{drop or ''}"
             seen.add(key)
             assert got == baseline[key], key

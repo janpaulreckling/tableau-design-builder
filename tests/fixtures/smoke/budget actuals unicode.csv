@@ -1,0 +1,37 @@
+period,department,account,account_type,actual_usd,budget_usd,prior_year_usd
+2026-01-01,Café Operations,Gehälter & Löhne,expense,"$13,301.88","$13,692.80",12323.52
+2026-01-01,Café Operations,Reisekosten – Übernachtung,expense,"$8,046.24","$8,581.22",7723.10
+2026-01-01,Zoë Ångström Studio,Gehälter & Löhne,expense,"$9,396.04","$8,491.08",7641.97
+2026-01-01,Zoë Ångström Studio,Reisekosten – Übernachtung,expense,"$23,488.29","$25,633.57",23070.21
+2026-01-01,Vertrieb Köln,Gehälter & Löhne,expense,"$27,300.28","$23,192.34",20873.11
+2026-01-01,Vertrieb Köln,Reisekosten – Übernachtung,expense,"$12,958.63","$11,401.00",10260.90
+2026-02-01,Café Operations,Gehälter & Löhne,expense,"$22,337.23","$21,829.68",19646.71
+2026-02-01,Café Operations,Reisekosten – Übernachtung,expense,"$34,276.59","$34,707.65",31236.89
+2026-02-01,Zoë Ångström Studio,Gehälter & Löhne,expense,"$26,410.39","$24,213.95",21792.56
+2026-02-01,Zoë Ångström Studio,Reisekosten – Übernachtung,expense,"$38,252.85","$39,438.10",35494.29
+2026-02-01,Vertrieb Köln,Gehälter & Löhne,expense,"$38,004.84","$34,633.17",31169.85
+2026-02-01,Vertrieb Köln,Reisekosten – Übernachtung,expense,"$28,114.36","$28,351.26",25516.13
+2026-03-01,Café Operations,Gehälter & Löhne,expense,"$16,617.42","$19,121.67",17209.50
+2026-03-01,Café Operations,Reisekosten – Übernachtung,expense,"$10,631.91","$12,154.19",10938.77
+2026-03-01,Zoë Ångström Studio,Gehälter & Löhne,expense,"$29,788.75","$31,708.45",28537.60
+2026-03-01,Zoë Ångström Studio,Reisekosten – Übernachtung,expense,"$11,631.33","$13,223.89",11901.50
+2026-03-01,Vertrieb Köln,Gehälter & Löhne,expense,"$40,322.42","$34,920.61",31428.55
+2026-03-01,Vertrieb Köln,Reisekosten – Übernachtung,expense,(150.00),"$29,457.39",26511.65
+2026-04-01,Café Operations,Gehälter & Löhne,expense,"$15,003.76","$15,750.81",14175.73
+2026-04-01,Café Operations,Reisekosten – Übernachtung,expense,"$20,548.85","$22,702.49",20432.24
+2026-04-01,Zoë Ångström Studio,Gehälter & Löhne,expense,"$20,977.95","$22,266.39",20039.75
+2026-04-01,Zoë Ångström Studio,Reisekosten – Übernachtung,expense,"$46,161.04","$38,777.17",34899.45
+2026-04-01,Vertrieb Köln,Gehälter & Löhne,expense,"$23,862.63","$25,506.35",22955.72
+2026-04-01,Vertrieb Köln,Reisekosten – Übernachtung,expense,"$37,280.78","$38,901.34",35011.21
+2026-05-01,Café Operations,Gehälter & Löhne,expense,"$16,506.35","$19,410.69",17469.62
+2026-05-01,Café Operations,Reisekosten – Übernachtung,expense,"$20,537.97","$20,212.05",18190.85
+2026-05-01,Zoë Ångström Studio,Gehälter & Löhne,expense,"$22,169.64","$24,088.45",21679.60
+2026-05-01,Zoë Ångström Studio,Reisekosten – Übernachtung,expense,"$20,570.66","$24,151.54",21736.39
+2026-05-01,Vertrieb Köln,Gehälter & Löhne,expense,"$14,502.25","$16,453.40",14808.06
+2026-05-01,Vertrieb Köln,Reisekosten – Übernachtung,expense,"$17,969.81","$20,784.36",18705.92
+2026-06-01,Café Operations,Gehälter & Löhne,expense,"$8,340.37","$8,719.81",7847.83
+2026-06-01,Café Operations,Reisekosten – Übernachtung,expense,"$16,298.95","$15,449.91",13904.92
+2026-06-01,Zoë Ångström Studio,Gehälter & Löhne,expense,"$27,743.87","$24,934.07",22440.66
+2026-06-01,Zoë Ångström Studio,Reisekosten – Übernachtung,expense,"$31,962.90","$29,041.40",26137.26
+2026-06-01,Vertrieb Köln,Gehälter & Löhne,expense,"$35,637.02","$36,130.90",32517.81
+2026-06-01,Vertrieb Köln,Reisekosten – Übernachtung,expense,"$22,025.03","$18,436.31",16592.68

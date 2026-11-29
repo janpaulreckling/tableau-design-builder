@@ -34,3 +34,6 @@ metrics:
   net_new_mrr: {label: Net new MRR, unit: usd, derive: net_new_mrr, scaled: true, signed: true, period: vs last month, delta: change}
   nrr:         {label: Net revenue retention, unit: pct, derive: nrr}
   logo_churn:  {label: Logo churn,  unit: pct, derive: logo_churn}
+# A customer without a row in a month counts as 0 MRR (churn). That is only true when the export lists every paying
+# customer every month. The synthetic sample is generated that way, so it says so explicitly; the app asks.
+snapshot_complete: true

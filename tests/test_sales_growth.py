@@ -11,6 +11,7 @@ from typing import Any
 
 import pytest
 
+from helpers import build_dir
 from tdb import data as D
 from tdb import paths, templates, twb_validate
 from tdb.app.api import Api
@@ -177,11 +178,11 @@ def test_build_verified_with_the_exact_revenue_total(tmp_path: Path) -> None:
     assert res["validation"]["ok"] and res["validation"]["summary"] == "PASSED"
     assert res["reconciliation"]["status"] == "verified"
     assert D.fmt_value(_revenue(), "usd") in res["reconciliation"]["detail"][0]
-    assert {p.name for p in out.iterdir()} == {"sales_growth.twb", "sales_orders.csv", "handoff.md"}
-    assert twb_validate.validate(out / "sales_growth.twb", csv_dir=out)["ok"]
+    assert {p.name for p in build_dir(out).iterdir()} == {"sales_growth.twb", "sales_orders.csv", "handoff.md"}
+    assert twb_validate.validate(build_dir(out) / "sales_growth.twb", csv_dir=build_dir(out))["ok"]
     kpis = {k["label"]: k["value"] for k in res["kpis"]}
     assert kpis["Revenue"] == D.fmt_value(_revenue(), "usd") and kpis["Orders"] == "600"
-    md = (out / "handoff.md").read_text()
+    md = (build_dir(out) / "handoff.md").read_text()
     assert "## Design rationale" in md and "## Verification checklist" in md
     assert D.fmt_value(_revenue(), "usd") in md and "compare.html" not in md
 
@@ -199,7 +200,7 @@ def test_cash_file_still_builds_finance_close(tmp_path: Path) -> None:
     api = Api()
     res = api.build(str(CASH), _roles(api.inspect(str(CASH))), _form(tmp_path / "o", 210423.98))
     assert res["ok"] and res["template"] == "finance_close" and res["reconciliation"]["status"] == "verified"
-    md = (tmp_path / "o" / "handoff.md").read_text()
+    md = (build_dir(tmp_path / "o") / "handoff.md").read_text()
     assert "## Design rationale" in md and "## Verification checklist" in md
 
 
@@ -214,7 +215,7 @@ def test_sales_synonyms_and_excel_formats(tmp_path: Path) -> None:
     assert roles["date"] == "Date" and roles["amount"] == "Sales" and roles["product"] == "SKU"
     res = api.build(str(f), roles, _form(tmp_path / "out", 1480.50))
     assert res["ok"] and res["reconciliation"]["status"] == "verified", res
-    body = list(csv.DictReader((tmp_path / "out" / "sales_orders.csv").open()))
+    body = list(csv.DictReader((build_dir(tmp_path / "out") / "sales_orders.csv").open()))
     assert [r["order_date"] for r in body] == ["2026-03-14", "2026-03-15", "2026-04-02"]
     assert [r["revenue_usd"] for r in body] == ["1200.50", "-20.00", "300.00"]
     assert {k["label"]: k["value"] for k in res["kpis"]}["Revenue growth vs prior month"] == "-74.6%"

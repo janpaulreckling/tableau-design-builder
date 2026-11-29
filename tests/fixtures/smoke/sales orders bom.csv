@@ -1,0 +1,97 @@
+﻿order_id,order_date,product,category,region,revenue_usd,cost_usd,units
+SO-00001,2025-12-21,Café Crème Grinder,Kitchen,North America,"$1,012.43",$392.53,1
+SO-00002,2025-12-19,Café Crème Grinder,Kitchen,North America,"$2,106.80",786.96,5
+SO-00003,2025-12-14,Zoë Ångström Kettle,Kitchen,North America,772.34,$286.91,2
+SO-00004,2025-12-27,Zoë Ångström Kettle,Kitchen,Asia Pacific,$499.57,227.87,1
+SO-00005,2025-12-19,Müller Trail Pack,Gear,North America,"$2,384.39","$1,210.45",5
+SO-00006,2025-12-08,Müller Trail Pack,Gear,North America,1588.19,575.56,5
+SO-00007,2025-12-05,Señor Ñandú Bottle,Gear,Asia Pacific,"$2,188.63",$924.48,1
+SO-00008,2025-12-22,Señor Ñandú Bottle,Gear,North America,"$1,556.01",762.54,1
+SO-00009,2026-01-12,Café Crème Grinder,Kitchen,North America,1579.52,$805.13,5
+SO-00010,2026-01-20,Café Crème Grinder,Kitchen,North America,"$1,866.64",916.69,4
+SO-00011,2026-01-11,Zoë Ångström Kettle,Kitchen,Europe,"$1,796.88",$820.99,5
+SO-00012,2026-01-08,Zoë Ångström Kettle,Kitchen,North America,2331.57,1026.81,6
+SO-00013,2026-01-10,Müller Trail Pack,Gear,Asia Pacific,"$2,015.63",$746.72,4
+SO-00014,2026-01-10,Müller Trail Pack,Gear,Asia Pacific,"$2,225.30",1184.66,1
+SO-00015,2026-01-25,Señor Ñandú Bottle,Gear,Europe,559.74,$254.42,2
+SO-00016,2026-01-22,Señor Ñandú Bottle,Gear,North America,"$2,353.19",1071.70,5
+SO-00017,2026-02-11,Café Crème Grinder,Kitchen,Europe,(150.00),$85.33,6
+SO-00018,2026-02-26,Café Crème Grinder,Kitchen,Europe,1070.39,507.55,1
+SO-00019,2026-02-16,Zoë Ångström Kettle,Kitchen,Asia Pacific,"$2,147.93","$1,259.05",6
+SO-00020,2026-02-10,Zoë Ångström Kettle,Kitchen,Asia Pacific,$443.00,236.03,5
+SO-00021,2026-02-10,Müller Trail Pack,Gear,Asia Pacific,2484.81,"$1,380.27",4
+SO-00022,2026-02-15,Müller Trail Pack,Gear,Europe,"$2,251.49",983.34,2
+SO-00023,2026-02-07,Señor Ñandú Bottle,Gear,Europe,"$1,644.02",$778.32,2
+SO-00024,2026-02-28,Señor Ñandú Bottle,Gear,Europe,1924.40,864.97,1
+SO-00025,2026-03-09,Café Crème Grinder,Kitchen,North America,$666.01,$299.98,4
+SO-00026,2026-03-14,Café Crème Grinder,Kitchen,Europe,"$2,200.77",923.45,6
+SO-00027,2026-03-05,Zoë Ångström Kettle,Kitchen,North America,2245.22,"$1,323.41",2
+SO-00028,2026-03-01,Zoë Ångström Kettle,Kitchen,Europe,$632.86,325.69,5
+SO-00029,2026-03-05,Müller Trail Pack,Gear,Europe,$701.15,$294.82,5
+SO-00030,2026-03-05,Müller Trail Pack,Gear,Asia Pacific,1112.36,546.82,5
+SO-00031,2026-03-24,Señor Ñandú Bottle,Gear,North America,"$2,390.49","$1,228.09",4
+SO-00032,2026-03-28,Señor Ñandú Bottle,Gear,Asia Pacific,"$2,278.97",1242.02,5
+SO-00033,2026-04-04,Café Crème Grinder,Kitchen,Europe,1163.23,$523.16,6
+SO-00034,2026-04-07,Café Crème Grinder,Kitchen,Europe,(150.00),59.65,2
+SO-00035,2026-04-04,Zoë Ångström Kettle,Kitchen,North America,$541.84,$271.02,5
+SO-00036,2026-04-12,Zoë Ångström Kettle,Kitchen,Asia Pacific,632.78,237.52,1
+SO-00037,2026-04-13,Müller Trail Pack,Gear,North America,$454.69,$182.78,6
+SO-00038,2026-04-12,Müller Trail Pack,Gear,Europe,$854.97,373.49,1
+SO-00039,2026-04-15,Señor Ñandú Bottle,Gear,Europe,553.78,$261.39,4
+SO-00040,2026-04-24,Señor Ñandú Bottle,Gear,Europe,$986.08,380.66,6
+SO-00041,2026-05-06,Café Crème Grinder,Kitchen,Asia Pacific,$882.47,$491.72,1
+SO-00042,2026-05-12,Café Crème Grinder,Kitchen,North America,751.47,441.87,6
+SO-00043,2026-05-17,Zoë Ångström Kettle,Kitchen,Europe,"$1,494.98",$533.35,6
+SO-00044,2026-05-09,Zoë Ångström Kettle,Kitchen,Asia Pacific,"$2,199.32",1152.55,3
+SO-00045,2026-05-08,Müller Trail Pack,Gear,Asia Pacific,2298.17,"$1,008.72",5
+SO-00046,2026-05-08,Müller Trail Pack,Gear,Asia Pacific,"$2,013.92",870.85,2
+SO-00047,2026-05-24,Señor Ñandú Bottle,Gear,North America,"$2,073.37","$1,149.86",2
+SO-00048,2026-05-01,Señor Ñandú Bottle,Gear,North America,1438.81,631.48,3
+SO-00049,2026-06-20,Café Crème Grinder,Kitchen,Europe,"$1,338.93",$533.44,4
+SO-00050,2026-06-12,Café Crème Grinder,Kitchen,Europe,"$2,078.84",1103.41,1
+SO-00051,2026-06-07,Zoë Ångström Kettle,Kitchen,Europe,(150.00),$61.01,2
+SO-00052,2026-06-20,Zoë Ångström Kettle,Kitchen,North America,"$1,361.84",812.08,4
+SO-00053,2026-06-21,Müller Trail Pack,Gear,North America,"$2,300.24","$1,002.91",6
+SO-00054,2026-06-23,Müller Trail Pack,Gear,North America,563.79,252.09,4
+SO-00055,2026-06-21,Señor Ñandú Bottle,Gear,Europe,"$2,255.82","$1,034.25",1
+SO-00056,2026-06-13,Señor Ñandú Bottle,Gear,Europe,"$2,061.81",1222.48,4
+SO-00057,2026-07-06,Café Crème Grinder,Kitchen,North America,1935.38,$718.47,2
+SO-00058,2026-07-15,Café Crème Grinder,Kitchen,Asia Pacific,$360.61,179.48,2
+SO-00059,2026-07-16,Zoë Ångström Kettle,Kitchen,Asia Pacific,"$1,645.46",$821.03,3
+SO-00060,2026-07-01,Zoë Ångström Kettle,Kitchen,North America,643.01,313.19,6
+SO-00061,2026-07-05,Müller Trail Pack,Gear,Europe,"$1,729.28",$832.90,2
+SO-00062,2026-07-09,Müller Trail Pack,Gear,North America,"$2,117.54",852.86,3
+SO-00063,2026-07-11,Señor Ñandú Bottle,Gear,Europe,1402.56,$758.67,5
+SO-00064,2026-07-24,Señor Ñandú Bottle,Gear,Europe,"$1,221.83",467.68,4
+SO-00065,2026-08-17,Café Crème Grinder,Kitchen,Europe,"$1,757.44",$973.20,5
+SO-00066,2026-08-17,Café Crème Grinder,Kitchen,North America,587.68,228.00,4
+SO-00067,2026-08-25,Zoë Ångström Kettle,Kitchen,North America,"$2,008.31","$1,008.45",2
+SO-00068,2026-08-04,Zoë Ångström Kettle,Kitchen,Asia Pacific,(150.00),75.72,1
+SO-00069,2026-08-18,Müller Trail Pack,Gear,Europe,1017.16,$487.82,1
+SO-00070,2026-08-07,Müller Trail Pack,Gear,Europe,"$2,243.10",816.95,1
+SO-00071,2026-08-18,Señor Ñandú Bottle,Gear,North America,"$1,998.97",$953.37,1
+SO-00072,2026-08-17,Señor Ñandú Bottle,Gear,Asia Pacific,1275.15,641.57,5
+SO-00073,2026-09-17,Café Crème Grinder,Kitchen,Asia Pacific,$738.69,$309.73,4
+SO-00074,2026-09-17,Café Crème Grinder,Kitchen,Europe,"$1,417.05",583.70,5
+SO-00075,2026-09-15,Zoë Ångström Kettle,Kitchen,North America,2264.06,$907.09,4
+SO-00076,2026-09-03,Zoë Ångström Kettle,Kitchen,Asia Pacific,$567.57,261.38,2
+SO-00077,2026-09-10,Müller Trail Pack,Gear,North America,"$1,242.35",$500.88,2
+SO-00078,2026-09-12,Müller Trail Pack,Gear,North America,2366.91,1209.17,3
+SO-00079,2026-09-08,Señor Ñandú Bottle,Gear,Asia Pacific,"$2,242.23","$1,327.14",1
+SO-00080,2026-09-22,Señor Ñandú Bottle,Gear,North America,"$1,176.17",554.93,2
+SO-00081,2026-10-13,Café Crème Grinder,Kitchen,Europe,1853.91,"$1,109.60",4
+SO-00082,2026-10-24,Café Crème Grinder,Kitchen,Europe,$730.64,313.91,1
+SO-00083,2026-10-23,Zoë Ångström Kettle,Kitchen,North America,"$1,043.56",$484.91,4
+SO-00084,2026-10-17,Zoë Ångström Kettle,Kitchen,North America,1029.30,520.81,1
+SO-00085,2026-10-04,Müller Trail Pack,Gear,North America,(150.00),$82.06,3
+SO-00086,2026-10-06,Müller Trail Pack,Gear,Europe,$898.23,517.81,2
+SO-00087,2026-10-22,Señor Ñandú Bottle,Gear,Europe,2103.51,"$1,183.01",4
+SO-00088,2026-10-19,Señor Ñandú Bottle,Gear,Europe,$628.61,364.46,6
+SO-00089,2026-11-26,Café Crème Grinder,Kitchen,Asia Pacific,"$1,019.51",$427.96,2
+SO-00090,2026-11-01,Café Crème Grinder,Kitchen,Asia Pacific,1235.70,454.87,1
+SO-00091,2026-11-28,Zoë Ångström Kettle,Kitchen,North America,"$2,063.58",$765.46,1
+SO-00092,2026-11-01,Zoë Ångström Kettle,Kitchen,Europe,$881.79,335.45,5
+SO-00093,2026-11-20,Müller Trail Pack,Gear,North America,1219.07,$705.67,1
+SO-00094,2026-11-04,Müller Trail Pack,Gear,North America,"$1,459.21",597.71,3
+SO-00095,2026-11-10,Señor Ñandú Bottle,Gear,Asia Pacific,$410.84,$164.52,3
+SO-00096,2026-11-15,Señor Ñandú Bottle,Gear,Asia Pacific,1468.39,589.51,6

@@ -9,6 +9,7 @@ from typing import Any
 
 import pytest
 
+from helpers import build_dir
 from tdb import twb_validate
 from tdb.app.api import Api
 
@@ -55,9 +56,9 @@ def test_build_verified_not_reconciled_failed(tmp_path: Path) -> None:
     assert ok["ok"], ok
     assert ok["reconciliation"]["status"] == "verified"
     assert ok["validation"]["ok"] and ok["validation"]["summary"] == "PASSED"
-    assert {p.name for p in out.iterdir()} >= {"finance_close.twb", "cash_items.csv", "handoff.md"}
-    assert twb_validate.validate(out / "finance_close.twb", csv_dir=out)["ok"]
-    assert str(out) in (out / "finance_close.twb").read_text()
+    assert {p.name for p in build_dir(out).iterdir()} >= {"finance_close.twb", "cash_items.csv", "handoff.md"}
+    assert twb_validate.validate(build_dir(out) / "finance_close.twb", csv_dir=build_dir(out))["ok"]
+    assert "directory='.'" in (build_dir(out) / "finance_close.twb").read_text()  # relative: the folder can move
     assert any(k["label"] == "Cash received" and k["value"] == "$210,423.98" for k in ok["kpis"])
 
     none = api.build(str(CSV), _roles(api.inspect(str(CSV))), _form(tmp_path / "o2"))
@@ -77,10 +78,10 @@ def test_synonym_headers(tmp_path: Path) -> None:
     assert info["template"] and info["template"]["name"] == "finance_close"
     res = api.build(str(src), _roles(info), _form(tmp_path / "out", CASH_TOTAL))
     assert res["ok"] and res["reconciliation"]["status"] == "verified", res
-    with (tmp_path / "out" / "cash_items.csv").open() as f:
+    with (build_dir(tmp_path / "out") / "cash_items.csv").open() as f:
         assert "amount_usd" in next(csv.reader(f))
     assert "amount" in src.read_text().splitlines()[0]  # original untouched
-    assert twb_validate.validate(tmp_path / "out" / "finance_close.twb", csv_dir=tmp_path / "out")["ok"]
+    assert twb_validate.validate(build_dir(tmp_path / "out") / "finance_close.twb", csv_dir=build_dir(tmp_path / "out"))["ok"]
 
 
 def test_missing_required_column(tmp_path: Path) -> None:
@@ -101,7 +102,7 @@ def test_optional_column_missing_is_blank_with_warning(tmp_path: Path) -> None:
     assert any("severity" in w for w in res["warnings"])
 
 
-def test_never_raises_and_refuses_overwriting_original(tmp_path: Path) -> None:
+def test_never_raises_and_never_touches_the_original(tmp_path: Path) -> None:
     api = Api()
     assert api.inspect(str(tmp_path / "nope.csv"))["ok"] is False
     assert api.build(str(CSV), {}, {})["ok"] is False
@@ -109,8 +110,10 @@ def test_never_raises_and_refuses_overwriting_original(tmp_path: Path) -> None:
     src_dir.mkdir()
     own = src_dir / "cash_items.csv"
     own.write_text(CSV.read_text())
+    before = own.read_bytes()
     res = api.build(str(own), _roles(api.inspect(str(own))), _form(src_dir, None))
-    assert res["ok"] is False and "original" in res["error"]
+    assert res["ok"], res  # the build goes into a new subfolder, so the CSV's own folder is a safe target
+    assert own.read_bytes() == before and Path(res["out_dir"]).parent == src_dir
 
 
 def test_build_from_worker_thread(tmp_path: Path) -> None:
@@ -234,7 +237,7 @@ def test_excel_formatted_amounts_are_accepted_and_written_plain(tmp_path: Path) 
                     _form(tmp_path / "out", control=round(total, 2)))
     assert res.get("ok") is not False and res["validation"]["ok"], res
     assert res["reconciliation"]["status"] == "verified", res["reconciliation"]
-    written = list(csv.DictReader((tmp_path / "out" / "cash_items.csv").open()))
+    written = list(csv.DictReader((build_dir(tmp_path / "out") / "cash_items.csv").open()))
     assert all("$" not in r["amount_usd"] and "," not in r["amount_usd"] for r in written)
     assert written[0]["amount_usd"].startswith("-")
 

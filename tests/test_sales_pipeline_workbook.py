@@ -64,17 +64,19 @@ def test_status_probability_and_funnel_order() -> None:
     rows = [_row("1", "Closed Won", "100", "2026-11-01"), _row("2", "closed lost", "50", "2026-10-01"),
             _row("3", "Negotiation", "200", "2026-12-15", "85"), _row("4", "Prospecting", "80", "2026-12-20"),
             _row("5", "Pilot", "40", "2027-01-10"), _row("5", "Proposal", "40", "2027-01-10"),
-            _row("", "Proposal", "999", "2027-01-10"), _row("6", "Qualification", "-30", "2027-02-01", "0.25")]
-    b = P.classify(rows, ROLES, {})
+            _row("", "Proposal", "999", "2027-01-10"), _row("6", "Qualification", "-30", "2027-02-01", "25")]
+    b = P.classify(rows, ROLES, {"duplicate_policy": "last_row"})
     by = {o.opp_id: o for o in b.opps}
     assert [by[k].status for k in "123456"] == ["Won", "Lost", "Open", "Open", "Open", "Open"]
     assert (by["1"].prob, by["2"].prob, by["3"].prob, by["4"].prob, by["5"].prob, by["6"].prob) == (
-        1.0, 0.0, 0.85, 0.10, 0.60, 0.25)  # percent read as a share; blank = stage default
+        1.0, 0.0, 0.85, 0.10, 0.60, 0.25)  # values above 1: percentage points; blank = stage default
     assert by["5"].stage == "Proposal" and by["6"].amount == 0.0  # last row wins; negative counts 0
     assert [s for s, _ in sorted(b.stage_order.items(), key=lambda kv: kv[1])] == [
         "Prospecting", "Qualification", "Proposal", "Negotiation", "Closed Won", "Closed Lost"]
     assert any("without an opportunity ID" in w for w in b.warnings)
-    assert any("more than once" in w for w in b.warnings) and any("negative" in w for w in b.warnings)
+    assert any("more than once" in a and "last row" in a for a in b.assumptions)
+    assert any("negative" in w for w in b.warnings)
+    assert any("stage default" in a and "Prospecting 10% (1)" in a for a in b.assumptions)
     assert b.as_of == date(2026, 11, 1)  # latest closed date: an open deal's close date never moves it
 
 

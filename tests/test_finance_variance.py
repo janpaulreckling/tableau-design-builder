@@ -12,6 +12,7 @@ from typing import Any
 import pytest
 import yaml
 
+from helpers import build_dir
 from tdb import data as D
 from tdb import fmt, paths, templates, twb_validate
 from tdb.app.api import Api
@@ -230,12 +231,12 @@ def test_build_verified_with_the_exact_actual_total(tmp_path: Path) -> None:
     assert res["validation"]["ok"] and res["validation"]["summary"] == "PASSED"
     assert res["reconciliation"]["status"] == "verified"
     assert D.fmt_value(_raw_actual(), "usd") in res["reconciliation"]["detail"][0]
-    assert {p.name for p in out.iterdir()} == {"finance_variance.twb", "budget_actuals.csv", "handoff.md"}
-    assert twb_validate.validate(out / "finance_variance.twb", csv_dir=out)["ok"]
+    assert {p.name for p in build_dir(out).iterdir()} == {"finance_variance.twb", "budget_actuals.csv", "handoff.md"}
+    assert twb_validate.validate(build_dir(out) / "finance_variance.twb", csv_dir=build_dir(out))["ok"]
     kpis = {k["label"]: k["value"] for k in res["kpis"]}
     assert kpis["Actual (net cost)"] == fmt.money(_actual())
     assert kpis["Variance vs budget"].startswith("+$")  # signed, scaled
-    md = (out / "handoff.md").read_text()
+    md = (build_dir(out) / "handoff.md").read_text()
     assert "## Design rationale" in md and "## Verification checklist" in md and "compare.html" not in md
     assert "Clicking a department leaves the four KPI cards unchanged" in md
     assert "## Publish to Tableau Public" in md and "**Extract**" in md and ".twbx" in md
@@ -269,7 +270,7 @@ def test_synonyms_and_excel_formats(tmp_path: Path) -> None:
     assert roles["budget"] == "Plan" and roles["account"] == "GL Account" and roles["account_type"] == "Type"
     res = api.build(str(f), roles, _form(tmp_path / "out", 1480.50))
     assert res["ok"] and res["reconciliation"]["status"] == "verified", res
-    body = list(csv.DictReader((tmp_path / "out" / "budget_actuals.csv").open()))
+    body = list(csv.DictReader((build_dir(tmp_path / "out") / "budget_actuals.csv").open()))
     assert [r["period"] for r in body] == ["2026-03-01", "2026-03-01", "2026-04-01"]
     assert [r["actual_usd"] for r in body] == ["1200.50", "-20.00", "300.00"]
     assert [r["budget_usd"] for r in body] == ["1000.00", "50.00", "400.00"]

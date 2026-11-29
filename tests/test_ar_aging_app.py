@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from helpers import build_dir
 from tdb import paths, twb_validate
 from tdb import receivables as R
 from tdb.app import api as A
@@ -64,11 +65,11 @@ def test_erp_export_routes_to_ar_aging_and_reconciles_on_unpaid_open_amounts(tmp
     ok = api.build(str(src), roles, _form(out, control))
     assert ok["ok"], ok
     assert ok["reconciliation"]["status"] == "verified"
-    assert ok["validation"]["ok"] and twb_validate.validate(out / "ar_aging.twb", csv_dir=out)["ok"]
+    assert ok["validation"]["ok"] and twb_validate.validate(build_dir(out) / "ar_aging.twb", csv_dir=build_dir(out))["ok"]
     kpis = {k["label"]: k["value"] for k in ok["kpis"]}
     assert set(kpis) == {"Open AR", "Overdue share", "Over 60 days past due", "DSO"}
     assert kpis["DSO"].endswith(" days") and all(k["delta"] == "" for k in ok["kpis"])  # a snapshot: no arrows
-    copy = list(csv.DictReader((out / "open_invoices.csv").open(encoding="utf-8")))
+    copy = list(csv.DictReader((build_dir(out) / "open_invoices.csv").open(encoding="utf-8")))
     assert copy[0]["invoice_date"] == rows[0]["invoice_date"]  # US input, ISO in the workbook's copy
     assert {r["aging_bucket"] for r in copy} == {*R.BUCKETS, R.CREDIT, R.PAID}
 
@@ -90,7 +91,7 @@ def test_open_only_export_shows_average_days_past_due_with_the_reason(tmp_path: 
     ok = api.build(str(src), {r["role"]: r["column"] for r in info["roles"] if r["column"]}, _form(tmp_path / "o", None))
     assert ok["ok"], ok
     assert "Avg days past due" in {k["label"] for k in ok["kpis"]}
-    copy = list(csv.DictReader((tmp_path / "o" / "open_invoices.csv").open(encoding="utf-8")))
+    copy = list(csv.DictReader((build_dir(tmp_path / "o") / "open_invoices.csv").open(encoding="utf-8")))
     assert {r["kpi4_label"] for r in copy} == {"Avg days past due"}
     assert {r["kpi4_context"] for r in copy} == {"DSO needs paid invoices in the file"}
 
@@ -105,11 +106,12 @@ def test_ar_synonyms_leave_every_older_template_mapping_unchanged() -> None:
     seen = set()
     for name in sorted({k.split("|")[0] for k in baseline}):
         contract = A._contract(name)
-        cols = list(contract["roles"].values())
+        new_roles = {"sla_met"}  # optional roles added after the baseline was frozen
+        cols = [c for r, c in contract["roles"].items() if r not in new_roles]
         for drop in [None, *cols]:
             header = [c for c in cols if c != drop] + extras
             got = {r["role"]: r["column"] for r in A._propose(header, contract, A._required_columns(name))
-                   if r["column"]}
+                   if r["column"] and r["role"] not in new_roles}
             key = f"{name}|{drop or ''}"
             seen.add(key)
             assert got == baseline[key], key

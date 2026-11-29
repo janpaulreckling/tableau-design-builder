@@ -25,6 +25,7 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from typing import Any
 
+from . import numparse
 from .sla import parse_ts
 
 BUCKETS = ["Current", "1-30", "31-60", "61-90", "90+"]  # the aging views show these, in this order
@@ -38,12 +39,8 @@ CONTEXT_MAX = 40  # characters that fit on a KPI card's grey line at 1280x860 (c
 
 
 def _num(raw: str | None) -> float:
-    s = (raw or "").strip().replace(",", "").replace("$", "").replace(" ", "")
-    if not s:
-        return 0.0
-    if s.startswith("(") and s.endswith(")"):
-        s = "-" + s[1:-1]
-    return float(s)
+    """Blank is 0; the formats and rejections of src/tdb/numparse.py."""
+    return numparse.amount_or_zero(raw)
 
 
 def _day(raw: str | None) -> date | None:
@@ -109,14 +106,22 @@ def has_invoice_amounts(rows: Sequence[Mapping[str, str | None]], roles: Mapping
 
 
 def as_of_date(rows: Sequence[Mapping[str, str | None]], roles: Mapping[str, str], cfg: Mapping[str, Any]) -> date | None:
+    return as_of_with_source(rows, roles, cfg)[0]
+
+
+def as_of_with_source(rows: Sequence[Mapping[str, str | None]], roles: Mapping[str, str],
+                      cfg: Mapping[str, Any]) -> tuple[date | None, str]:
     col = roles.get("as_of")
     stamps = [d for d in (_day(r.get(col)) for r in rows) if d] if col else []
     if stamps:
-        return max(stamps)
+        return max(stamps), f"the latest value in column '{col}'"
     if cfg.get("as_of"):
-        return _day(str(cfg["as_of"]))
+        d = _day(str(cfg["as_of"]))
+        if d is None:
+            raise ValueError(f"The as-of date '{cfg['as_of']}' is not a date such as 2026-03-31.")
+        return d, "set explicitly"
     dates = [d for d in (_day(r.get(roles["date"])) for r in rows) if d]
-    return max(dates) if dates else None
+    return (max(dates), "inferred: the latest invoice date in the file") if dates else (None, "not found")
 
 
 def classify_rows(rows: Sequence[Mapping[str, str | None]], roles: Mapping[str, str],

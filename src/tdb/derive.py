@@ -25,7 +25,9 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
-from . import pipeline, pnl, receivables, saas, sla
+import yaml
+
+from . import paths, pipeline, pnl, receivables, saas, sla
 from .data import adverse_variance, kind_of, parse_number
 
 TOP_N = 10
@@ -62,6 +64,19 @@ DERIVED: dict[str, list[str]] = {"cash": [], "sales": ["product_rank", "product_
                                  "variance": ["account_rank", "account_tier"], "ops": OPS_DERIVED,
                                  "receivables": AR_DERIVED, "pnl": PNL_DERIVED,
                                  "subscriptions": SAAS_DERIVED, "pipeline": PIPE_DERIVED}
+
+
+def _raw_cols(roles: dict[str, str], raw_roles: list[str], kind: str) -> list[str]:
+    """Column names of the raw part of the copy: the contract's own, else the template's column for that role (from
+    the shipped contract of the kind), so a contract that leaves an optional role out still gives the workbook the
+    column it reads (blank) instead of a column named after the role."""
+    canon: dict[str, str] = {}
+    for f in sorted((paths.ROOT / "datasets").glob("*.yaml")):
+        spec = yaml.safe_load(f.read_text()) or {}
+        if spec.get("kind") == kind:
+            canon = spec.get("roles") or {}
+            break
+    return [roles.get(r) or canon.get(r, r) for r in raw_roles]
 
 
 def derived_columns(kind: str | None) -> list[str]:
@@ -139,9 +154,10 @@ def enrich(src: Path, dest: Path, kind: str | None, cfg: dict[str, Any]) -> list
     return extra
 
 
-def _fmt_num(x: float) -> str:
-    """Plain decimal, at most two places, no exponent: 12345.67, 1234567, 4."""
-    text = f"{round(x, 2):.2f}"
+def _fmt_num(x: float, places: int = 2) -> str:
+    """Plain decimal, at most `places` places, no exponent: 12345.67, 1234567, 4. Currency keeps 2; a probability
+    keeps 6 (0.005 must not become 0.01)."""
+    text = f"{round(x, places):.{places}f}"
     return text.rstrip("0").rstrip(".")
 
 
@@ -149,7 +165,7 @@ def _write_ops(rows: list[dict[str, str]], dest: Path, cfg: dict[str, Any]) -> N
     """Support tickets: the seven contract columns (blank when the source lacks an optional one), then the
     derived columns in the order the workbook expects."""
     roles = cfg["roles"]
-    raw_cols = [roles.get(r, r) for r in OPS_RAW_ROLES]
+    raw_cols = _raw_cols(roles, OPS_RAW_ROLES, "ops")
     tickets = sla.classify_rows(rows, roles, cfg)
     with dest.open("w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh, lineterminator="\n")
@@ -166,7 +182,7 @@ def _write_receivables(rows: list[dict[str, str]], dest: Path, cfg: dict[str, An
     """Open invoices: ten contract columns (blank when the source lacks an optional one), then the
     derived aging columns in the order the workbook expects (src/tdb/receivables.py holds the rules)."""
     roles = cfg["roles"]
-    raw_cols = [roles.get(r, r) for r in AR_RAW_ROLES]
+    raw_cols = _raw_cols(roles, AR_RAW_ROLES, "receivables")
     as_of, invoices = receivables.classify_rows(rows, roles, cfg)
     ranks = rank_names(receivables.customer_overdue(invoices))
     cust_total = receivables.customer_overdue(invoices)
@@ -196,7 +212,7 @@ def _write_pnl(rows: list[dict[str, str]], dest: Path, cfg: dict[str, Any]) -> N
     columns in the order the workbook expects (src/tdb/pnl.py holds the rules). Prior rows carry the label and
     order of the Current month they compare to, so a month filter keeps both sides of the comparison."""
     roles = cfg["roles"]
-    raw_cols = [roles.get(r, r) for r in PNL_RAW_ROLES]
+    raw_cols = _raw_cols(roles, PNL_RAW_ROLES, "pnl")
     p = pnl.classify(rows, roles, cfg)
     order = {m: i + 1 for i, m in enumerate(p.months)}
     ranks = p.segment_ranks()
@@ -219,7 +235,7 @@ def _write_subscriptions(rows: list[dict[str, str]], dest: Path, cfg: dict[str, 
     every movement sits on a row of the month it happened in. The five contract columns hold the customer ID, their
     latest name and segment, the month (first day, ISO) and the summed MRR; the derived columns follow."""
     roles = cfg["roles"]
-    raw_cols = [roles.get(r, r) for r in SAAS_RAW_ROLES]
+    raw_cols = _raw_cols(roles, SAAS_RAW_ROLES, "subscriptions")
     b = saas.classify(rows, roles, cfg)
     order = {m: i + 1 for i, m in enumerate(b.months)}
     window = set(b.window)
@@ -249,12 +265,11 @@ def _write_subscriptions(rows: list[dict[str, str]], dest: Path, cfg: dict[str, 
 
 
 def _write_pipeline(rows: list[dict[str, str]], dest: Path, cfg: dict[str, Any]) -> None:
-    """CRM opportunities: one row per opportunity (a repeated ID keeps its last row, src/tdb/pipeline.py), the ten
+    """CRM opportunities: one row per opportunity (repeated IDs resolved by src/tdb/pipeline.py), the ten
     contract columns (blank when the source lacks an optional one), then the derived columns in workbook order."""
     roles = cfg["roles"]
-    raw_cols = [roles.get(r, r) for r in PIPE_RAW_ROLES]
+    raw_cols = _raw_cols(roles, PIPE_RAW_ROLES, "pipeline")
     b = pipeline.classify(rows, roles, cfg)
-    by_id = {(r.get(roles["id"]) or "").strip(): r for r in rows}
     ranks, names = b.deal_ranks(), b.deal_labels()
     spark = set(b.spark_months())
     as_of = b.as_of.isoformat() if b.as_of else ""
@@ -262,7 +277,7 @@ def _write_pipeline(rows: list[dict[str, str]], dest: Path, cfg: dict[str, Any])
         w = csv.writer(fh, lineterminator="\n")
         w.writerow(raw_cols + PIPE_DERIVED)
         for o in b.opps:
-            src = by_id[o.opp_id]
+            src = b.source_rows[o.opp_id]
             raw = [src.get(roles[r], "") if roles.get(r) else "" for r in PIPE_RAW_ROLES]
             raw[PIPE_RAW_ROLES.index("date")] = o.close.isoformat() if o.close else ""
             if roles.get("created"):
@@ -275,7 +290,7 @@ def _write_pipeline(rows: list[dict[str, str]], dest: Path, cfg: dict[str, Any])
             w.writerow(raw + [
                 as_of, o.stage, b.stage_order[o.stage], o.status, int(o.status == pipeline.OPEN),
                 int(o.status == pipeline.WON), int(o.status == pipeline.LOST), int(o.status != pipeline.OPEN),
-                _fmt_num(o.prob), _fmt_num(o.open_amt), _fmt_num(o.weighted),
+                _fmt_num(o.prob, 6), _fmt_num(o.open_amt), _fmt_num(o.weighted),
                 _fmt_num(o.amount if o.status == pipeline.WON else 0.0), int(past_due),
                 _fmt_num(o.amount if past_due else 0.0), close_label, "" if order < 0 else order,
                 "" if back is None else back, f"{month}-01" if month in spark else "", int(month in spark),

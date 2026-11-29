@@ -14,7 +14,8 @@ if (!window.pywebview && window.location.protocol === "file:") {
 const $ = (id) => document.getElementById(id);
 const api = () => window.pywebview.api;
 
-const state = { csvPath: null, info: null, confirmed: new Set(), chosen: {}, busy: false, result: null };
+const state = { csvPath: null, info: null, confirmed: new Set(), chosen: {}, busy: false, result: null,
+  assessed: false, answers: {} };
 let started = false;
 
 function init() {
@@ -26,6 +27,7 @@ function init() {
   $("btn-folder").addEventListener("click", pickFolder);
   $("form").addEventListener("submit", (e) => { e.preventDefault(); build(); });
   for (const id of ["audience", "decision", "control", "outdir"]) $(id).addEventListener("input", updateBuildEnabled);
+  for (const id of ["control", "outdir", "asof"]) $(id).addEventListener("input", invalidateAssess);
   $("btn-open").addEventListener("click", () => openIn("open_in_tableau", state.result && state.result.workbook));
   $("btn-reveal").addEventListener("click", () => openIn("reveal", state.result && state.result.workbook));
   $("btn-again").addEventListener("click", reset);
@@ -222,6 +224,7 @@ function roleRow(role) {
     updateBuildEnabled();
   };
   sel.addEventListener("change", () => {
+    invalidateAssess();
     state.chosen[role.role] = sel.value;
     if (sel.value) state.confirmed.add(role.role); else state.confirmed.delete(role.role);
     refresh();
@@ -273,13 +276,15 @@ async function pickFolder() {
   else if (r.error !== "cancelled") fail("build-error", r.error);
 }
 
-async function build() {
-  if (state.busy || !buildReady()) return;
-  clearMsg("build-error");
+function chosenRoles() {
   const roles = {};
   for (const r of state.info.roles) {
     if (state.chosen[r.role] && state.confirmed.has(r.role)) roles[r.role] = state.chosen[r.role];
   }
+  return roles;
+}
+
+function collectForm() {
   const form = {
     audience: $("audience").value.trim(),
     decision: $("decision").value.trim(),
@@ -287,6 +292,64 @@ async function build() {
     out_dir: $("outdir").value.trim(),
     template: state.info.template ? state.info.template.name : null,
   };
+  const asof = $("asof").value.trim();
+  if (asof) form.as_of = asof;
+  for (const [k, v] of Object.entries(state.answers || {})) form[k] = v;
+  return form;
+}
+
+// Any change to the mapping or the form means the assumptions must be shown again before a build.
+function invalidateAssess() {
+  state.assessed = false;
+  $("btn-build").textContent = "Build workbook";
+}
+
+function renderAssess(a) {
+  const card = $("assess-card");
+  card.hidden = false;
+  const rep = a.reporting || {};
+  $("assess-date").textContent = rep.date ? `Reporting date: ${rep.date} (${rep.source})` : "Reporting date: not found in the file.";
+  $("asof-field").hidden = !rep.overridable;
+  fillList("assess-assumptions", (a.assumptions || []).length ? a.assumptions : ["None beyond the template's stated rules."]);
+  const box = $("assess-choices");
+  box.textContent = "";
+  for (const c of a.choices || []) {
+    const fs = el("fieldset", "field");
+    fs.append(el("legend", "", c.label));
+    if (c.detail) fs.append(el("p", "hint", c.detail));
+    for (const o of c.options) {
+      const lab = el("label", "radio");
+      const inp = document.createElement("input");
+      inp.type = "radio"; inp.name = "choice-" + c.key; inp.value = o.value;
+      inp.checked = (state.answers || {})[c.key] === o.value;
+      inp.addEventListener("change", () => { state.answers[c.key] = o.value; invalidateAssess(); });
+      lab.append(inp, document.createTextNode(" " + o.label));
+      fs.append(lab);
+    }
+    box.append(fs);
+  }
+}
+
+async function build() {
+  if (state.busy || !buildReady()) return;
+  clearMsg("build-error");
+  state.answers = state.answers || {};
+  const roles = chosenRoles();
+  const form = collectForm();
+  if (!state.assessed) {
+    setBusy(true);
+    announce("Checking the data before the build.");
+    let a;
+    try { a = await api().assess(state.csvPath, roles, form); } finally { setBusy(false); }
+    if (a.ok === false) return fail("build-error", a.error);
+    renderAssess(a);
+    const open = (a.choices || []).filter((c) => !(c.key in state.answers));
+    if (open.length) return fail("build-error", "Answer the question(s) under Before you build, then build.");
+    state.assessed = true;
+    $("btn-build").textContent = "Confirm and build";
+    announce("Review the reporting date and assumptions, then confirm.");
+    return;
+  }
   setBusy(true);
   announce("Building and validating the workbook.");
   let r;
@@ -298,9 +361,28 @@ async function build() {
 }
 
 // ---- Screen 3 ----
+const STATE_TEXT = { passed: "Passed", passed_with_warnings: "Passed with warnings", failed: "Failed",
+  not_run: "Not run", verified: "Verified for this template revision", stale: "Stale (template changed since)",
+  not_verified: "Not verified" };
+
 function renderResult(r) {
-  $("result-path").textContent = `${r.template} · saved to ${r.out_dir}`;
+  $("result-path").textContent = `${r.template} · saved in a new folder: ${r.out_dir}`;
   clearMsg("result-error");
+  const rep = r.reporting || {};
+  $("result-asof").textContent = rep.date ? `Reporting date ${rep.date} (${rep.source})` : "";
+  $("result-action").hidden = !r.action_summary;
+  $("result-action").textContent = r.action_summary ? `Needs action: ${r.action_summary}` : "";
+  const sl = $("status-list");
+  sl.textContent = "";
+  for (const s of Object.values(r.status || {})) {
+    const li = el("li");
+    li.append(el("strong", "", `${s.label}${s.what ? " (" + s.what + ")" : ""}: ${STATE_TEXT[s.state] || s.state}. `),
+      document.createTextNode(s.detail || ""));
+    if (s.state === "failed") { li.style.borderLeft = "3px solid var(--accent)"; li.style.paddingLeft = "8px"; }
+    sl.appendChild(li);
+  }
+  $("assumptions-card").hidden = !(r.assumptions && r.assumptions.length);
+  fillList("result-assumptions", r.assumptions || []);
 
   const v = r.validation;
   $("validation-summary").textContent = (v.ok ? "Passed. " : "Failed. ") + v.summary;
@@ -350,6 +432,7 @@ async function openIn(method, path) {
 }
 
 function reset() {
-  state.csvPath = null; state.info = null; state.result = null;
+  state.csvPath = null; state.info = null; state.result = null; state.assessed = false; state.answers = {};
+  $("assess-card").hidden = true; $("asof").value = ""; $("btn-build").textContent = "Build workbook";
   show("drop");
 }

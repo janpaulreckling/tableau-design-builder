@@ -11,6 +11,7 @@ from typing import Any
 
 import pytest
 
+from helpers import build_dir
 from tdb import paths, twb_validate
 from tdb import templates as TL
 from tdb.app import api as A
@@ -53,7 +54,9 @@ def _export(tmp: Path, rows: list[dict[str, str]] | None = None, name: str = "bi
 
 def _form(out: Path, control: float | None) -> dict[str, Any]:
     return {"audience": "CRO", "decision": "Which segments need a retention play?", "control_total": control,
-            "out_dir": str(out), "template": None}
+            "out_dir": str(out), "template": None,
+            # the samples answer the pre-build questions explicitly (src/tdb/app/api.py assess)
+            "duplicate_policy": "last_row", "snapshot_complete": True}
 
 
 def test_billing_export_routes_to_saas_retention_and_reconciles_on_ending_mrr(tmp_path: Path) -> None:
@@ -70,12 +73,12 @@ def test_billing_export_routes_to_saas_retention_and_reconciles_on_ending_mrr(tm
     ok = api.build(str(src), roles, _form(out, 2_571_700))
     assert ok["ok"], ok
     assert ok["reconciliation"]["status"] == "verified"
-    assert ok["validation"]["ok"] and twb_validate.validate(out / "saas_retention.twb", csv_dir=out)["ok"]
+    assert ok["validation"]["ok"] and twb_validate.validate(build_dir(out) / "saas_retention.twb", csv_dir=build_dir(out))["ok"]
     kpis = {k["label"]: (k["value"], k["delta"]) for k in ok["kpis"]}
     assert kpis == {"Ending MRR": ("$2.57M", "▲ +2.0% vs last month"),
                     "Net new MRR": ("+$50.4K", "▼ -$37.9K vs last month"),
                     "Net revenue retention": ("104.1%", ""), "Logo churn": ("0.6%", "")}
-    copy = list(csv.DictReader((out / "mrr_by_customer.csv").open(encoding="utf-8")))
+    copy = list(csv.DictReader((build_dir(out) / "mrr_by_customer.csv").open(encoding="utf-8")))
     assert copy[0]["month"].endswith("-01") and "," not in copy[0]["mrr"]  # ISO months, plain numbers
     assert {r["row_type"] for r in copy} == {"source", "churn"}
 
@@ -92,7 +95,7 @@ def test_export_without_name_and_plan_builds_with_one_segment(tmp_path: Path) ->
     assert info["template"]["name"] == "saas_retention"
     ok = api.build(str(src), {r["role"]: r["column"] for r in info["roles"] if r["column"]}, _form(tmp_path / "o", None))
     assert ok["ok"] and ok["validation"]["ok"], ok
-    copy = list(csv.DictReader((tmp_path / "o" / "mrr_by_customer.csv").open(encoding="utf-8")))
+    copy = list(csv.DictReader((build_dir(tmp_path / "o") / "mrr_by_customer.csv").open(encoding="utf-8")))
     assert {r["segment"] for r in copy} == {"All customers"}
     assert all(r["customer_name"] == r["customer_id"] for r in copy)  # no name: the ID labels the customer
 
@@ -138,11 +141,12 @@ def test_saas_synonyms_leave_every_older_template_mapping_unchanged() -> None:
     seen = set()
     for name in OLDER:
         contract = A._contract(name)
-        cols = list(contract["roles"].values())
+        new_roles = {"sla_met"}  # optional roles added after the baseline was frozen
+        cols = [c for r, c in contract["roles"].items() if r not in new_roles]
         for drop in [None, *cols]:
             header = [c for c in cols if c != drop] + SAAS_HEADERS
             got = {r["role"]: r["column"] for r in A._propose(header, contract, A._required_columns(name))
-                   if r["column"]}
+                   if r["column"] and r["role"] not in new_roles}
             key = f"{name}|{drop or ''}"
             seen.add(key)
             assert got == baseline[key], key

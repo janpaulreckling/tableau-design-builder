@@ -1,0 +1,44 @@
+# Real-data example: UCI ML Repository #498 'Incident management process enriched event log' (Amako et al.),
+# https://archive.ics.uci.edu/dataset/498, CC BY 4.0. Reduced by scripts/make_incident_sample.py (one row per incident).
+# Dataset contract for the ops_sla template (support tickets: volume, resolution time, backlog, SLA).
+# Data is read in place (never copied, never uploaded); the sample below is synthetic.
+name: uci_incidents
+label: UCI incident log, first week of March 2016 (real data, CC BY 4.0)
+kind: ops                    # cash (default) | sales | variance | ops: which metric set and pipeline path the contract uses
+primary_source: examples/ops_sla_uci/input
+fallback_source: examples/ops_sla_uci/input
+tables:
+  items: support_tickets.csv # one row per ticket
+roles:                       # semantic role -> column in items
+  id: ticket_id
+  date: created_at           # ISO timestamp (2026-03-31 14:05) or date; drives the monthly view
+  resolved: resolved_at      # blank = ticket still open
+  priority: priority
+  category: category
+  agent: agent
+  sla_met: made_sla          # the source system's own SLA result (true/false, e.g. ServiceNow made_sla); beats the hours rule
+optional_roles: [sla_met]    # may be absent from the file (dropped, not an error)
+labels:                      # analyst-facing names for the app's mapping screen
+  id: Ticket ID
+  date: Created at
+  resolved: Resolved at
+  priority: Priority
+  category: Category
+  agent: Agent
+  sla_hours: SLA target (hours)
+  sla_met: SLA met (source flag)
+# SLA rules (src/tdb/sla.py applies them per ticket; the workbook only aggregates the derived flags):
+# - target hours: the ticket's own sla_hours, else this table by lower-cased priority, else default_sla_hours.
+# - Met: resolved within target. Breached: resolved after target, OR still open and already older than target
+#   as of the latest timestamp in the file (the "as-of" time). Open: still open and within target.
+# - SLA breach rate = Breached / (Met + Breached). Open tickets within target are not counted yet (censored).
+sla_hours_by_priority: {urgent: 4, critical: 4, p1: 4, high: 8, p2: 8, normal: 24, medium: 24, p3: 24, low: 72, p4: 72}
+default_sla_hours: 24
+max_breach_pct: 0.10         # ceiling line on the dashboard; months and categories above it get the accent
+control_hint: "Enter the number of tickets (rows) you expect in this export. The ticket count is what gets reconciled."
+metrics:
+  tickets:      {label: Tickets,             unit: count, derive: tickets}
+  median_hours: {label: Median resolution,   unit: hours, derive: median_hours}
+  open_backlog: {label: Open backlog,        unit: count, derive: open_backlog}
+  sla_breach_pct: {label: SLA breach rate,   unit: pct,   derive: sla_breach_pct, period: vs 10% ceiling,
+                   baseline: max_breach_pct}  # delta = gap to the ceiling in pp

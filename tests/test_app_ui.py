@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 UI = ROOT / "src" / "tdb" / "app" / "ui"
-API_METHODS = {"pick_csv", "pick_folder", "inspect", "build", "open_in_tableau", "reveal"}
+API_METHODS = {"pick_csv", "pick_folder", "inspect", "assess", "build", "open_in_tableau", "reveal"}
 ALLOWED_COLOURS = {"#D9531E", "#0F172A", "#334155", "#64748B", "#E5E7EB", "#F4F6F9", "#FFFFFF"}
 SHIPPED = ["index.html", "app.css", "app.js"]
 

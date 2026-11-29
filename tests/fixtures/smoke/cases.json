@@ -1,0 +1,5 @@
+[
+  {"csv": "sales orders bom.csv", "template": "sales_growth"},
+  {"csv": "budget actuals unicode.csv", "template": "finance_variance"},
+  {"csv": "pipeline opps.csv", "template": "sales_pipeline"}
+]

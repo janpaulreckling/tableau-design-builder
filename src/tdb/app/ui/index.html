@@ -85,6 +85,17 @@
               <button type="button" id="btn-folder" class="secondary">Choose…</button>
             </div>
           </div>
+          <div id="assess-card" class="card" hidden>
+            <h2>Before you build</h2>
+            <p id="assess-date"></p>
+            <div class="field" id="asof-field" hidden>
+              <label for="asof">As-of date override (optional)</label>
+              <input id="asof" type="text" autocomplete="off" placeholder="YYYY-MM-DD">
+            </div>
+            <div id="assess-choices"></div>
+            <h3>Assumptions applied</h3>
+            <ul id="assess-assumptions" class="plain"></ul>
+          </div>
           <p id="build-error" class="alert" role="alert" hidden></p>
           <div class="actions">
             <button type="button" id="btn-back" class="secondary">Back</button>
@@ -101,16 +112,27 @@
       <h1 id="h-result" tabindex="-1">Your workbook</h1>
       <p id="result-path" class="lead"></p>
 
+      <p id="result-asof" class="muted"></p>
+      <p id="result-action" class="status-line" hidden></p>
+
       <div class="card" id="validation-card">
-        <h2>Validation</h2>
-        <p id="validation-summary"></p>
-        <ul id="validation-checks" class="plain"></ul>
+        <h2>What was checked</h2>
+        <ul id="status-list" class="plain"></ul>
+        <details><summary>Workbook structure details</summary>
+          <p id="validation-summary"></p>
+          <ul id="validation-checks" class="plain"></ul>
+        </details>
       </div>
 
       <div class="card" id="recon-card">
         <h2>Reconciliation</h2>
         <p id="recon-status"></p>
         <ul id="recon-detail" class="plain"></ul>
+      </div>
+
+      <div class="card" id="assumptions-card" hidden>
+        <h2>Assumptions applied</h2>
+        <ul id="result-assumptions" class="plain"></ul>
       </div>
 
       <div class="card" id="kpi-card" hidden>

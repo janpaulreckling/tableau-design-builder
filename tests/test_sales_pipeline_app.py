@@ -11,6 +11,7 @@ from typing import Any
 
 import pytest
 
+from helpers import build_dir
 from tdb import paths, twb_validate
 from tdb import templates as TL
 from tdb.app import api as A
@@ -50,7 +51,9 @@ def _export(tmp: Path, rows: list[dict[str, str]] | None = None, name: str = "cr
 
 def _form(out: Path, control: float | None) -> dict[str, Any]:
     return {"audience": "CRO", "decision": "Which deals need attention this quarter?", "control_total": control,
-            "out_dir": str(out), "template": None}
+            "out_dir": str(out), "template": None,
+            # the samples answer the pre-build questions explicitly (src/tdb/app/api.py assess)
+            "duplicate_policy": "last_row", "snapshot_complete": True}
 
 
 def test_crm_export_routes_to_sales_pipeline_and_reconciles_on_open_pipeline(tmp_path: Path) -> None:
@@ -68,12 +71,12 @@ def test_crm_export_routes_to_sales_pipeline_and_reconciles_on_open_pipeline(tmp
     ok = api.build(str(src), roles, _form(out, 8_238_750))
     assert ok["ok"], ok
     assert ok["reconciliation"]["status"] == "verified"
-    assert ok["validation"]["ok"] and twb_validate.validate(out / "sales_pipeline.twb", csv_dir=out)["ok"]
+    assert ok["validation"]["ok"] and twb_validate.validate(build_dir(out) / "sales_pipeline.twb", csv_dir=build_dir(out))["ok"]
     kpis = {k["label"]: (k["value"], k["delta"]) for k in ok["kpis"]}
     assert kpis == {"Open pipeline": ("$8.24M", ""), "Weighted pipeline": ("$3.93M", ""),
                     "Win rate": ("26.0%", "▼ -641 bps vs prior 90 days"),
                     "Bookings": ("$1.39M", "▼ -52.8% vs prior 90 days")}
-    copy = list(csv.DictReader((out / "pipeline_opps.csv").open(encoding="utf-8")))
+    copy = list(csv.DictReader((build_dir(out) / "pipeline_opps.csv").open(encoding="utf-8")))
     assert copy[0]["close_date"][4] == "-" and "," not in copy[0]["amount"]  # ISO dates, plain numbers
     assert len({r["opportunity_id"] for r in copy}) == len(copy)  # the repeated ID keeps one row
     assert api.build(str(src), roles, _form(tmp_path / "o2", 8_238_760))["reconciliation"]["status"] == "failed"
@@ -88,7 +91,7 @@ def test_export_with_only_the_required_columns_builds(tmp_path: Path) -> None:
     assert info["template"]["name"] == "sales_pipeline"
     ok = api.build(str(src), {r["role"]: r["column"] for r in info["roles"] if r["column"]}, _form(tmp_path / "o", None))
     assert ok["ok"] and ok["validation"]["ok"], ok
-    copy = list(csv.DictReader((tmp_path / "o" / "pipeline_opps.csv").open(encoding="utf-8")))
+    copy = list(csv.DictReader((build_dir(tmp_path / "o") / "pipeline_opps.csv").open(encoding="utf-8")))
     assert {r["segment_norm"] for r in copy} == {"All deals"} and {r["owner_norm"] for r in copy} == {"Unassigned"}
     assert all(r["deal_label"] == r["opportunity_id"] for r in copy)  # no name or account: the ID labels the deal
     assert {r["prob"] for r in copy if r["stage_norm"] == "Proposal"} == {"0.6"}  # stage default probability

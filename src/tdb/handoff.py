@@ -326,3 +326,52 @@ def _markdown(r: dict[str, Any]) -> str:
               "- [ ] Then run `tdb mark-verified <job> --notes \"...\"`"]
     lines += _publish_md() + [""]
     return "\n".join(lines)
+
+
+STATE_TEXT = {"passed": "PASSED", "passed_with_warnings": "PASSED with warnings", "failed": "FAILED",
+              "not_run": "NOT RUN", "verified": "VERIFIED (template revision)", "stale": "STALE",
+              "not_verified": "NOT VERIFIED"}
+
+
+def export_markdown(template: str, files: list[str], check: dict[str, Any], status: dict[str, dict[str, Any]],
+                    vd: D.VerifiedData, action: str, source_name: str) -> str:
+    """handoff.md of an exported build: final, relative file names (never job paths), the five statuses kept apart,
+    the reporting date with its source, and every assumption and policy applied."""
+    from . import templates as TL
+    spec = TL.load_manifest().get(template, {})
+    twb = next((f for f in files if f.endswith(".twb")), "")
+    rep = vd.reporting or {}
+    lines = [f"# {template} workbook from {source_name}", "",
+             "## Files in this folder", "",
+             f"- `{twb}`: open this in Tableau Desktop.",
+             *[f"- `{f}`: the data the workbook reads (a cleaned copy; your original CSV was not changed)."
+               for f in files if f.endswith(".csv")],
+             "- `handoff.md`: this file.", "",
+             "The workbook reads its CSV by a relative path, so keep the files together; the folder can be moved "
+             "or zipped as a whole.", "",
+             "## Validation status", "", "| Check | Status | Detail |", "|---|---|---|"]
+    for v in status.values():
+        what = f" ({v['what']})" if v.get("what") else ""
+        lines.append(f"| {v['label']}{what} | {STATE_TEXT.get(v['state'], v['state'])} | {v['detail']} |")
+    lines += ["", "A passing structural check does not mean the dashboard was rendered or clicked in Tableau.", "",
+              "## Reporting date", "",
+              f"- {rep.get('date') or 'not found'} ({rep.get('source', 'not found')})"]
+    if action:
+        lines += [f"- Needs action: {action}"]
+    lines += ["", "## Data assumptions and policies applied", ""]
+    lines += [f"- {a}" for a in vd.assumptions] or ["- none beyond the template's stated rules"]
+    if vd.warnings:
+        lines += ["", "## Warnings", ""] + [f"- {w}" for w in vd.warnings]
+    shown = [f"{m.label}: {D.fmt(m)}" for m in vd.metrics.values() if m.provenance != "not-reported"]
+    lines += _rationale_md(spec)
+    lines += ["", "## Verification checklist (Tableau Desktop)", "", "**Numbers**", ""]
+    lines += [f"- [ ] {c}" for c in (spec.get("design") or {}).get("verify", [])]
+    if shown:
+        lines += ["- [ ] KPI cards show: " + "; ".join(shown)]
+    lines += ["", "**Filters and layout**", "",
+              "- [ ] Opens without a prompt to locate the CSV",
+              "- [ ] Clicking a breakdown bar filters the other views; clicking it again restores them",
+              "- [ ] KPI cards stay on the total portfolio when a bar is selected",
+              "- [ ] No clipped labels or overlapping cards; accent only on the marks named under Colour",
+              PUBLISH_CHECK] + _publish_md() + [""]
+    return "\n".join(lines)

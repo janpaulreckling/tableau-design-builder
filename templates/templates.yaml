@@ -98,7 +98,7 @@ templates:
     contract: support_tickets.yaml   # SLA rules: target hours by priority, breach ceiling, censoring of open tickets
     kpis: [tickets, median resolution hours, open backlog, SLA breach rate]
     required: [ticket_id, created_at, resolved_at]
-    optional: [priority, category, agent, sla_hours]
+    optional: [priority, category, agent, sla_hours, sla_met]
     design:
       layout: header, four KPI cards, full-width SLA breach rate by month, then breach rate by category and median resolution time by priority (F-pattern)
       palette: muted slate; burnt orange #D9531E is the only accent and marks SLA problems only (breach rate above the ceiling, median over the SLA target)

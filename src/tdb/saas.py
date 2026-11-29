@@ -31,6 +31,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
+from . import numparse
 from .pnl import label, ratio, shift
 from .sla import parse_ts
 
@@ -44,12 +45,8 @@ SOURCE, CHURN_ROW = "source", "churn"
 
 
 def _num(raw: str | None) -> float:
-    s = (raw or "").strip().replace(",", "").replace("$", "").replace(" ", "")
-    if not s:
-        return 0.0
-    if s.startswith("(") and s.endswith(")"):
-        s = "-" + s[1:-1]
-    return float(s)
+    """Blank is 0; the formats and rejections of src/tdb/numparse.py."""
+    return numparse.amount_or_zero(raw)
 
 
 @dataclass(frozen=True)
@@ -79,6 +76,7 @@ class Book:
     base: str                                # month the NRR cohort is taken from ('' with one month only)
     window: list[str]                        # months after base up to latest
     warnings: list[str] = field(default_factory=list)
+    absent_churn: int = 0                    # churn events inferred from a missing customer-month row
 
     @property
     def latest(self) -> str:
@@ -167,6 +165,7 @@ def classify(rows: Sequence[Mapping[str, str | None]], roles: Mapping[str, str],
     names: dict[str, tuple[str, str]] = {}      # customer -> (month, name) of their latest row
     segs: dict[str, tuple[str, str]] = {}
     undated = no_id = negative = 0
+    present: set[tuple[str, str]] = set()   # (customer, month) pairs that have a row, even with MRR 0
     for r in rows:
         cid = (r.get(id_col) or "").strip()
         if not cid:
@@ -182,6 +181,7 @@ def classify(rows: Sequence[Mapping[str, str | None]], roles: Mapping[str, str],
             negative += 1
             value = 0.0
         mrr[(cid, month)] += value
+        present.add((cid, month))
         for col, store in ((name_col, names), (seg_col, segs)):
             text = (r.get(col) or "").strip() if col else ""
             if text and (cid not in store or month >= store[cid][0]):
@@ -196,6 +196,7 @@ def classify(rows: Sequence[Mapping[str, str | None]], roles: Mapping[str, str],
             m = shift(m, 1)
     customers = sorted({c for c, _ in mrr})
     out: list[CustMonth] = []
+    absent = 0   # churn inferred only from a missing row (no explicit 0 in the export)
     for c in customers:
         name = names.get(c, ("", c))[1]
         seg = segs.get(c, ("", NO_SEGMENT))[1]
@@ -218,6 +219,7 @@ def classify(rows: Sequence[Mapping[str, str | None]], roles: Mapping[str, str],
                 out.append(CustMonth(c, name, seg, m, cur, prev, move, SOURCE))
             elif move == CHURN:
                 out.append(CustMonth(c, name, seg, m, 0.0, prev, CHURN, CHURN_ROW))
+                absent += (c, m) not in present
             ever = ever or cur > 0
             prev = cur
 
@@ -237,7 +239,7 @@ def classify(rows: Sequence[Mapping[str, str | None]], roles: Mapping[str, str],
     if base and len(window) < WINDOW:
         warnings.append(f"The file covers {len(months)} months, so retention is measured over {len(window)} months "
                         f"(from {label(base)}), not 12.")
-    return Book(out, months, base, window, warnings)
+    return Book(out, months, base, window, warnings, absent_churn=absent)
 
 
 def compute_metrics(rows: Sequence[Mapping[str, str | None]], roles: Mapping[str, str],

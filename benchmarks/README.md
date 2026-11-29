@@ -2,6 +2,8 @@
 
 Reference material for designing new templates. Nothing in this folder is read at runtime.
 
+Generation timing and the manual-baseline template: see [PROCEDURE.md](PROCEDURE.md).
+
 ## Reference workbooks (`benchmarks/raw_twb/`, git-ignored)
 
 Third-party workbooks from Tableau Public, Tableau Exchange accelerators or #RWFD stay on your machine only.

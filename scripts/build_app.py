@@ -19,7 +19,18 @@ BUNDLE_ID = "com.tableaudesignbuilder.app"
 ICON = ROOT / "assets" / "icon.icns"  # optional, macOS only
 BUILD_DIR = ROOT / "work" / "app-build"
 LAUNCHER = BUILD_DIR / "launcher.py"
-LAUNCHER_SOURCE = "from tdb.app.window import run\n\nif __name__ == '__main__':\n    run()\n"
+# `--smoke` runs the headless packaging check (tdb.app.smoke, see scripts/smoke_app.py) instead of opening the window.
+LAUNCHER_SOURCE = """import sys
+
+if __name__ == '__main__':
+    if '--smoke' in sys.argv[1:]:
+        from tdb.app.smoke import main
+
+        raise SystemExit(main([a for a in sys.argv[1:] if a != '--smoke']))
+    from tdb.app.window import run
+
+    run()
+"""
 
 # (source, destination inside the bundle). Destinations mirror the repo layout that tdb.paths expects.
 DATA = [
@@ -48,6 +59,8 @@ def pyinstaller_args() -> list[str]:
         str(ROOT / "src"),
         "--hidden-import",
         "tdb.app.api",
+        "--hidden-import",
+        "tdb.app.smoke",
         # CSVs are opened with utf-8-sig (Excel's BOM); codecs are looked up by name at runtime, so PyInstaller's
         # import scan misses them and the bundled app failed with "unknown encoding: utf-8-sig"
         "--collect-submodules",
