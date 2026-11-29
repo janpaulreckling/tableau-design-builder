@@ -12,8 +12,5 @@
   "detail": [
    "No control total was provided, so the open pipeline was not reconciled to an outside number."
   ]
- },
- "warnings": [
-  "1 opportunity ID(s) appear more than once; the last row of each is used."
- ]
+ }
 }

@@ -2,10 +2,15 @@
 
 A local tool that turns a CSV export plus a plain-language dashboard brief into a **ready-to-open
 Tableau workbook**. It matches the data to a curated, executive-grade layout from its template library,
-points the workbook at the data, reconciles every KPI to the source's control totals, and validates the
-`.twb` before handing it over. Three alternative layouts are previewed as HTML, so the structural
-decision (which question leads, which view dominates, how drill-down works) is made before anyone
-touches the workbook.
+points the workbook at the data, reconciles one headline figure per template to a control total the analyst
+enters, and validates the `.twb` structure before handing it over. For the cash-close template
+(`finance_close`) three alternative layouts are previewed as HTML, so the structural decision is made before
+anyone touches the workbook; the other seven templates have one layout each.
+
+**What is verified, and how far:** [`docs/CAPABILITIES.md`](docs/CAPABILITIES.md) is the single, generated
+source for each template's reconciliation figure and its Tableau Desktop status (rendering and filter
+interaction, per template revision). The screenshots below show the revision that was checked on the date in
+the caption; a later template edit marks that check as stale there.
 
 Demo: the November close of the sibling project `~/vibecode/cash-reconciliation-engine`
 (58 payments, $210,423.98).
@@ -13,7 +18,7 @@ Demo: the November close of the sibling project `~/vibecode/cash-reconciliation-
 ![ops_sla template opened in Tableau Desktop](docs/screenshots/ops_sla.png)
 
 *`ops_sla` as generated from a 750-ticket sample, opened unchanged in Tableau Desktop 2026.2 (Presentation Mode,
-2026-11-26). The KPI cards show the same figures the app reconciles: 750 tickets, 6.9 h, 58 open, 13.2%.
+2026-11-26). The KPI cards show the same figures the app computes from the file: 750 tickets, 6.9 h, 58 open, 13.2%.
 The filter actions still need a manual click-through.*
 
 ![ar_aging template opened in Tableau Desktop](docs/screenshots/ar_aging.png)
@@ -35,25 +40,29 @@ Desktop 2026.2 on 2026-11-29: $8.24M open pipeline (5.9x the last 90 days' booki
 (▼ -641 bps vs prior 90 days), $1.39M bookings (▼ -52.8%), the same figures as the app. Past due ($1.28M in 15 deals) and
 the one slipped top-10 deal carry the accent. The filter actions still need a manual click-through.*
 
-**How it was built and validated (AI-assisted, CIS 9655 principles):** [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md)
+**How it was built and validated (AI-assisted, CIS 9655 principles):** [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md) · **Case study and demo script:** [`docs/CASE_STUDY.md`](docs/CASE_STUDY.md)
 
 **See input vs. output without installing anything:** [`examples/`](examples/README.md) holds the brief,
 the CSVs, the HTML previews and the generated `.twb` from one real run.
 
-## Time saved
+## Speed (measured) and what it does not cover
 
-Benchmark: the cash-close dashboard in [`examples/cash_close_review`](examples/README.md)
-(`finance_close` template: four KPI cards, match rate by tier, exception queue, unmatched-cash aging,
-cross-filtering between the charts, and a pop-up list of open items).
+Machine time from `scripts/benchmark.py` (median of 5 runs after a warm-up, Apple M5; full table and procedure in
+[`benchmarks/results/2026-11-29-generation.md`](benchmarks/results/2026-11-29-generation.md) and
+[`benchmarks/PROCEDURE.md`](benchmarks/PROCEDURE.md)):
 
-| | By hand in Tableau | With this tool |
-|---|---|---|
-| Build the dashboard | **~3 hours** (practitioner estimate) | **< 1 second** (measured: 0.08 s wall-clock, 3 runs) |
-| What that time covers | Choose a layout, place and style every card, wire the filter actions, point the workbook at the data, tie the totals back to the close report | All of it: template matched to the data, workbook pointed at the CSV and validated, metrics reconciled to the cent, 3 alternative layouts previewed |
-| Still manual | — | Open the workbook in Tableau and check it (`tdb inspect-tableau`, then `tdb mark-verified`) |
+| Task | Rows | CLI auto job, end to end | App: inspect + build |
+|---|---|---|---|
+| `finance_variance` | 336 | 0.09 s | about 0.6 s |
+| `sales_pipeline` | 859 | 0.13 s | about 0.8 s |
+| `saas_retention` | 10,806 | 0.34 s | about 1.4 s |
 
-The tool removes the setup work, not the review: rendering is marked UNVERIFIED until a person has
-opened the workbook.
+This is generation time only. It excludes the analyst's mapping and confirmation in the app, opening and
+checking the workbook in Tableau Desktop, and the one-off work of designing each template. No timed manual
+baseline has been measured, so this README makes no "hours saved" claim; an earlier "~3 hours vs 0.08 s"
+comparison rested on an unmeasured estimate and was removed. What the tool removes is the repeat setup work
+(layout, data connection, calculated fields, filter actions, a reconciliation figure); the review in Tableau
+stays manual and every build says so.
 
 ## UI/UX design principles
 
@@ -102,7 +111,7 @@ flowchart LR
 
     subgraph QA["4 · QA Check"]
         direction TB
-        Q1["KPIs reconcile to<br/>control totals, to the cent"]
+        Q1["Headline figure reconciles<br/>to a control total, to the cent"]
         Q2["Every chart total ties<br/>across all previews"]
         Q3["Workbook validation<br/>XML, datatypes, fields, formulas, zones"]
         Q1 --> Q2 --> Q3
@@ -152,26 +161,32 @@ In auto mode, or after you choose a design, it also holds `tableau/handoff.md|js
 Business analysts can use the tool without the terminal or YAML. The desktop app wraps the same pipeline in a native window with three screens:
 
 1. **Data.** Drop a CSV, or click to choose one.
-2. **Confirm.** Shows the matched template and why it fits. Column roles that matched exactly are taken as they are. Roles matched only by a synonym, or missing, are shown for you to confirm. Enter audience, decision, an optional control total and an output folder.
-3. **Result.** Shows the validation summary, the reconciliation status and the KPIs. **Open in Tableau** and **Show in Finder** act on the output folder.
+2. **Confirm.** Shows the matched template and why it fits. Column roles that matched exactly are taken as they are. Roles matched only by a synonym, or missing, are shown for you to confirm. Enter audience, decision, an optional control total and an output folder. **Before you build** then lists the material assumptions (for example stage-default win probabilities, how duplicate IDs were resolved, where the as-of date came from) and the reporting date, which you can override. Ambiguous inputs must be answered before the build: a probability column holding only values between 0 and 1 (fractions or percent?), opportunity IDs that repeat with different values (keep the last row or exclude them; CSV order is never treated as recency), and whether a SaaS export is a complete monthly snapshot.
+3. **Result.** Shows five separate statuses (import, reconciliation, workbook structure, Tableau rendering, Tableau filter interaction), the as-of date, an action summary computed from the data (for example "15 past-due deals · $1.28M"), the assumptions and the KPIs. **Open in Tableau** and **Show in Finder** act on the output folder.
 
 ```bash
 uv sync --group app
 uv run tdb app                          # run from source
-uv run python scripts/build_app.py      # -> dist/Tableau Design Builder.app (unsigned, ~25 MB)
+uv run python scripts/build_app.py      # -> dist/Tableau Design Builder.app (ad-hoc signed, not notarized)
+.venv/bin/python scripts/smoke_app.py   # build the .app and run its headless --smoke check (docs/PACKAGING.md)
 ```
 
-The output folder receives three files:
+Each build goes into a **new folder** inside the chosen output folder, named `<template> - <CSV name> YYYY-MM-DD HHMMSS`
+(`(2)` is appended on a collision). The files are written to a staging folder first, the workbook is validated
+there, and only then is the folder renamed into place; an existing folder or file is never overwritten. It holds
+three files:
 
 - the workbook;
 - a copy of the CSV with its columns renamed to the template's names (your original file is never modified);
 - `handoff.md`.
 
-The workbook's data connection points at that folder, so Tableau opens it without asking for the CSV.
+The workbook's data connection is relative (`directory='.'`), so the folder is meant to be movable or zippable
+without Tableau asking for the CSV. The validator checks that no absolute path is left; that Tableau Desktop
+resolves the relative path after a move is on the acceptance checklist and not yet confirmed there.
 
 The app tries every template's contract against the file and uses the one that fits: a sales file (order date, revenue, product; common headers such as `Date`, `Sales`, `SKU` are recognised, and `$1,200.50`, `(20.00)` and `3/14/2026` are read) gets `sales_growth`, a budget-vs-actual file (period, department, actual, budget; `Month`, `Dept`, `Actuals`, `Plan` work) gets `finance_variance`, a support-ticket export (ticket id, created, resolved; `Case ID`, `Opened`, `Closed` work) gets `ops_sla`, an open-invoice export (invoice id, customer, invoice and due date, open amount; `Invoice No`, `Balance`, `Due Date`, `Status` work) gets `ar_aging`, a monthly P&L export (period, segment, line, category, amount; `Fiscal Period`, `Entity`, `Account`, `Account Type`, `Version`, `Amount` work) gets `pnl_margin`, an MRR export from a billing system (customer, month, MRR; `Account ID`, `Company`, `Plan`, `Billing Month`, `Monthly Recurring Revenue` work) gets `saas_retention`, a CRM opportunity export (opportunity id, stage, amount, close date; `Opportunity ID`, `Opportunity Owner`, `Probability (%)`, `Close Date` work) gets `sales_pipeline`, a cash file gets `finance_close`. When an export carries empty extra columns, a template whose required columns hold no value ranks after one whose columns carry data. For sales the control total is checked against the revenue total, for budget files against the actual total. Every `handoff.md` ends with a **Design rationale** (why this template, chart types, colour) and a **Verification checklist** (how to check the numbers, filter actions and layout in Tableau Desktop).
 
-Reconciliation is reported as **verified** only when you enter a control total and the recomputed amounts tie to it. Without a control total it says **not reconciled**; when they do not tie it says **failed**.
+Reconciliation is reported as **verified** only when the template's headline figure (see `docs/CAPABILITIES.md`) ties to a control total: the one you enter, or for `finance_close` the close report's summary table. Without one, the status list says **not run** (the reconciliation card: "not reconciled"); when they do not tie it says **failed**. Only that one figure is reconciled; the other KPIs are recomputed from the same rows but not checked against an outside number.
 
 The packaged app stores its jobs in `~/Library/Application Support/Tableau Design Builder/`. Code signing and a Windows build are out of scope for now; macOS Gatekeeper warns on first launch.
 
@@ -191,16 +206,18 @@ The packaged app stores its jobs in `~/Library/Application Support/Tableau Desig
 
 ## Template library (`templates/`)
 
+Reconciliation figure and Tableau Desktop status per template: [`docs/CAPABILITIES.md`](docs/CAPABILITIES.md).
+
 | Template | Use case | Built from |
 |---|---|---|
 | `finance_close.twb` | Month-end cash reconciliation close | `recipes/close_v9.py`: the close_v9 card layout, recoloured to one accent and with dataset-specific text made generic. The recipe reads its base workbook from the sibling repo at a pinned commit; the committed `.twb` works without it. |
 | `sales_growth.twb` | Sales and e-commerce growth: revenue, gross margin, month-over-month growth, top products | `recipes/sales_growth.py`, written from scratch (`.venv/bin/python recipes/sales_growth.py`). 1280x860: header, four KPI cards, monthly revenue, top-10 products and revenue by category as horizontal bars. One accent (`#D9531E`) marks the latest month and the top 3 products; there is no categorical palette. Clicking a bar filters the monthly trend. Each KPI card carries a 12-month sparkline. Sample: `examples/sales_growth` (`scripts/make_sales_sample.py`, deterministic). |
 | `finance_variance.twb` | Budget vs actual variance by department and account | `recipes/finance_variance.py`, written from scratch (`.venv/bin/python recipes/finance_variance.py`). 1280x860: header, four KPI cards (actual, budget, variance $, variance %), monthly actual columns labelled with their variance to budget, variance by department and top-10 accounts as horizontal bars. One accent (`#D9531E`) marks UNFAVORABLE variance only (expense over budget, revenue under budget; the `higher_is_better` list in `datasets/budget_actuals.yaml` drives the sign logic); favorable bars are grey. Clicking a department filters the monthly chart and the accounts. Each KPI card carries a sparkline over all months. Sample: `examples/finance_variance` (`scripts/make_variance_sample.py`, deterministic). |
-| `ar_aging.twb` | Accounts receivable aging: open AR, overdue share, money over 60 days past due, DSO, who to call | `recipes/ar_aging.py`, written from scratch (`.venv/bin/python recipes/ar_aging.py`). 1280x860: header, four KPI cards, open AR by days past due (Current, 1-30, 31-60, 61-90, 90+), the top 10 overdue customers and the money coming due by days to due date. Paid rows, credit notes, the as-of date, buckets, customer ranks and the DSO switch are computed in Python (`src/tdb/receivables.py`) and written into the job's CSV copy. One accent (`#D9531E`) marks the 61+ buckets and the top 3 overdue customers. Clicking a bucket filters the customers; clicking a customer filters the buckets and the coming-due view. Sample: `examples/ar_aging` (`scripts/make_ar_aging_sample.py`, deterministic). Static render checked in Tableau Desktop 2026.2 on 2026-11-26; filter actions not yet clicked through. |
-| `pnl_margin.twb` | P&L margin structure: revenue, gross and operating margin vs prior year, by month and segment | `recipes/pnl_margin.py`, written from scratch (`.venv/bin/python recipes/pnl_margin.py`). 1280x860: header, four KPI cards with the change vs PY (growth, bps, dollars), monthly revenue labelled with gross margin, gross margin by segment and costs as a share of revenue. Category mapping, sign detection, scenarios, the Current/Prior windows and segment ranks are computed in Python (`src/tdb/pnl.py`) and written into the job's CSV copy; the colour flags compare two aggregate margins, so they follow the filter actions. One accent (`#D9531E`) marks what got worse than PY: months and segments with a lower gross margin, operating cost lines with a higher share of revenue. Clicking a month filters the segments and cost shares (prior rows carry their Current month); clicking a segment filters the months and cost shares. Each KPI card carries a sparkline of the 12 current months. Sample: `examples/pnl_margin` (`scripts/make_pnl_sample.py`, deterministic). Static render checked in Tableau Desktop 2026.2 on 2026-11-26; filter actions not yet clicked through. |
-| `saas_retention.twb` | Subscription retention: MRR growth, net revenue retention, logo churn, customers with the largest MRR loss | `recipes/saas_retention.py`, written from scratch (`.venv/bin/python recipes/saas_retention.py`). 1280x860: header, four KPI cards (ending MRR and net new MRR vs last month, NRR with GRR, logo churn), MRR by month labelled with net new MRR, NRR by segment and the ten customers with the largest net MRR loss. The customer-month grain, movements (new, reactivation, expansion, contraction, churn), the 12-month NRR cohort and the loss ranks are computed in Python (`src/tdb/saas.py`); the job's CSV copy is a customer-month table with one zero-MRR row per churn month. One accent (`#D9531E`) marks what needs a retention play: months with a net MRR loss, segments below 100% NRR, customers who left. Clicking a segment filters the months and customers; clicking a customer filters the months. Ending MRR and net new MRR carry a 12-month sparkline. Sample: `examples/saas_retention` (`scripts/make_saas_sample.py`, deterministic). Not yet opened in Tableau Desktop. |
-| `sales_pipeline.twb` | Sales pipeline: open and weighted pipeline, win rate, bookings, slipped deals | `recipes/sales_pipeline.py`, written from scratch (`.venv/bin/python recipes/sales_pipeline.py`). 1280x860: header, four KPI cards (open pipeline with its coverage of the last 90 days' bookings, weighted pipeline, win rate and bookings of the last 90 days vs the 90 days before), open pipeline by expected close month with Past due first, open pipeline by stage along the funnel and the ten largest open deals. Status from the stage, win probability (the CRM's, else the stage default), past due, close-month buckets, the 90-day windows and the deal ranks are computed in Python (`src/tdb/pipeline.py`). One accent (`#D9531E`) marks deals whose expected close date has passed while they are still open. Clicking a close month filters the stages and deals; clicking a stage filters the months and deals; clicking a deal filters the months. Win rate and bookings carry a sparkline of the 12 full months before the as-of month. Sample: `examples/sales_pipeline` (`scripts/make_pipeline_sample.py`, deterministic). Opened in Tableau Desktop 2026.2 (render checked 2026-11-29); filter actions not yet clicked through. |
-| `ops_sla.twb` | Support SLA: ticket volume, median resolution time, open backlog, SLA breach rate | `recipes/ops_sla.py`, written from scratch (`.venv/bin/python recipes/ops_sla.py`). 1280x860: header, four KPI cards, SLA breach rate by month with a 10% ceiling line, breach rate by category, median resolution hours by priority with the SLA target as a line. Per-ticket target, status (Met / Breached / Open) and flags are computed in Python (`src/tdb/sla.py`) and written into the job's CSV copy. One accent (`#D9531E`) marks months and categories above the ceiling and priorities over target. Clicking a category or priority filters the other views. Each KPI card carries a sparkline by ticket creation month. Sample: `examples/ops_sla` (`scripts/make_sla_sample.py`, deterministic). Static render checked in Tableau Desktop 2026.2 on 2026-11-26 (screenshot above); filter actions not yet clicked through. |
+| `ar_aging.twb` | Accounts receivable aging: open AR, overdue share, money over 60 days past due, DSO, who to call | `recipes/ar_aging.py`, written from scratch (`.venv/bin/python recipes/ar_aging.py`). 1280x860: header, four KPI cards, open AR by days past due (Current, 1-30, 31-60, 61-90, 90+), the top 10 overdue customers and the money coming due by days to due date. Paid rows, credit notes, the as-of date, buckets, customer ranks and the DSO switch are computed in Python (`src/tdb/receivables.py`) and written into the job's CSV copy. One accent (`#D9531E`) marks the 61+ buckets and the top 3 overdue customers. Clicking a bucket filters the customers; clicking a customer filters the buckets and the coming-due view. Sample: `examples/ar_aging` (`scripts/make_ar_aging_sample.py`, deterministic). Desktop status: [CAPABILITIES](docs/CAPABILITIES.md). |
+| `pnl_margin.twb` | P&L margin structure: revenue, gross and operating margin vs prior year, by month and segment | `recipes/pnl_margin.py`, written from scratch (`.venv/bin/python recipes/pnl_margin.py`). 1280x860: header, four KPI cards with the change vs PY (growth, bps, dollars), monthly revenue labelled with gross margin, gross margin by segment and costs as a share of revenue. Category mapping, sign detection, scenarios, the Current/Prior windows and segment ranks are computed in Python (`src/tdb/pnl.py`) and written into the job's CSV copy; the colour flags compare two aggregate margins, so they follow the filter actions. One accent (`#D9531E`) marks what got worse than PY: months and segments with a lower gross margin, operating cost lines with a higher share of revenue. Clicking a month filters the segments and cost shares (prior rows carry their Current month); clicking a segment filters the months and cost shares. Each KPI card carries a sparkline of the 12 current months. Sample: `examples/pnl_margin` (`scripts/make_pnl_sample.py`, deterministic). Desktop status: [CAPABILITIES](docs/CAPABILITIES.md). |
+| `saas_retention.twb` | Subscription retention: MRR growth, net revenue retention, logo churn, customers with the largest MRR loss | `recipes/saas_retention.py`, written from scratch (`.venv/bin/python recipes/saas_retention.py`). 1280x860: header, four KPI cards (ending MRR and net new MRR vs last month, NRR with GRR, logo churn), MRR by month labelled with net new MRR, NRR by segment and the ten customers with the largest net MRR loss. The customer-month grain, movements (new, reactivation, expansion, contraction, churn), the 12-month NRR cohort and the loss ranks are computed in Python (`src/tdb/saas.py`); the job's CSV copy is a customer-month table with one zero-MRR row per churn month. One accent (`#D9531E`) marks what needs a retention play: months with a net MRR loss, segments below 100% NRR, customers who left. Clicking a segment filters the months and customers; clicking a customer filters the months. Ending MRR and net new MRR carry a 12-month sparkline. Sample: `examples/saas_retention` (`scripts/make_saas_sample.py`, deterministic). Desktop status: [CAPABILITIES](docs/CAPABILITIES.md). |
+| `sales_pipeline.twb` | Sales pipeline: open and weighted pipeline, win rate, bookings, slipped deals | `recipes/sales_pipeline.py`, written from scratch (`.venv/bin/python recipes/sales_pipeline.py`). 1280x860: header, four KPI cards (open pipeline with its coverage of the last 90 days' bookings, weighted pipeline, win rate and bookings of the last 90 days vs the 90 days before), open pipeline by expected close month with Past due first, open pipeline by stage along the funnel and the ten largest open deals. Status from the stage, win probability (the CRM's, else the stage default), past due, close-month buckets, the 90-day windows and the deal ranks are computed in Python (`src/tdb/pipeline.py`). One accent (`#D9531E`) marks deals whose expected close date has passed while they are still open. Clicking a close month filters the stages and deals; clicking a stage filters the months and deals; clicking a deal filters the months. Win rate and bookings carry a sparkline of the 12 full months before the as-of month. Sample: `examples/sales_pipeline` (`scripts/make_pipeline_sample.py`, deterministic). Desktop status: [CAPABILITIES](docs/CAPABILITIES.md). |
+| `ops_sla.twb` | Support SLA: ticket volume, median resolution time, open backlog, SLA breach rate | `recipes/ops_sla.py`, written from scratch (`.venv/bin/python recipes/ops_sla.py`). 1280x860: header, four KPI cards, SLA breach rate by month with a 10% ceiling line, breach rate by category, median resolution hours by priority with the SLA target as a line. Per-ticket target, status (Met / Breached / Open) and flags are computed in Python (`src/tdb/sla.py`) and written into the job's CSV copy. One accent (`#D9531E`) marks months and categories above the ceiling and priorities over target. Clicking a category or priority filters the other views. Each KPI card carries a sparkline by ticket creation month. Sample: `examples/ops_sla` (`scripts/make_sla_sample.py`, deterministic). Desktop status: [CAPABILITIES](docs/CAPABILITIES.md). |
 
 Each manifest entry also names its dataset contract (`contract:` in `templates/templates.yaml`, a file in
 `datasets/`), so the app and the pipeline read the data through the roles, labels and metrics of the template
@@ -279,11 +296,15 @@ Checked on window screenshots of the opened copy:
 
 ## Verification
 
-Run `uv run python scripts/verify_mvp.py`. It clears the cache, runs the real CLI as
+Current coverage and Desktop state: [`docs/CAPABILITIES.md`](docs/CAPABILITIES.md); manual Desktop checklist
+with expected values per template: [`docs/ACCEPTANCE.md`](docs/ACCEPTANCE.md); packaged-app smoke test:
+[`docs/PACKAGING.md`](docs/PACKAGING.md).
+
+Run `.venv/bin/python scripts/verify_mvp.py`. It clears the cache, runs the real CLI as
 background jobs, and checks focus with read-only probes (`lsappinfo front`, `cmux identify`,
 `pgrep`). The report goes to `work/verification/`.
 
-`uv run pytest` covers:
+`.venv/bin/python -m pytest -q` covers, among others:
 - distinctness and recolour rejection
 - cross-preview reconciliation and summary-mismatch detection
 - the recommendation for each audience, and flagged requests

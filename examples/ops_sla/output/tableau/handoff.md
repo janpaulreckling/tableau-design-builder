@@ -9,7 +9,7 @@
 ## Why this template
 
 - all 3 required columns present (ticket_id, created_at, resolved_at)
-- 4/4 optional columns present
+- 4/5 optional columns present
 
 ## Headless validation
 

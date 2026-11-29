@@ -30,3 +30,12 @@ def test_repository_records_are_honest_about_stale_and_unchecked_templates() -> 
               ("finance_close", "sales_growth", "finance_variance", "ops_sla", "ar_aging", "pnl_margin",
                "saas_retention", "sales_pipeline")}
     assert all(s in ("verified", "stale", "not_verified") for s in states.values())
+
+
+def test_capabilities_page_is_current() -> None:
+    """docs/CAPABILITIES.md is generated from templates.yaml, the contracts and verification.yaml (one source)."""
+    import subprocess
+    import sys
+    r = subprocess.run([sys.executable, str(paths.ROOT / "scripts" / "capabilities.py"), "--check"],
+                       capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr

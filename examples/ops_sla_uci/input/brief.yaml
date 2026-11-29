@@ -1,0 +1,11 @@
+title: IT incident SLA review (UCI incident log)
+audience: Head of support and team leads reviewing resolution times and SLA breaches
+primary_decision: Where are we breaching SLA, and which categories and priorities drive it?
+context: >
+  Reviewed weekly. The support lead wants ticket volume, resolution time, the open backlog and the
+  share of tickets that missed their SLA target, by month, category and priority.
+wants:
+  - SLA breach rate by month
+  - SLA breach rate by category
+  - resolution time by priority against target
+display: {width: 1280, height: 860, medium: desktop}

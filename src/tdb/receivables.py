@@ -111,15 +111,16 @@ def as_of_date(rows: Sequence[Mapping[str, str | None]], roles: Mapping[str, str
 
 def as_of_with_source(rows: Sequence[Mapping[str, str | None]], roles: Mapping[str, str],
                       cfg: Mapping[str, Any]) -> tuple[date | None, str]:
+    """A date set explicitly (the app's override, or the contract) wins over an as-of column."""
     col = roles.get("as_of")
-    stamps = [d for d in (_day(r.get(col)) for r in rows) if d] if col else []
-    if stamps:
-        return max(stamps), f"the latest value in column '{col}'"
     if cfg.get("as_of"):
         d = _day(str(cfg["as_of"]))
         if d is None:
             raise ValueError(f"The as-of date '{cfg['as_of']}' is not a date such as 2026-03-31.")
         return d, "set explicitly"
+    stamps = [d for d in (_day(r.get(col)) for r in rows) if d] if col else []
+    if stamps:
+        return max(stamps), f"the latest value in column '{col}'"
     dates = [d for d in (_day(r.get(roles["date"])) for r in rows) if d]
     return (max(dates), "inferred: the latest invoice date in the file") if dates else (None, "not found")
 

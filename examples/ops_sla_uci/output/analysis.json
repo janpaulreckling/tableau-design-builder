@@ -1,0 +1,239 @@
+{
+ "title": "IT incident SLA review (UCI incident log)",
+ "audience": "Head of support and team leads reviewing resolution times and SLA breaches",
+ "primary_decision": "Where are we breaching SLA, and which categories and priorities drive it?",
+ "profile": "operator",
+ "profile_scores": {
+  "operator": 0,
+  "executive": 0,
+  "diagnostic": 0
+ },
+ "profile_cues": {
+  "operator": [],
+  "executive": [],
+  "diagnostic": []
+ },
+ "display": {
+  "width": 1280,
+  "height": 860,
+  "medium": "desktop"
+ },
+ "wants": [
+  {
+   "text": "SLA breach rate by month",
+   "supported": true,
+   "reason": "fields present: n/a"
+  },
+  {
+   "text": "SLA breach rate by category",
+   "supported": true,
+   "reason": "fields present: n/a"
+  },
+  {
+   "text": "resolution time by priority against target",
+   "supported": false,
+   "reason": "no field for severity in the data"
+  }
+ ],
+ "metric_definitions": [
+  {
+   "key": "tickets",
+   "label": "Tickets",
+   "unit": "count",
+   "provenance": "derived",
+   "note": ""
+  },
+  {
+   "key": "median_hours",
+   "label": "Median resolution",
+   "unit": "hours",
+   "provenance": "derived",
+   "note": ""
+  },
+  {
+   "key": "open_backlog",
+   "label": "Open backlog",
+   "unit": "count",
+   "provenance": "derived",
+   "note": ""
+  },
+  {
+   "key": "sla_breach_pct",
+   "label": "SLA breach rate",
+   "unit": "pct",
+   "provenance": "derived",
+   "note": ""
+  }
+ ],
+ "dimensions": {
+  "category": 33,
+  "priority": 4,
+  "agent": 57
+ },
+ "missing_fields": [
+  "invoice_id",
+  "owner",
+  "payout_id",
+  "due_date"
+ ],
+ "data_issues": [],
+ "raw": {
+  "title": "IT incident SLA review (UCI incident log)",
+  "audience": "Head of support and team leads reviewing resolution times and SLA breaches",
+  "primary_decision": "Where are we breaching SLA, and which categories and priorities drive it?",
+  "context": "Reviewed weekly. The support lead wants ticket volume, resolution time, the open backlog and the share of tickets that missed their SLA target, by month, category and priority.\n",
+  "wants": [
+   "SLA breach rate by month",
+   "SLA breach rate by category",
+   "resolution time by priority against target"
+  ],
+  "display": {
+   "width": 1280,
+   "height": 860,
+   "medium": "desktop"
+  }
+ },
+ "data_source": "examples/ops_sla_uci/input",
+ "is_fixture": false,
+ "dataset_fingerprint": "8881cec1909b365a",
+ "template": {
+  "name": "ops_sla",
+  "path": "templates/ops_sla.twb",
+  "dashboard": "SLA dashboard",
+  "data_file": "support_tickets.csv",
+  "use_case": "Support SLA (ticket volume, resolution time, open backlog, SLA breaches)",
+  "chosen_by": "auto",
+  "matched_required": [
+   "ticket_id",
+   "created_at",
+   "resolved_at"
+  ],
+  "matched_optional": [
+   "priority",
+   "category",
+   "agent"
+  ],
+  "reasons": [
+   "all 3 required columns present (ticket_id, created_at, resolved_at)",
+   "3/5 optional columns present"
+  ],
+  "warnings": [],
+  "ranking": [
+   {
+    "name": "ops_sla",
+    "missing_required": [],
+    "matched_required": [
+     "ticket_id",
+     "created_at",
+     "resolved_at"
+    ],
+    "empty_required": [],
+    "matched_optional": [
+     "priority",
+     "category",
+     "agent"
+    ],
+    "optional_total": 5
+   },
+   {
+    "name": "sales_growth",
+    "missing_required": [
+     "order_date",
+     "revenue_usd",
+     "product"
+    ],
+    "matched_required": [],
+    "empty_required": [],
+    "matched_optional": [
+     "category"
+    ],
+    "optional_total": 5
+   },
+   {
+    "name": "saas_retention",
+    "missing_required": [
+     "customer_id",
+     "month",
+     "mrr"
+    ],
+    "matched_required": [],
+    "empty_required": [],
+    "matched_optional": [],
+    "optional_total": 2
+   },
+   {
+    "name": "finance_variance",
+    "missing_required": [
+     "period",
+     "department",
+     "actual_usd",
+     "budget_usd"
+    ],
+    "matched_required": [],
+    "empty_required": [],
+    "matched_optional": [],
+    "optional_total": 3
+   },
+   {
+    "name": "pnl_margin",
+    "missing_required": [
+     "period",
+     "segment",
+     "line_item",
+     "amount_usd"
+    ],
+    "matched_required": [
+     "category"
+    ],
+    "empty_required": [],
+    "matched_optional": [],
+    "optional_total": 1
+   },
+   {
+    "name": "sales_pipeline",
+    "missing_required": [
+     "opportunity_id",
+     "stage",
+     "amount",
+     "close_date"
+    ],
+    "matched_required": [],
+    "empty_required": [],
+    "matched_optional": [],
+    "optional_total": 7
+   },
+   {
+    "name": "ar_aging",
+    "missing_required": [
+     "invoice_id",
+     "customer",
+     "invoice_date",
+     "due_date",
+     "open_amount"
+    ],
+    "matched_required": [],
+    "empty_required": [],
+    "matched_optional": [],
+    "optional_total": 6
+   },
+   {
+    "name": "finance_close",
+    "missing_required": [
+     "source_id",
+     "amount_usd",
+     "customer",
+     "status",
+     "match_tier",
+     "exception_reason",
+     "age_days",
+     "aging_bucket"
+    ],
+    "matched_required": [],
+    "empty_required": [],
+    "matched_optional": [],
+    "optional_total": 5
+   }
+  ]
+ },
+ "workbook_data": "work/jobs/20261129-153033-b03d/workbook_data"
+}

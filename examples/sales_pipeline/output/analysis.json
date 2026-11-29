@@ -122,7 +122,7 @@
   ],
   "reasons": [
    "all 4 required columns present (opportunity_id, stage, amount, close_date)",
-   "6/6 optional columns present"
+   "6/7 optional columns present"
   ],
   "warnings": [],
   "ranking": [
@@ -144,7 +144,7 @@
      "probability",
      "created_date"
     ],
-    "optional_total": 6
+    "optional_total": 7
    },
    {
     "name": "saas_retention",
@@ -170,7 +170,7 @@
     "matched_required": [],
     "empty_required": [],
     "matched_optional": [],
-    "optional_total": 4
+    "optional_total": 5
    },
    {
     "name": "sales_growth",
@@ -245,5 +245,5 @@
    }
   ]
  },
- "workbook_data": "work/jobs/20261129-093516-1242/workbook_data"
+ "workbook_data": "work/jobs/20261129-153034-49d7/workbook_data"
 }

@@ -11,7 +11,7 @@
   "warnings": []
  },
  "template_sha256": "c615a968328cd928",
- "working_copy": "work/jobs/20261129-093515-6e6d/tableau/finance_close.twb",
+ "working_copy": "work/jobs/20261129-153032-bc78/tableau/finance_close.twb",
  "data_dir": "examples/cash_close_review/input",
  "validation": {
   "ok": true,
@@ -42,5 +42,5 @@
  "design_previews": "compare.html (designs A/B/C); `tdb choose <job> A|B|C` rebuilds one inside this template",
  "dropped_interactions": [],
  "tableau_rendering": "UNVERIFIED",
- "created_at": 1795962915.1710432
+ "created_at": 1795984232.7742562
 }

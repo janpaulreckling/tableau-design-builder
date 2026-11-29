@@ -145,7 +145,9 @@ KIND_SYNONYMS: dict[str, dict[str, list[str]]] = {
                         "probability_percent"],
         "close_date": ["expected_close_date", "close", "closed_date", "closedate", "target_close_date", "date",
                        "expected_close"],
-        "created_date": ["created", "created_at", "create_date", "createddate", "opened_date", "open_date"]},
+        "created_date": ["created", "created_at", "create_date", "createddate", "opened_date", "open_date"],
+        "last_modified": ["last_modified_date", "lastmodifieddate", "modified", "modified_at", "updated",
+                          "updated_at", "last_updated", "last_activity", "systemmodstamp"]},
 }
 
 
@@ -258,12 +260,17 @@ def _check_types(csv_path: Path, mapping: dict[str, str], contract: dict[str, An
                                      f"contains '{raw}'. Choose a different column or fix the file.")
 
 
-def _probability_column(csv_path: Path, user_col: str, chosen: str | None) -> numparse.ProbabilityUnit:
-    """The probability column's unit, decided once for the column (raises _UserError for bad values)."""
+def _probability_column(csv_path: Path, user_roles: dict[str, str],
+                        cfg: dict[str, Any]) -> numparse.ProbabilityUnit | None:
+    """The probability unit exactly as the pipeline will decide it (open deals after duplicate resolution), so the
+    app and the CLI agree. None while duplicate IDs still need a policy: that question is asked first, and the
+    next assess decides the unit. Raises _UserError for bad values."""
     with csv_path.open(newline="", encoding="utf-8-sig") as f:
-        values = [(n, row.get(user_col)) for n, row in enumerate(csv.DictReader(f), start=2)]
+        rows = list(csv.DictReader(f))
     try:
-        return numparse.resolve_probability_unit(values, chosen, user_col)
+        return pipeline.probability_unit(rows, user_roles, cfg)
+    except pipeline.DuplicateIdError:
+        return None
     except numparse.InputValueError as exc:
         raise _UserError(str(exc)) from exc
 
@@ -598,19 +605,20 @@ class Api:
         # The shipped contract describes the SAMPLE; its data conventions never carry over to an analyst's file.
         cfg = {k: v for k, v in contract.items() if k not in USER_CHOICES}
         choices: list[dict[str, Any]] = []
-        prob_col = mapping.get(contract["roles"].get("probability", "\0"))
-        if prob_col:
-            unit_choice = str(form.get("probability_unit") or "").strip().lower() or None
-            unit = _probability_column(csv_path, prob_col, unit_choice)
-            if unit.ambiguous:
-                choices.append({"key": "probability_unit", "label": f"How should '{prob_col}' be read?",
-                                "detail": "Every value is between 0 and 1 and has no % sign.",
-                                "options": [{"value": "fraction", "label": "Fractions: 0.25 means 25%"},
-                                            {"value": "percent", "label": "Percentage points: 0.25 means 0.25%"}]})
-            elif unit.unit:
-                cfg["probability_unit"] = unit.unit
         if form.get("duplicate_policy"):
             cfg["duplicate_policy"] = str(form["duplicate_policy"])
+        prob_col = mapping.get(contract["roles"].get("probability", "\0"))
+        if prob_col and contract.get("kind") == "pipeline":
+            unit_choice = str(form.get("probability_unit") or "").strip().lower() or None
+            if unit_choice:  # only an answer from the analyst is "set explicitly"; otherwise the pipeline decides
+                cfg["probability_unit"] = unit_choice
+            user_roles = {r: mapping[c] for r, c in contract["roles"].items() if c in mapping}
+            unit = _probability_column(csv_path, user_roles, cfg)
+            if unit is not None and unit.ambiguous:
+                choices.append({"key": "probability_unit", "label": f"How should '{prob_col}' be read?",
+                                "detail": f"Open deals only: {unit.source}.",
+                                "options": [{"value": "fraction", "label": "Fractions: 0.25 means 25%"},
+                                            {"value": "percent", "label": "Percentage points: 0.25 means 0.25%"}]})
         if form.get("snapshot_complete") is not None and form.get("snapshot_complete") != "":
             cfg["snapshot_complete"] = form["snapshot_complete"] in (True, "true", "yes", "1")
         as_of = str(form.get("as_of") or "").strip()

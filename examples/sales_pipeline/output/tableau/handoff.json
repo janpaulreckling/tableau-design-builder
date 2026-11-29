@@ -6,13 +6,13 @@
   "chosen_by": "auto",
   "reasons": [
    "all 4 required columns present (opportunity_id, stage, amount, close_date)",
-   "6/6 optional columns present"
+   "6/7 optional columns present"
   ],
   "warnings": []
  },
- "template_sha256": "f593139d8c8903bd",
- "working_copy": "work/jobs/20261129-093516-1242/tableau/sales_pipeline.twb",
- "data_dir": "work/jobs/20261129-093516-1242/workbook_data",
+ "template_sha256": "aebd7dfe20ccb7e8",
+ "working_copy": "work/jobs/20261129-153034-49d7/tableau/sales_pipeline.twb",
+ "data_dir": "work/jobs/20261129-153034-49d7/workbook_data",
  "validation": {
   "ok": true,
   "checks": {
@@ -42,5 +42,5 @@
  "design_previews": "",
  "dropped_interactions": [],
  "tableau_rendering": "UNVERIFIED",
- "created_at": 1795962916.171073
+ "created_at": 1795984234.196689
 }

@@ -161,6 +161,14 @@ calc("Calc_book_vs", "Bookings vs prior 90 days (text)", "string", "measure", "n
 calc("Calc_deals_txt", "Open deals (text)", "string", "measure", "nominal", deals_txt("[Calc_open_n]"))
 calc("Calc_bar_txt", "Open pipeline and deals (text)", "string", "measure", "nominal",
      '[Calc_open_txt] + " · " + [Calc_deals_txt]')
+# header status line: the as-of date and what needs action, computed from the data (never filtered, like the cards)
+calc("Calc_pd_n", "Past-due deals", "integer", "measure", "quantitative", "SUM([is_past_due])")
+calc("Calc_asof_txt", "As-of date (text)", "string", "measure", "nominal",
+     'DATENAME("month", MIN([as_of])) + " " + STR(DAY(MIN([as_of]))) + ", " + STR(YEAR(MIN([as_of])))')
+calc("Calc_status_txt", "As-of date and past-due deals (text)", "string", "measure", "nominal",
+     '"As of " + [Calc_asof_txt] + " · " + IF [Calc_pd_n] = 0 THEN "no past-due deals" ELSE STR(INT([Calc_pd_n])) '
+     '+ IF [Calc_pd_n] = 1 THEN " past-due deal · " ELSE " past-due deals · " END + '
+     + fmt.tableau_money("SUM([past_due_amt])") + " END")
 calc("Calc_prob_txt", "Win probability (text)", "string", "measure", "nominal",
      "IF [Calc_open] = 0 THEN \"n/a\" ELSE " + fmt.tableau_pct("[Calc_weighted] / [Calc_open]") + " END")
 calc("Calc_account_txt", "Account (text)", "string", "measure", "nominal", "MIN([account_name])")
@@ -225,16 +233,23 @@ KPI_SHEETS = ["KPI open pipeline", "KPI weighted pipeline", "KPI win rate", "KPI
 CHARTS = ["Open pipeline by expected close", "Open pipeline by stage", "Largest open deals"]
 SPARKS = [f"{k} trend" for k in KPI_SHEETS[2:]]  # "KPI ..." names: the validator keeps them out of filter actions
 SPARK_CARDS = dict(zip(KPI_SHEETS[2:], SPARKS, strict=True))
-SHEETS = [*KPI_SHEETS, *CHARTS]
+STATUS = "KPI as-of and past due"  # header text sheet; the "KPI" prefix keeps it out of every filter action
+SHEETS = [*KPI_SHEETS, STATUS, *CHARTS]
 OPEN_ONLY = at_least("Calc_open_n", 1, 1000000)
 IN_SPARK = at_least("Calc_in_spark", 1, 1)
 
 
 def worksheets() -> str:
     out = [
-        kpi_sheet(KPI_SHEETS[0], "Calc_open_txt", "Open pipeline", [field("Calc_open_ctx")], ["Calc_open_ctx"]),
-        kpi_sheet(KPI_SHEETS[1], "Calc_weighted_txt", "Weighted pipeline", [field("Calc_weighted_ctx")],
-                  ["Calc_weighted_ctx"]),
+        kpi_sheet(KPI_SHEETS[0], "Calc_open_txt", "Open pipeline · total portfolio", [field("Calc_open_ctx")],
+                  ["Calc_open_ctx"]),
+        kpi_sheet(KPI_SHEETS[1], "Calc_weighted_txt", "Weighted pipeline · total portfolio",
+                  [field("Calc_weighted_ctx")], ["Calc_weighted_ctx"]),
+        sheet(STATUS, used=["Calc_status_txt"], mark="Text", encodings=f"<text column='{ref('Calc_status_txt')}' />",
+              label="<customized-label>" + formatted(run(field("Calc_status_txt"), INK, "Tableau Semibold", 9))
+              + "</customized-label>", table_bg=CANVAS,
+              mark_style="<format attr='mark-labels-show' value='true' /><format attr='mark-labels-cull' value='false' />"
+                         "<format attr='mark-labels-mode' value='all' /><format attr='text-align' value='right' />"),
         kpi_sheet(KPI_SHEETS[2], "Calc_win_txt", f"Win rate · last {DAYS} days", [field("Calc_win_vs")],
                   ["Calc_win_vs"]),
         kpi_sheet(KPI_SHEETS[3], "Calc_book_txt", f"Bookings · last {DAYS} days", [field("Calc_book_vs")],
@@ -316,6 +331,8 @@ def dashboard() -> str:
                     run("Needs action (close date passed, deal still open)     ", INK, "Tableau Book", 9, 2),
                     run("■ ", LIGHT, "Tableau Book", 11, 2), run("Other", INK, "Tableau Book", 9, 2))
         + PLAIN + "</zone>",
+        f'<zone {zone_box(OUTER + 660, y_head + 30, iw - 660, 22)} id="20" name="{STATUS}" show-title="false">'
+        + PLAIN + "</zone>",
     ]
     for i, name in enumerate(KPI_SHEETS):
         x = OUTER + i * (kw + OUTER)
@@ -340,7 +357,7 @@ def dashboard() -> str:
 def action(n: int, src: str, fld: str, also_exclude: tuple[str, ...] = ()) -> str:
     """Filter action from `src` on `fld`; the KPI cards, the source and `also_exclude` are never filtered."""
     cap = f"Filter from {src}"
-    exclude = ",".join([src, *KPI_SHEETS, *SPARKS, *also_exclude])
+    exclude = ",".join([src, *KPI_SHEETS, STATUS, *SPARKS, *also_exclude])
     dash = esc(DASH).replace(" ", "%20")
     expr = f"tsl:{dash}?%5B{DS}%5D.%5B{fld}%5D~s0=&lt;[{fld}]~na&gt;"
     return (
@@ -365,7 +382,7 @@ def windows() -> str:
     cards = ("<cards><edge name='left'><strip size='160'><card type='pages' /><card type='filters' />"
              "<card type='marks' /></strip></edge></cards>")
     hidden = "".join(f"<window class='worksheet' hidden='true' name='{esc(n)}'>{cards}</window>"
-                     for n in [*KPI_SHEETS, *SPARKS, *CHARTS])
+                     for n in [*KPI_SHEETS, STATUS, *SPARKS, *CHARTS])
     views = "".join(f"<viewpoint name='{esc(n)}'><zoom type='entire-view' /></viewpoint>" for n in [*SHEETS, *SPARKS])
     return (f"  <windows source-height='30'>\n    {hidden}\n"
             f"    <window class='dashboard' maximized='true' name='{esc(DASH)}'>\n"

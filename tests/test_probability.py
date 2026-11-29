@@ -4,6 +4,7 @@ probabilities and weighted amounts in the workbook's CSV copy."""
 
 from __future__ import annotations
 
+import contextlib
 import csv
 import math
 from pathlib import Path
@@ -45,7 +46,7 @@ def test_bare_numbers_follow_the_column_unit(unit: str | None, raw: str, prob: f
 def test_unit_is_decided_per_column_not_per_row() -> None:
     rows = [{"id": "A", "stage": "Proposal", "amount": "10000", "p": "80", "close": "2026-12-31"},
             {"id": "B", "stage": "Proposal", "amount": "10000", "p": "0.5", "close": "2026-12-31"}]
-    b = P.classify(rows, ROLES, {})
+    b = P.classify(rows, ROLES, {"probability_unit": "percent"})
     assert {o.opp_id: o.weighted for o in b.opps} == {"A": 8000.0, "B": 50.0}  # 0.5 is 0.5% in a 0-100 column
     assert any("percentage points" in a for a in b.assumptions)
 
@@ -65,6 +66,7 @@ def test_stage_defaults_are_listed_as_assumptions() -> None:
 
 @pytest.mark.parametrize(("values", "message"), [
     (["0.2", "0.5"], "could mean fractions"),                  # ambiguous: every number between 0 and 1
+    (["80", "0.5"], "could be a fraction written into a percent column"),  # ambiguous: mixed scales under auto
     (["25%", "0.3"], "mixes percentages"),                     # inconsistent within the column
     (["abc"], "not a probability"), (["nan"], "not a probability"), (["inf"], "not a probability"),
     (["-5"], "negative"), (["150%"], "above 100%"), (["250"], "above 100"), (["1,5"], "not a probability")])
@@ -81,7 +83,7 @@ def test_fraction_column_rejects_values_above_one() -> None:
         _one("60", "fraction")
 
 
-@pytest.mark.parametrize("raw", ["1.234,56", "12,34", "nan", "inf", "-inf", "1e999", "12abc", "--3"])
+@pytest.mark.parametrize("raw", ["1.234,56", "12,34", "nan", "inf", "-inf", "1e999", "12abc", "--3", "(-5)", "(+5)"])
 def test_amounts_reject_locale_and_non_finite_values(raw: str) -> None:
     with pytest.raises(numparse.InputValueError):
         numparse.parse_amount(raw)
@@ -158,3 +160,63 @@ def test_desktop_app_asks_for_the_unit_of_an_all_fraction_column(tmp_path: Path)
     assert _copy_values(Path(res["out_dir"]) / "opps.csv" if (Path(res["out_dir"]) / "opps.csv").exists()
                         else Path(res["out_dir"]) / "pipeline_opps.csv") == {"A": ("0.25", "2500"),
                                                                             "B": ("0.5", "5000")}
+
+
+@pytest.mark.parametrize("rows, expect_choice, expect_open", [
+    # open deals in fractions, closed deals 100 / 0: only the open deals decide, so the app asks like the CLI
+    ([("A", "Proposal", "0.4"), ("B", "Closed Won", "100"), ("C", "Closed Lost", "0")], True, None),
+    # open deals in bare percent, closed deals with '%': the closed values never decide, so no mix error
+    ([("A", "Proposal", "40"), ("B", "Closed Won", "100%"), ("C", "Closed Lost", "0%")], False, ("0.4", "4000")),
+])
+def test_app_decides_the_unit_from_the_same_rows_as_the_pipeline(tmp_path: Path, rows: list[tuple[str, str, str]],
+                                                                 expect_choice: bool,
+                                                                 expect_open: tuple[str, str] | None) -> None:
+    src = tmp_path / "opps.csv"
+    src.write_text("opportunity_id,stage,amount,probability,close_date\n"
+                   + "".join(f"{i},{s},10000,{p},2026-12-01\n" for i, s, p in rows))
+    api = Api()
+    info = api.inspect(str(src))
+    roles = {r["role"]: r["column"] for r in info["roles"] if r["column"]}
+    form = {"audience": "CRO", "decision": "Pipeline", "out_dir": str(tmp_path / "out"), "as_of": "2026-11-30"}
+    check = api.assess(str(src), roles, form)
+    assert check["ok"], check
+    assert ([c["key"] for c in check["choices"]] == ["probability_unit"]) is expect_choice
+    with pytest.raises(numparse.InputValueError) if expect_choice else contextlib.nullcontext():
+        P.classify(list(csv.DictReader(src.open())), {"id": "opportunity_id", "stage": "stage", "amount": "amount",
+                                                       "probability": "probability", "date": "close_date"}, {})
+    if expect_open:
+        res = api.build(str(src), roles, form)
+        assert res["ok"], res
+        out = Path(res["out_dir"])
+        copy = next(p for p in out.glob("*.csv"))
+        assert _copy_values(copy)["A"] == expect_open
+        assert not any("set explicitly" in a for a in res["assumptions"] if "probab" in a.lower())
+
+
+def test_last_modified_column_resolves_repeated_ids_without_a_question(tmp_path: Path) -> None:
+    src = tmp_path / "opps.csv"
+    src.write_text("Opportunity ID,Stage,Amount,Probability (%),Close Date,Last Modified Date\n"
+                   "A,Proposal,10000,40,2026-12-01,2026-11-20 10:00\n"
+                   "A,Proposal,30000,40,2026-12-01,2026-11-02 09:00\n"  # older row listed last: not the winner
+                   "B,Closed Won,5000,100,2026-11-01,2026-11-01 08:00\n")
+    api = Api()
+    info = api.inspect(str(src))
+    roles = {r["role"]: r["column"] for r in info["roles"] if r["column"]}
+    assert roles.get("updated") == "Last Modified Date"
+    form = {"audience": "CRO", "decision": "Pipeline", "out_dir": str(tmp_path / "out"), "as_of": "2026-11-30"}
+    check = api.assess(str(src), roles, form)
+    assert check["ok"] and check["choices"] == [], check
+    res = api.build(str(src), roles, form)
+    assert res["ok"], res
+    assert {k["label"]: k["value"] for k in res["kpis"]}["Open pipeline"] == "$10K"
+
+
+def test_typed_as_of_date_wins_over_an_as_of_column(tmp_path: Path) -> None:
+    src = next((paths.ROOT / "examples" / "ar_aging" / "input").glob("*.csv"))
+    api = Api()
+    info = api.inspect(str(src))
+    roles = {r["role"]: r["column"] for r in info["roles"] if r["column"]}
+    form = {"audience": "CFO", "decision": "Collections", "out_dir": str(tmp_path / "out")}
+    assert "column" in api.assess(str(src), roles, form)["reporting"]["source"]
+    rep = api.assess(str(src), roles, form | {"as_of": "2026-10-15"})["reporting"]
+    assert (rep["date"], rep["source"]) == ("2026-10-15", "set explicitly")

@@ -75,6 +75,8 @@ def build(name: str, brief: Path, dataset: Path, csvs: list[str], output_files: 
         shutil.copy(data_dir / f, staged / f)
 
     dest = ROOT / "examples" / name
+    readme = dest / "README.md"  # hand-written (e.g. data source and licence): survives the rebuild
+    readme_text = readme.read_text(encoding="utf-8") if readme.exists() else None
     shutil.rmtree(dest, ignore_errors=True)
     (dest / "input").mkdir(parents=True)
     (dest / "output" / "tableau").mkdir(parents=True)
@@ -84,6 +86,8 @@ def build(name: str, brief: Path, dataset: Path, csvs: list[str], output_files: 
     for f in csvs:
         shutil.copy(wb_data / f, staged / ("wb_" + f))
 
+    if readme_text is not None:
+        readme.write_text(readme_text, encoding="utf-8")
     shutil.copy(brief, dest / "input" / "brief.yaml")
     for csv in csvs:
         shutil.copy(staged / csv, dest / "input" / csv)

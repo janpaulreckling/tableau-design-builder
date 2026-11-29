@@ -213,7 +213,7 @@
     "matched_required": [],
     "empty_required": [],
     "matched_optional": [],
-    "optional_total": 4
+    "optional_total": 5
    },
    {
     "name": "saas_retention",
@@ -295,7 +295,7 @@
     "matched_required": [],
     "empty_required": [],
     "matched_optional": [],
-    "optional_total": 6
+    "optional_total": 7
    }
   ]
  }

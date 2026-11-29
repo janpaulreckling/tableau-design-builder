@@ -9,7 +9,7 @@
 ## Why this template
 
 - all 4 required columns present (opportunity_id, stage, amount, close_date)
-- 6/6 optional columns present
+- 6/7 optional columns present
 
 ## Headless validation
 
@@ -48,6 +48,8 @@ Result: **PASSED**
 - [ ] Win rate equals the won deals over the closed deals with closed_back 0; the delta compares it with closed_back 1 in basis points.
 - [ ] Open pipeline by expected close shows Past due first in the accent, then Nov 26 to Apr 27 and Later in grey in the sample.
 - [ ] Clicking Past due filters the stage bars and the deal list to the slipped deals and leaves the four KPI cards unchanged.
+- [ ] The header line top right reads 'As of <as-of date> · N past-due deals · $X'; N and $X equal the deal count and amount of the Past due bar (sample: As of November 27, 2026 · 15 past-due deals · $1.28M) and stay unchanged when a bar is clicked.
+- [ ] The first two KPI labels end in 'total portfolio': they never follow a filter action.
 - [ ] Hovering a sparkline shows the month and the card's value for that month; clicking a breakdown bar leaves the sparklines unchanged.
 - [ ] Expected values from the CSV: Open pipeline: $8,238,750.00; Weighted pipeline: $3,930,035.00; Win rate: 26.0%; Bookings: $1,392,000.00
 

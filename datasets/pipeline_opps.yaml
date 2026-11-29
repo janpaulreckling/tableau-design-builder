@@ -18,6 +18,7 @@ roles:                       # semantic role -> column in items
   probability: probability   # optional: win probability; '25%' always 25%, bare numbers per probability_unit; blank = stage default
   date: close_date           # expected close date (open) or the date the deal closed (won / lost)
   created: created_date      # optional: moves the as-of date (the latest created or closed date)
+  updated: last_modified     # optional: last-modified timestamp; resolves repeated IDs (the latest row wins)
 labels:                      # analyst-facing names for the app's mapping screen
   id: Opportunity ID
   deal: Opportunity name
@@ -29,12 +30,14 @@ labels:                      # analyst-facing names for the app's mapping screen
   probability: Probability
   date: Close date
   created: Created date
+  updated: Last modified
   as_of: As-of date
 # Pipeline rules (src/tdb/pipeline.py applies them per row; the workbook only aggregates the derived columns):
 # - Open = every stage that is not won or lost. Weighted pipeline = open amount x win probability.
-# - As-of date: an as_of role column (map one in the app), else `as_of` below, else the latest created or closed date in the file.
+# - As-of date: `as_of` below (or the app's override) when set, else an as_of role column, else the latest created or closed date in the file.
 # - Past due: still open with an expected close date before the as-of date (the accent).
 # - Win rate and bookings: deals closed in the 90 days up to the as-of date vs the 90 days before.
+optional_roles: [updated]    # may be absent from the file (dropped, not an error)
 as_of: null
 # Probability convention for numbers without a % sign (src/tdb/numparse.py): fraction (0.25 = 25%), percent (25 = 25%)
 # or auto (values above 1 mean percent; an all-0-to-1 column must be chosen explicitly). The sample writes points.

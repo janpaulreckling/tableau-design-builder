@@ -249,17 +249,18 @@ def as_of_date(rows: Sequence[Mapping[str, str | None]], roles: Mapping[str, str
 
 def as_of_with_source(rows: Sequence[Mapping[str, str | None]], roles: Mapping[str, str],
                       cfg: Mapping[str, Any]) -> tuple[date | None, str]:
-    """The as-of date and where it came from (shown next to it in the app and the handoff)."""
+    """The as-of date and where it came from (shown next to it in the app and the handoff). A date set explicitly
+    (the app's override, or the contract) wins over an as-of column."""
     col = roles.get("as_of")
-    if col:
-        days = [d for d in (_day(r.get(col)) for r in rows) if d]
-        if days:
-            return max(days), f"the latest value in column '{col}'"
     if cfg.get("as_of"):
         d = _day(str(cfg["as_of"]))
         if d is None:
             raise InputValueError(f"The as-of date '{cfg['as_of']}' is not a date such as 2026-03-31.")
         return d, "set explicitly"
+    if col:
+        days = [d for d in (_day(r.get(col)) for r in rows) if d]
+        if days:
+            return max(days), f"the latest value in column '{col}'"
     found: list[date] = []
     for r in rows:
         if roles.get("created") and (d := _day(r.get(roles["created"]))):
@@ -342,6 +343,24 @@ def _dedupe(rows: Sequence[Mapping[str, str | None]], roles: Mapping[str, str], 
     return {k: g[0] for k, g in groups.items()}
 
 
+def _resolve_unit(by_id: Mapping[str, tuple[int, Mapping[str, str | None]]], roles: Mapping[str, str],
+                  cfg: Mapping[str, Any]) -> tuple[numparse.ProbabilityUnit, list[tuple[int, str | None]]]:
+    """The probability unit, decided once over the OPEN deals left after duplicate resolution (closed deals take
+    1 or 0 from their stage, so their values never decide the unit)."""
+    prob_col = roles["probability"]
+    open_vals = [(n, r.get(prob_col)) for n, r in by_id.values() if status_of(r.get(roles["stage"]) or "") == OPEN]
+    return numparse.resolve_probability_unit(open_vals, cfg.get("probability_unit"), prob_col), open_vals
+
+
+def probability_unit(rows: Sequence[Mapping[str, str | None]], roles: Mapping[str, str],
+                     cfg: Mapping[str, Any]) -> numparse.ProbabilityUnit | None:
+    """The unit classify() will use, for the app's pre-build questions (same rows, same rule). None without a
+    probability column. Raises DuplicateIdError when duplicates need a policy first, InputValueError on bad values."""
+    if not roles.get("probability"):
+        return None
+    return _resolve_unit(_dedupe(rows, roles, cfg, [], []), roles, cfg)[0]
+
+
 def classify(rows: Sequence[Mapping[str, str | None]], roles: Mapping[str, str], cfg: Mapping[str, Any]) -> Book:
     warnings: list[str] = []
     assumptions: list[str] = []
@@ -356,13 +375,11 @@ def classify(rows: Sequence[Mapping[str, str | None]], roles: Mapping[str, str],
     prob_col = roles.get("probability") or ""
     unit: numparse.ProbabilityUnit | None = None
     if prob_col:
-        open_vals = [(n, r.get(prob_col)) for n, r in by_id.values()
-                     if status_of(r.get(roles["stage"]) or "") == OPEN]
-        unit = numparse.resolve_probability_unit(open_vals, cfg.get("probability_unit"), prob_col)
+        unit, open_vals = _resolve_unit(by_id, roles, cfg)
         if unit.ambiguous:
             raise InputValueError(
-                f"Column '{prob_col}' holds only numbers between 0 and 1, so it could mean fractions (0.25 = 25%) or "
-                "percentage points (0.25 = 0.25%). Choose the unit (probability_unit: fraction or percent).")
+                f"Column '{prob_col}': {unit.source}, so it could mean fractions (0.25 = 25%) or percentage points "
+                "(0.25 = 0.25%). Choose the unit (probability_unit: fraction or percent).")
         if unit.unit is not None or any((v or "").strip() for _, v in open_vals):
             assumptions.append(unit.describe(prob_col))
 

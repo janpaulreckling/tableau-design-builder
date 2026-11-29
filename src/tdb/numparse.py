@@ -48,7 +48,7 @@ def parse_amount(raw: str | None, row: int | None = None, column: str | None = N
         s = s[1:-1]
     if s.startswith("-$") or s.startswith("+$"):  # '-$1,234' after '$' removal is already '-1,234'
         s = s[0] + s[2:]
-    if not s or not any(c.isdigit() for c in s) or not _NUMBER.match(s):
+    if not s or (neg and s[0] in "+-") or not any(c.isdigit() for c in s) or not _NUMBER.match(s):
         raise InputValueError(f"{_where(row, column)}'{(raw or '').strip()}' is not a number in a supported format "
                               f"({NUMBER_FORMATS}). Comma decimals such as 1.234,56 are not supported.")
     v = float(s.replace(",", ""))
@@ -107,7 +107,8 @@ def resolve_probability_unit(values: Iterable[tuple[int, str | None]], configure
     """Decide the unit once for the whole column. `values` are (row number, raw text).
 
     Raises InputValueError for malformed or out-of-range values and for a column that mixes '25%' with bare numbers.
-    Returns ambiguous=True (unit None) when `configured` is auto and every bare number lies between 0 and 1."""
+    Returns ambiguous=True (unit None) when `configured` is auto and every bare number lies between 0 and 1, or when
+    values above 1 sit next to non-zero values below 1 (mixed scales)."""
     cfg = (configured or AUTO).strip().lower()
     if cfg not in (*PROBABILITY_UNITS, AUTO):
         raise InputValueError(f"probability_unit '{configured}' is not one of fraction, percent, auto.")
@@ -136,6 +137,11 @@ def resolve_probability_unit(values: Iterable[tuple[int, str | None]], configure
     if cfg in PROBABILITY_UNITS:
         return ProbabilityUnit(cfg, "set explicitly")
     if top > 1:
+        small = next(((r, v) for r, v in bare if v < 1), None)
+        if small:  # 0.5 next to 50: a 0.5% deal, or a fraction slipped into a percent column? Never guessed.
+            return ProbabilityUnit(None, f"values go up to {top:g} (row {top_row}) but row {small[0]} holds "
+                                   f"{small[1]:g}, which could be a fraction written into a percent column",
+                                   ambiguous=True)
         return ProbabilityUnit(PERCENT, f"detected because values go up to {top:g} (row {top_row})")
     return ProbabilityUnit(None, "every number is between 0 and 1, so it could be fractions or percentage points",
                            ambiguous=True)

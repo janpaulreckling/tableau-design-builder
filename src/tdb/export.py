@@ -12,7 +12,6 @@ moved or zipped. Tableau resolves a relative CSV path from the workbook's own fo
 
 from __future__ import annotations
 
-import errno
 import os
 import re
 import shutil
@@ -35,17 +34,19 @@ def folder_name(base: str, now: datetime | None = None) -> str:
 
 
 def _claim(stage: Path, parent: Path, name: str) -> Path:
-    """Rename `stage` to the first free name. An existing path is never replaced (os.rename refuses a non-empty
-    directory with ENOTEMPTY/EEXIST, which is what a concurrent build's folder always is)."""
+    """Rename `stage` to the first free name. The name is reserved first with an exclusive mkdir (it fails if
+    anything already has that name, including a concurrent build's empty reservation), then the stage replaces our
+    own empty reservation in one rename, so another build's folder or file is never replaced."""
     for i in range(1, 1000):
         cand = parent / (name if i == 1 else f"{name} ({i})")
-        if cand.exists():
+        try:
+            os.mkdir(cand)
+        except FileExistsError:
             continue
         try:
             os.rename(stage, cand)
-        except OSError as exc:
-            if exc.errno in (errno.EEXIST, errno.ENOTEMPTY):
-                continue
+        except OSError:
+            os.rmdir(cand)
             raise
         return cand
     raise ExportError(f"No free folder name for '{name}' in {parent}.")
@@ -56,13 +57,12 @@ def publish(parent: Path, base: str, writers: dict[str, Callable[[Path], object]
             protect: tuple[Path, ...] = ()) -> dict[str, Any]:
     """Write `writers` (file name -> function writing that file) into a staging folder, validate `workbook` there,
     add the text files `finalize(stage, validation)` returns (handoff.md ...), then publish under a new name.
-    `protect` lists inputs (the analyst's CSV) that must not be inside the folder being written."""
+    The staging folder is always new and empty, so no input file can be inside it. `protect` lists inputs (the
+    analyst's CSV) whose size and modification time must be unchanged before anything is published."""
+    before = {p: (p.stat().st_size, p.stat().st_mtime_ns) for p in protect if p.exists()}
     parent.mkdir(parents=True, exist_ok=True)
     stage = Path(tempfile.mkdtemp(prefix=".tdb-staging-", dir=parent))
     try:
-        for p in protect:
-            if p.resolve().parent == stage.resolve():
-                raise ExportError(f"{p} would be inside the build folder.")
         for fname, write in writers.items():
             write(stage / fname)
         check = twb_validate.validate(stage / workbook, csv_dir=stage, portable=True)
@@ -70,6 +70,9 @@ def publish(parent: Path, base: str, writers: dict[str, Callable[[Path], object]
             raise ExportError(f"The workbook failed validation, so nothing was exported: {twb_validate.summary(check)}")
         for fname, text in finalize(stage, check).items():
             (stage / fname).write_text(text, encoding="utf-8")
+        for p, sig in before.items():
+            if (p.stat().st_size, p.stat().st_mtime_ns) != sig:
+                raise ExportError(f"{p.name} changed while the build ran, so nothing was exported.")
         final = _claim(stage, parent, folder_name(base))
     except BaseException:
         shutil.rmtree(stage, ignore_errors=True)

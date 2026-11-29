@@ -145,7 +145,7 @@
     "matched_required": [],
     "empty_required": [],
     "matched_optional": [],
-    "optional_total": 4
+    "optional_total": 5
    },
    {
     "name": "sales_growth",
@@ -172,7 +172,7 @@
     "matched_optional": [
      "segment"
     ],
-    "optional_total": 6
+    "optional_total": 7
    },
    {
     "name": "finance_variance",
@@ -235,5 +235,5 @@
    }
   ]
  },
- "workbook_data": "work/jobs/20261129-093515-dc4d/workbook_data"
+ "workbook_data": "work/jobs/20261129-153033-3e0a/workbook_data"
 }

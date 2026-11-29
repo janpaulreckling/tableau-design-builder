@@ -65,8 +65,10 @@ def bench_app(csv_path: Path, template: str) -> dict[str, Any]:
         return {"error": f"inspect failed: {insp.get('error') or insp.get('message')}"}
     roles = {r["role"]: r["column"] for r in insp["roles"] if r.get("column")}
     with tempfile.TemporaryDirectory(prefix="tdb-bench-") as out:
+        # answer the questions the app asks before a build, as the samples document them (the analyst's clicks
+        # are not timed): the pipeline sample re-exports one ID oldest first, the MRR sample is a full snapshot
         form = {"audience": "benchmark audience", "decision": "benchmark decision", "out_dir": out,
-                "template": template}
+                "template": template, "duplicate_policy": "last_row", "snapshot_complete": True}
         t1 = time.perf_counter()
         res = api.build(str(csv_path), roles, form)
         t_build = time.perf_counter() - t1

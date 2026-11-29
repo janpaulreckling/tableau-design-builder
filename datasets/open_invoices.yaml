@@ -34,7 +34,7 @@ labels:                      # analyst-facing names for the app's mapping screen
 # Aging rules (src/tdb/receivables.py applies them per row; the workbook only aggregates the derived columns):
 # - Paid rows (status Paid/Closed/Cleared/Settled, or a paid date without a status) never count in aging,
 #   Open AR or the control total.
-# - As-of date: the as_of_date column, else `as_of` below, else the latest invoice date in the file.
+# - As-of date: `as_of` below (or the app's override) when set, else the as_of_date column, else the latest invoice date in the file.
 # - Days past due <= 0 is Current; then 1-30, 31-60, 61-90, 90+. Credit notes get their own bucket "Credit"
 #   and are never netted inside an aging bucket.
 # - The fourth card shows DSO when the file has paid rows and invoice amounts, else average days past due.

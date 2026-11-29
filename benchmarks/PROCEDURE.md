@@ -23,8 +23,9 @@ size, Python, macOS, CPU, git commit and dirty flag, timestamp). Job folders the
 | App inspect (`Api().inspect`) | header read, trying every template contract, role proposal | the user reviewing the proposal |
 | App build (`Api().build`) | type checks, template match, renamed data copy, workbook write and validation | folder picking, typing audience/decision, opening the workbook |
 
-If `build` asks for a choice the benchmark cannot make (for example a probability unit or duplicate policy), the cell
-reads "skipped: needs user choice" with the message.
+The app build form answers the two questions the samples document (`duplicate_policy: last_row` for the pipeline
+sample, which re-exports one ID oldest first; `snapshot_complete: true` for the MRR sample); the analyst's clicks are
+not timed. If `build` still asks for a choice, the cell reads "skipped: needs user choice" with the message.
 
 Not measured by any stage: human mapping/confirm time, Tableau Desktop launch and render time, review time, and the
 one-time effort of designing each template.

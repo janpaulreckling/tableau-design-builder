@@ -116,7 +116,7 @@
   ],
   "reasons": [
    "all 3 required columns present (ticket_id, created_at, resolved_at)",
-   "4/4 optional columns present"
+   "4/5 optional columns present"
   ],
   "warnings": [],
   "ranking": [
@@ -135,7 +135,7 @@
      "agent",
      "sla_hours"
     ],
-    "optional_total": 4
+    "optional_total": 5
    },
    {
     "name": "sales_growth",
@@ -202,7 +202,7 @@
     "matched_required": [],
     "empty_required": [],
     "matched_optional": [],
-    "optional_total": 6
+    "optional_total": 7
    },
    {
     "name": "ar_aging",
@@ -237,5 +237,5 @@
    }
   ]
  },
- "workbook_data": "work/jobs/20261129-093515-32ac/workbook_data"
+ "workbook_data": "work/jobs/20261129-153033-fafa/workbook_data"
 }

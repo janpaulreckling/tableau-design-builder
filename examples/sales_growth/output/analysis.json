@@ -153,7 +153,7 @@
     "matched_optional": [
      "category"
     ],
-    "optional_total": 4
+    "optional_total": 5
    },
    {
     "name": "saas_retention",
@@ -206,7 +206,7 @@
     "matched_required": [],
     "empty_required": [],
     "matched_optional": [],
-    "optional_total": 6
+    "optional_total": 7
    },
    {
     "name": "ar_aging",
@@ -241,5 +241,5 @@
    }
   ]
  },
- "workbook_data": "work/jobs/20261129-093515-1b1f/workbook_data"
+ "workbook_data": "work/jobs/20261129-153032-3c67/workbook_data"
 }

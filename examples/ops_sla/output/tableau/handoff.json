@@ -6,13 +6,13 @@
   "chosen_by": "auto",
   "reasons": [
    "all 3 required columns present (ticket_id, created_at, resolved_at)",
-   "4/4 optional columns present"
+   "4/5 optional columns present"
   ],
   "warnings": []
  },
  "template_sha256": "6c0fc8dd34bf5afc",
- "working_copy": "work/jobs/20261129-093515-32ac/tableau/ops_sla.twb",
- "data_dir": "work/jobs/20261129-093515-32ac/workbook_data",
+ "working_copy": "work/jobs/20261129-153033-fafa/tableau/ops_sla.twb",
+ "data_dir": "work/jobs/20261129-153033-fafa/workbook_data",
  "validation": {
   "ok": true,
   "checks": {
@@ -42,5 +42,5 @@
  "design_previews": "",
  "dropped_interactions": [],
  "tableau_rendering": "UNVERIFIED",
- "created_at": 1795962915.492183
+ "created_at": 1795984233.157779
 }

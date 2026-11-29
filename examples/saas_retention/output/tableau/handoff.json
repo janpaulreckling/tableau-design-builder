@@ -11,8 +11,8 @@
   "warnings": []
  },
  "template_sha256": "53b2bff105045561",
- "working_copy": "work/jobs/20261129-093515-dc4d/tableau/saas_retention.twb",
- "data_dir": "work/jobs/20261129-093515-dc4d/workbook_data",
+ "working_copy": "work/jobs/20261129-153033-3e0a/tableau/saas_retention.twb",
+ "data_dir": "work/jobs/20261129-153033-3e0a/workbook_data",
  "validation": {
   "ok": true,
   "checks": {
@@ -42,5 +42,5 @@
  "design_previews": "",
  "dropped_interactions": [],
  "tableau_rendering": "UNVERIFIED",
- "created_at": 1795962916.01542
+ "created_at": 1795984234.049537
 }

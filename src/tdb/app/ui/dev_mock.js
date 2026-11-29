@@ -24,15 +24,19 @@
       reporting: { date: "2026-03-31", source: "inferred: the latest date in the file", overridable: false },
       warnings: [], reconciles: "the sum of the amount column" }, 300),
     build: (csv, r, form) => wait({
-      ok: true, job_id: "job-demo", template: "finance_close", workbook: "/Users/demo/out/finance_close.twb", out_dir: form.out_dir,
+      ok: true, job_id: "job-demo", template: "finance_close", workbook: form.out_dir + "/finance_close 2026-11-29 151500/finance_close.twb",
+      out_dir: form.out_dir + "/finance_close 2026-11-29 151500",
       validation: { ok: true, summary: "12 of 12 checks passed.", checks: { "XML well-formed": true, "Datatypes mapped": true } },
       reconciliation: form.control_total == null
         ? { status: "not_reconciled", detail: ["No control total supplied."] }
         : { status: "failed", detail: ["Dashboard total 1,249,000.00 vs control 1,250,000.00 (diff 1,000.00)."] },
       kpis: [{ label: "Open items", value: "312" }, { label: "Open amount", value: "$1.25M" }],
       status: { import: { label: "Import and data contract", state: "passed", detail: "1,842 rows read." },
+        reconciliation: { label: "Reconciliation to a control total", what: "the sum of the amount column",
+          state: form.control_total == null ? "not_run" : "failed", detail: "Only this figure is reconciled." },
         workbook: { label: "Workbook structure (headless)", state: "passed", detail: "Checked without Tableau." },
-        rendering: { label: "Tableau rendering", state: "not_verified", detail: "Not checked in Tableau Desktop." } },
+        rendering: { label: "Tableau rendering", state: "not_verified", detail: "Not checked in Tableau Desktop." },
+        interaction: { label: "Tableau filter interaction", state: "not_verified", detail: "Not checked in Tableau Desktop." } },
       assumptions: [], reporting: { date: "2026-03-31", source: "inferred" }, action_summary: "",
       preview: null, warnings: [],
     }, 1500),
