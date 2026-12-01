@@ -236,6 +236,11 @@ def classify(rows: Sequence[Mapping[str, str | None]], roles: Mapping[str, str],
         warnings.append(f"{undated} rows have no readable month and were left out.")
     if negative:
         warnings.append(f"{negative} rows have a negative MRR and were counted as 0 (credits are not MRR).")
+    empty = [m for m in months if m not in {mo for _, mo in present}]
+    if empty:  # a whole calendar month without any row: every customer would count as churned in it, then reactivated
+        warnings.append(f"No rows at all for {', '.join(label(m) for m in empty)}: every paying customer counts as "
+                        "churned in the first of these months and as a reactivation after it, which distorts churn "
+                        "and NRR. Check the export for a missing month.")
     if base and len(window) < WINDOW:
         warnings.append(f"The file covers {len(months)} months, so retention is measured over {len(window)} months "
                         f"(from {label(base)}), not 12.")

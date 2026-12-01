@@ -163,3 +163,11 @@ def test_contract_load_gives_kpis_with_deltas_vs_last_month_and_reconciles_on_en
     assert D._reconcile(vd)["status"] == "verified"
     vd.control_total = 2_571_701
     assert D._reconcile(vd)["status"] == "failed"
+
+
+def test_a_calendar_month_without_any_row_is_warned_about_not_read_as_mass_churn_silently() -> None:
+    rows = [_r("A", "2026-01", 100), _r("B", "2026-01", 50), _r("A", "2026-03", 100), _r("B", "2026-03", 50)]
+    b = saas.classify(rows, ROLES, CFG)
+    assert [w for w in b.warnings if "No rows at all for" in w and "Feb 26" in w]
+    full = saas.classify([_r("A", "2026-01", 100), _r("A", "2026-02", 100)], ROLES, CFG)
+    assert not [w for w in full.warnings if "No rows at all" in w]
