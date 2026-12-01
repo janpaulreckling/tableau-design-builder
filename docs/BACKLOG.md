@@ -10,7 +10,7 @@ none is in `templates/`, and the project rule is not to invent attributes. Until
 design stays. Next step: the product owner saves a minimal bullet chart from Desktop into `library/`.
 
 ## Metric direction (favourable vs. unfavourable)
-Already explicit where it matters: `higher_is_better` account types in `finance_variance`/`pnl_margin` decide the sign of
+Already explicit where it matters: `higher_is_better` account types in `finance_variance` (`budget_actuals.yaml`, the only contract with the field) decide the sign of
 "unfavorable" (`data.adverse_variance`), growth and variance keep their numeric sign, and the accent marks only what needs
 action (breach rate above the ceiling, overdue share, top losses). Open: a per-metric `direction` field in the
 contracts (`higher | lower | neutral`) so that the KPI delta text could say "favourable" in words, not only by colour.
