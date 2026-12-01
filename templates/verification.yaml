@@ -1,23 +1,35 @@
-# Tableau Desktop acceptance records, one entry per checked TEMPLATE revision (sha256 of templates/<name>.twb).
-# src/tdb/status.py compares the sha with the current template: a later template edit makes a record "stale", so no
-# build inherits a check of an older revision. rendering = opened and looked right; interaction = filter actions
-# clicked through. A record covers the template with its sample data, never an analyst's own file.
-# Add one with: tdb.status.record_template(name, tableau, rendering, interaction, checks, evidence).
 sales_pipeline:
 - sha256: f593139d8c8903bd572208de137eca51cdcb167fedde0fc108d597ae8dfe134b
   date: 2026-11-29
   tableau: Tableau Desktop 2026.2
   rendering: true
   interaction: false
-  checks: [opened without repair or data prompt, KPI values match the sample, deal labels not cut]
+  checks:
+  - opened without repair or data prompt
+  - KPI values match the sample
+  - deal labels not cut
   evidence: docs/screenshots/sales_pipeline.png (commit 0bd6afa)
+- sha256: aebd7dfe20ccb7e8f6591a5c9fec2daa601237079271bfb2b6e6183ce345872c
+  date: '2026-12-01'
+  tableau: Tableau Desktop 2026.2
+  rendering: true
+  interaction: true
+  checks:
+  - KPI values match
+  - header line
+  - accent only on Past due
+  - sparklines
+  - two-field labels
+  - filter actions
+  evidence: product owner report 2026-12-01 (checklist in docs/ACCEPTANCE.md, no screenshot)
 ar_aging:
 - sha256: 5446e2cefca37963a0d6e635b2aaa4286ce6e98ddb644e3c4d466f096602c5e5
   date: 2026-11-26
   tableau: Tableau Desktop 2026.2
   rendering: true
   interaction: false
-  checks: [static render]
+  checks:
+  - static render
   evidence: docs/screenshots/ar_aging.png (commit 843e7e4)
 ops_sla:
 - sha256: c251a84515b2e2cf776375233bca1aa2a5f017efcba74a63091fabfb6efab7f5
@@ -25,7 +37,8 @@ ops_sla:
   tableau: Tableau Desktop 2026.2
   rendering: true
   interaction: false
-  checks: [static render]
+  checks:
+  - static render
   evidence: docs/screenshots/ops_sla.png (commit 4505484)
 pnl_margin:
 - sha256: 5472d60d9e267025649fc5009a736c88c2785f1e8fe8dbc032aee8449addbc41
@@ -33,5 +46,6 @@ pnl_margin:
   tableau: Tableau Desktop 2026.2
   rendering: true
   interaction: false
-  checks: [static render]
+  checks:
+  - static render
   evidence: docs/screenshots/pnl_margin.png (commit 21af8b0)

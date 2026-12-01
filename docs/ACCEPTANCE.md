@@ -287,7 +287,7 @@ Template revision `53b2bff10504` · rendering: **not verified** · interaction: 
 
 Workbook: `examples/sales_pipeline/output/tableau/sales_pipeline.twb` (rebuild: `.venv/bin/python scripts/build_examples.py`)
 
-Template revision `aebd7dfe20cc` · rendering: **stale** · interaction: **not verified**
+Template revision `aebd7dfe20cc` · rendering: **verified** · interaction: **verified**
 
 **Special attention**
 
