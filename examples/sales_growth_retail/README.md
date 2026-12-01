@@ -55,8 +55,8 @@ matches the preparation, not that the preparation matches an external ledger.
 - **Observed:** net sales were GBP 9.35M over the twelve months. November 2011 was GBP 1.43M, +34.8% on October
   (GBP 1.06M), after a weak spring (April GBP 0.48M). The top 10 products make up only 8.2% of net sales across 3,785
   products, and 84.5% of net sales come from the United Kingdom.
-- **Cannot conclude:** profitability (the source has no cost, so the margin card is blank, not zero); category mix (no
-  category in the source, so that chart is empty); causes of the autumn rise (seasonality is plausible, but the window
+- **Cannot conclude:** profitability (the source has no cost, so the margin formula returns NULL, never a zero; how Desktop shows that card is unchecked); category mix (no
+  category in the source, so that chart has nothing to show; its Desktop appearance is unchecked); causes of the autumn rise (seasonality is plausible, but the window
   has one year, so a seasonal pattern cannot be told from growth); customer behaviour (customer IDs are missing on
   about a quarter of lines); anything about orders that were never invoiced.
 - **Known display limit:** the sales_growth template prints a dollar glyph. The figures are pounds. The workbook's CSV

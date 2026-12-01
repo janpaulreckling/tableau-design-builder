@@ -112,6 +112,29 @@ def _checklist(handoff: Path) -> str:
     return (body if end < 0 else body[:end]).strip()
 
 
+def _special_attention(name: str) -> list[str]:
+    """Template features Desktop has never saved or confirmed, read from the template XML itself."""
+    import re
+    from xml.etree import ElementTree as ET
+    twb = ROOT / "templates" / f"{name}.twb"
+    text = twb.read_text(encoding="utf-8")
+    out: list[str] = []
+    if "WINDOW_MIN" in text:
+        out.append("**Sparklines (`WINDOW_MIN`):** each KPI card line is plotted as value minus its lowest point, with "
+                   "its own scale and no axes. Check: every line is visible and fills its strip; hover shows the "
+                   "month and the card's real value; the last point of the growth line agrees with the growth card "
+                   "(its first point is empty by design); no \"Null\" or indicator badge appears.")
+    two = 0
+    for label in ET.fromstring(text.encode("utf-8")).iter("customized-label"):
+        fields = [r for r in label.iter("run") if re.fullmatch(r"<[^<>]+>", (r.text or "").strip())]
+        two += len(fields) >= 2
+    if two:
+        out.append(f"**Two-field labels:** {two} mark label(s) combine two fields in one `customized-label` (for "
+                   "example a value and a loss value in different colours). Check: the label shows exactly one of "
+                   "the two at a time, in the intended colour, and survives save, close and reopen.")
+    return out
+
+
 def render_acceptance() -> str:
     lib = yaml.safe_load((ROOT / "templates" / "templates.yaml").read_text(encoding="utf-8"))["templates"]
     examples: dict[str, Path] = {}
@@ -144,6 +167,13 @@ def render_acceptance() -> str:
         "",
         "   then run `.venv/bin/python scripts/capabilities.py` and commit both files. Record `interaction=False` when "
         "only the render was checked.",
+        "## How to report back",
+        "",
+        "Per template, send one line: `<template>: rendering PASS|FAIL, interaction PASS|FAIL, <what looked wrong>`. "
+        "Nothing is marked verified from automated checks or screenshots of other applications; a PASS is recorded "
+        "only from your report, for the template revision shown below. A template edit changes the revision and makes "
+        "an earlier PASS stale. The Online Retail II workbook (`examples/sales_growth_retail`) is built by "
+        "`scripts/make_retail_example.py`; its rendering and interaction are pending in the same way.",
         "",
     ]
     for name in lib:
@@ -153,8 +183,21 @@ def render_acceptance() -> str:
             out += ["No example build yet.", ""]
             continue
         twb = next((ex / "output" / "tableau").glob("*.twb"))
-        out += [f"Workbook: `{twb.relative_to(ROOT)}`", "",
-                _checklist(ex / "output" / "tableau" / "handoff.md"), ""]
+        v = status.verification(name)
+        state = {k: v[k]["state"].replace("_", " ") for k in ("rendering", "interaction")}
+        out += [f"Workbook: `{twb.relative_to(ROOT)}` (rebuild: `.venv/bin/python scripts/build_examples.py`)", "",
+                f"Template revision `{v['sha256']}` · rendering: **{state['rendering']}** · interaction: "
+                f"**{state['interaction']}**", ""]
+        attention = _special_attention(name)
+        if attention:
+            out += ["**Special attention**", ""] + [f"- [ ] {a}" for a in attention] + [""]
+        out += [_checklist(ex / "output" / "tableau" / "handoff.md"), ""]
+        how = (lib[name].get("design", {}).get("rationale", {}) or {}).get("interaction")
+        if how:
+            out += [f"**Where to click and what must change:** {how}", ""]
+        out += ["**Interaction rule:** the KPI cards and their sparklines are never filter sources; click one and "
+                "nothing else may change.", "",
+                "**Result:** rendering PASS / FAIL, interaction PASS / FAIL, notes: ______", ""]
     return "\n".join(out)
 
 

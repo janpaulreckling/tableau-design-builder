@@ -18,10 +18,15 @@ Manual acceptance of each template in Tableau Desktop. Headless checks (pytest, 
    ```
 
    then run `.venv/bin/python scripts/capabilities.py` and commit both files. Record `interaction=False` when only the render was checked.
+## How to report back
+
+Per template, send one line: `<template>: rendering PASS|FAIL, interaction PASS|FAIL, <what looked wrong>`. Nothing is marked verified from automated checks or screenshots of other applications; a PASS is recorded only from your report, for the template revision shown below. A template edit changes the revision and makes an earlier PASS stale. The Online Retail II workbook (`examples/sales_growth_retail`) is built by `scripts/make_retail_example.py`; its rendering and interaction are pending in the same way.
 
 ## `finance_close`
 
-Workbook: `examples/cash_close_review/output/tableau/finance_close.twb`
+Workbook: `examples/cash_close_review/output/tableau/finance_close.twb` (rebuild: `.venv/bin/python scripts/build_examples.py`)
+
+Template revision `c615a968328c` · rendering: **not verified** · interaction: **not verified**
 
 **Numbers**
 
@@ -43,9 +48,21 @@ Workbook: `examples/cash_close_review/output/tableau/finance_close.twb`
 - [ ] After publishing to Tableau Public: accent colours and mark labels look the same as in Desktop
 - [ ] Then run `tdb mark-verified <job> --notes "..."`
 
+**Where to click and what must change:** Clicking a bar filters the other charts; the toggle button opens the open-items table.
+
+**Interaction rule:** the KPI cards and their sparklines are never filter sources; click one and nothing else may change.
+
+**Result:** rendering PASS / FAIL, interaction PASS / FAIL, notes: ______
+
 ## `sales_growth`
 
-Workbook: `examples/sales_growth/output/tableau/sales_growth.twb`
+Workbook: `examples/sales_growth/output/tableau/sales_growth.twb` (rebuild: `.venv/bin/python scripts/build_examples.py`)
+
+Template revision `3a9063ac15be` · rendering: **not verified** · interaction: **not verified**
+
+**Special attention**
+
+- [ ] **Sparklines (`WINDOW_MIN`):** each KPI card line is plotted as value minus its lowest point, with its own scale and no axes. Check: every line is visible and fills its strip; hover shows the month and the card's real value; the last point of the growth line agrees with the growth card (its first point is empty by design); no "Null" or indicator badge appears.
 
 **Numbers**
 
@@ -68,9 +85,21 @@ Workbook: `examples/sales_growth/output/tableau/sales_growth.twb`
 - [ ] After publishing to Tableau Public: accent colours and mark labels look the same as in Desktop
 - [ ] Then run `tdb mark-verified <job> --notes "..."`
 
+**Where to click and what must change:** Clicking a product or category bar filters the monthly trend (dashboard filter action); hovering a product shows its monthly revenue in a tooltip chart.
+
+**Interaction rule:** the KPI cards and their sparklines are never filter sources; click one and nothing else may change.
+
+**Result:** rendering PASS / FAIL, interaction PASS / FAIL, notes: ______
+
 ## `finance_variance`
 
-Workbook: `examples/finance_variance/output/tableau/finance_variance.twb`
+Workbook: `examples/finance_variance/output/tableau/finance_variance.twb` (rebuild: `.venv/bin/python scripts/build_examples.py`)
+
+Template revision `a747b329e8ca` · rendering: **not verified** · interaction: **not verified**
+
+**Special attention**
+
+- [ ] **Sparklines (`WINDOW_MIN`):** each KPI card line is plotted as value minus its lowest point, with its own scale and no axes. Check: every line is visible and fills its strip; hover shows the month and the card's real value; the last point of the growth line agrees with the growth card (its first point is empty by design); no "Null" or indicator badge appears.
 
 **Numbers**
 
@@ -94,9 +123,22 @@ Workbook: `examples/finance_variance/output/tableau/finance_variance.twb`
 - [ ] After publishing to Tableau Public: accent colours and mark labels look the same as in Desktop
 - [ ] Then run `tdb mark-verified <job> --notes "..."`
 
+**Where to click and what must change:** Clicking a department bar filters the monthly chart and the account ranking (dashboard filter action); the KPI cards always show the full file.
+
+**Interaction rule:** the KPI cards and their sparklines are never filter sources; click one and nothing else may change.
+
+**Result:** rendering PASS / FAIL, interaction PASS / FAIL, notes: ______
+
 ## `ops_sla`
 
-Workbook: `examples/ops_sla/output/tableau/ops_sla.twb`
+Workbook: `examples/ops_sla/output/tableau/ops_sla.twb` (rebuild: `.venv/bin/python scripts/build_examples.py`)
+
+Template revision `6c0fc8dd34bf` · rendering: **stale** · interaction: **not verified**
+
+**Special attention**
+
+- [ ] **Sparklines (`WINDOW_MIN`):** each KPI card line is plotted as value minus its lowest point, with its own scale and no axes. Check: every line is visible and fills its strip; hover shows the month and the card's real value; the last point of the growth line agrees with the growth card (its first point is empty by design); no "Null" or indicator badge appears.
+- [ ] **Two-field labels:** 1 mark label(s) combine two fields in one `customized-label` (for example a value and a loss value in different colours). Check: the label shows exactly one of the two at a time, in the intended colour, and survives save, close and reopen.
 
 **Numbers**
 
@@ -120,9 +162,21 @@ Workbook: `examples/ops_sla/output/tableau/ops_sla.twb`
 - [ ] After publishing to Tableau Public: accent colours and mark labels look the same as in Desktop
 - [ ] Then run `tdb mark-verified <job> --notes "..."`
 
+**Where to click and what must change:** Clicking a category or a priority bar filters the monthly chart and the other breakdown (dashboard filter actions); the KPI cards always show the full file.
+
+**Interaction rule:** the KPI cards and their sparklines are never filter sources; click one and nothing else may change.
+
+**Result:** rendering PASS / FAIL, interaction PASS / FAIL, notes: ______
+
 ## `ar_aging`
 
-Workbook: `examples/ar_aging/output/tableau/ar_aging.twb`
+Workbook: `examples/ar_aging/output/tableau/ar_aging.twb` (rebuild: `.venv/bin/python scripts/build_examples.py`)
+
+Template revision `99afcf2a7132` · rendering: **stale** · interaction: **not verified**
+
+**Special attention**
+
+- [ ] **Two-field labels:** 1 mark label(s) combine two fields in one `customized-label` (for example a value and a loss value in different colours). Check: the label shows exactly one of the two at a time, in the intended colour, and survives save, close and reopen.
 
 **Numbers**
 
@@ -145,9 +199,22 @@ Workbook: `examples/ar_aging/output/tableau/ar_aging.twb`
 - [ ] After publishing to Tableau Public: accent colours and mark labels look the same as in Desktop
 - [ ] Then run `tdb mark-verified <job> --notes "..."`
 
+**Where to click and what must change:** Clicking a bucket filters the customer list; clicking a customer filters the buckets and the coming-due view (dashboard filter actions); the KPI cards always show the full file.
+
+**Interaction rule:** the KPI cards and their sparklines are never filter sources; click one and nothing else may change.
+
+**Result:** rendering PASS / FAIL, interaction PASS / FAIL, notes: ______
+
 ## `pnl_margin`
 
-Workbook: `examples/pnl_margin/output/tableau/pnl_margin.twb`
+Workbook: `examples/pnl_margin/output/tableau/pnl_margin.twb` (rebuild: `.venv/bin/python scripts/build_examples.py`)
+
+Template revision `3fc5dfdecd87` · rendering: **stale** · interaction: **not verified**
+
+**Special attention**
+
+- [ ] **Sparklines (`WINDOW_MIN`):** each KPI card line is plotted as value minus its lowest point, with its own scale and no axes. Check: every line is visible and fills its strip; hover shows the month and the card's real value; the last point of the growth line agrees with the growth card (its first point is empty by design); no "Null" or indicator badge appears.
+- [ ] **Two-field labels:** 3 mark label(s) combine two fields in one `customized-label` (for example a value and a loss value in different colours). Check: the label shows exactly one of the two at a time, in the intended colour, and survives save, close and reopen.
 
 **Numbers**
 
@@ -171,9 +238,22 @@ Workbook: `examples/pnl_margin/output/tableau/pnl_margin.twb`
 - [ ] After publishing to Tableau Public: accent colours and mark labels look the same as in Desktop
 - [ ] Then run `tdb mark-verified <job> --notes "..."`
 
+**Where to click and what must change:** Clicking a month filters the segments and the cost shares to that month (and the same month last year); clicking a segment filters the months and the cost shares to that segment (dashboard filter actions). The KPI cards always show the full file.
+
+**Interaction rule:** the KPI cards and their sparklines are never filter sources; click one and nothing else may change.
+
+**Result:** rendering PASS / FAIL, interaction PASS / FAIL, notes: ______
+
 ## `saas_retention`
 
-Workbook: `examples/saas_retention/output/tableau/saas_retention.twb`
+Workbook: `examples/saas_retention/output/tableau/saas_retention.twb` (rebuild: `.venv/bin/python scripts/build_examples.py`)
+
+Template revision `53b2bff10504` · rendering: **not verified** · interaction: **not verified**
+
+**Special attention**
+
+- [ ] **Sparklines (`WINDOW_MIN`):** each KPI card line is plotted as value minus its lowest point, with its own scale and no axes. Check: every line is visible and fills its strip; hover shows the month and the card's real value; the last point of the growth line agrees with the growth card (its first point is empty by design); no "Null" or indicator badge appears.
+- [ ] **Two-field labels:** 5 mark label(s) combine two fields in one `customized-label` (for example a value and a loss value in different colours). Check: the label shows exactly one of the two at a time, in the intended colour, and survives save, close and reopen.
 
 **Numbers**
 
@@ -197,9 +277,22 @@ Workbook: `examples/saas_retention/output/tableau/saas_retention.twb`
 - [ ] After publishing to Tableau Public: accent colours and mark labels look the same as in Desktop
 - [ ] Then run `tdb mark-verified <job> --notes "..."`
 
+**Where to click and what must change:** Clicking a segment filters the months and the customer list to that segment; clicking a customer filters the months to that customer's MRR history (dashboard filter actions). The ten customers are ranked on the whole file, so a segment shows those of the ten that belong to it. The KPI cards always show the full file.
+
+**Interaction rule:** the KPI cards and their sparklines are never filter sources; click one and nothing else may change.
+
+**Result:** rendering PASS / FAIL, interaction PASS / FAIL, notes: ______
+
 ## `sales_pipeline`
 
-Workbook: `examples/sales_pipeline/output/tableau/sales_pipeline.twb`
+Workbook: `examples/sales_pipeline/output/tableau/sales_pipeline.twb` (rebuild: `.venv/bin/python scripts/build_examples.py`)
+
+Template revision `aebd7dfe20cc` · rendering: **stale** · interaction: **not verified**
+
+**Special attention**
+
+- [ ] **Sparklines (`WINDOW_MIN`):** each KPI card line is plotted as value minus its lowest point, with its own scale and no axes. Check: every line is visible and fills its strip; hover shows the month and the card's real value; the last point of the growth line agrees with the growth card (its first point is empty by design); no "Null" or indicator badge appears.
+- [ ] **Two-field labels:** 4 mark label(s) combine two fields in one `customized-label` (for example a value and a loss value in different colours). Check: the label shows exactly one of the two at a time, in the intended colour, and survives save, close and reopen.
 
 **Numbers**
 
@@ -224,3 +317,9 @@ Workbook: `examples/sales_pipeline/output/tableau/sales_pipeline.twb`
 - [ ] Accent colour appears only on the marks named under Colour above
 - [ ] After publishing to Tableau Public: accent colours and mark labels look the same as in Desktop
 - [ ] Then run `tdb mark-verified <job> --notes "..."`
+
+**Where to click and what must change:** Clicking a close month filters the stages and the deal list (click Past due to see which stages and deals slipped); clicking a stage filters the close months and the deal list; clicking a deal filters the close months to that deal (dashboard filter actions). The ten deals are ranked on the whole file, so a stage shows those of the ten that belong to it. The KPI cards always show the full file.
+
+**Interaction rule:** the KPI cards and their sparklines are never filter sources; click one and nothing else may change.
+
+**Result:** rendering PASS / FAIL, interaction PASS / FAIL, notes: ______
