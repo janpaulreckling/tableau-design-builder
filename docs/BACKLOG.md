@@ -1,0 +1,34 @@
+# Backlog and decisions not taken (2026-12-01)
+
+Each item names what it needs before it is worth building. Nothing here is implemented.
+
+## Bullet chart (deferred)
+A bullet chart (actual against a target band) would help only where a target exists per row: SLA hours per priority in
+`ops_sla` (median against target, now drawn as a line on each bar) or budget in `finance_variance`. Prerequisite: a
+bullet worksheet saved by Tableau Desktop (a reference band plus a distribution band on a bar) to copy the XML from;
+none is in `templates/`, and the project rule is not to invent attributes. Until then the bar-plus-reference-line
+design stays. Next step: the product owner saves a minimal bullet chart from Desktop into `library/`.
+
+## Metric direction (favourable vs. unfavourable)
+Already explicit where it matters: `higher_is_better` account types in `finance_variance`/`pnl_margin` decide the sign of
+"unfavorable" (`data.adverse_variance`), growth and variance keep their numeric sign, and the accent marks only what needs
+action (breach rate above the ceiling, overdue share, top losses). Open: a per-metric `direction` field in the
+contracts (`higher | lower | neutral`) so that the KPI delta text could say "favourable" in words, not only by colour.
+That touches every template's delta text, so it must be done together with a Desktop re-acceptance of those templates.
+
+## Currency setting
+Templates print a dollar glyph and name the amount column `revenue_usd`. Online Retail II is in sterling, so its
+example says so in text. A `currency` field in the contract that replaces the glyph (Python formats and the 41
+`$` format strings in `sales_growth.twb`) is the fix; it changes the template revision, so it needs a new Desktop check.
+
+## Cohort hygiene (saas_retention): done and open
+Done: the grain is one row per customer and month (duplicates summed), NRR/GRR use the base-month payers as a fixed
+denominator, short files say they cover fewer than 12 months, and (new) a calendar month with no rows at all now warns
+instead of reading as mass churn. Open, needs real data to judge: right-censoring of the newest month (a partial export
+month looks like churn), and a missing row versus a genuine zero (the app treats both as 0 MRR and counts a churn
+inferred only from a missing row; no open per-customer MRR dataset exists to test this on).
+
+## Ninth template
+HR (headcount, attrition, time to fill) would reuse the same cohort/rate logic as saas_retention. Supply chain (on-time
+in full, stock cover) would be a genuinely different decision (stock against demand). Neither adds value before the
+eight existing templates pass Desktop acceptance. Prerequisite for either: a real, licensed dataset with a stable grain.

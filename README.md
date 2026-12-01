@@ -42,6 +42,18 @@ the one slipped top-10 deal carry the accent. The filter actions still need a ma
 
 **How it was built and validated (AI-assisted, CIS 9655 principles):** [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md) · **Case study and demo script:** [`docs/CASE_STUDY.md`](docs/CASE_STUDY.md)
 
+**Two real-data runs (CC BY 4.0, raw files not committed):** [`examples/ops_sla_uci`](examples/ops_sla_uci/README.md)
+(UCI incident log, one week, 2,258 incidents; the source's own SLA flag gives 36.6% breaches over all 24,918 incidents where
+fixed hours per priority gave 51.6%) and [`examples/sales_growth_retail`](examples/sales_growth_retail/README.md) (UCI
+Online Retail II, Dec 2010 to Nov 2011: GBP 9.35M net sales, 511,051 lines reconciled to the cent, every exclusion counted;
+rebuild with `scripts/make_retail_example.py`). Both workbooks are **pending** Tableau Desktop acceptance. Not claimed:
+hours saved (no manual baseline), production readiness, or that a passing test means a usable dashboard.
+
+**What is automated and what is not:** CSV mapping, validation, reconciliation, template choice, workbook generation and
+the structural checks are automated. Opening each workbook in Tableau Desktop, checking how it renders and clicking
+through the filter actions stays a human step ([`docs/ACCEPTANCE.md`](docs/ACCEPTANCE.md)). Product owner: requirements,
+priorities, business decisions and acceptance. Implementation: AI-assisted.
+
 **See input vs. output without installing anything:** [`examples/`](examples/README.md) holds the brief,
 the CSVs, the HTML previews and the generated `.twb` from one real run.
 
