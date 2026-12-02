@@ -58,7 +58,7 @@ Template revision `c615a968328c` · rendering: **not verified** · interaction: 
 
 Workbook: `examples/sales_growth/output/tableau/sales_growth.twb` (rebuild: `.venv/bin/python scripts/build_examples.py`)
 
-Template revision `c9fdfa6a0ef1` · rendering: **not verified** · interaction: **not verified**
+Template revision `c9fdfa6a0ef1` · rendering: **verified** · interaction: **verified**
 
 **Special attention**
 

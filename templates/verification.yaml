@@ -49,3 +49,17 @@ pnl_margin:
   checks:
   - static render
   evidence: docs/screenshots/pnl_margin.png (commit 21af8b0)
+sales_growth:
+- sha256: c9fdfa6a0ef135152b39cc5f74988d4cc70d273086229ccb65f90e295d9d78fb
+  date: '2026-12-02'
+  tableau: Tableau Desktop 2026.2
+  rendering: true
+  interaction: true
+  checks:
+  - KPI values match
+  - growth vs trend bars
+  - sparklines
+  - filter actions (product and category bars filter the monthly trend; trend is not
+    a source by design)
+  - 'KPI period shown: unchanged on filter'
+  evidence: product owner report 2026-12-02 (checklist in docs/ACCEPTANCE.md, no screenshot)
