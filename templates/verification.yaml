@@ -40,6 +40,18 @@ ops_sla:
   checks:
   - static render
   evidence: docs/screenshots/ops_sla.png (commit 4505484)
+- sha256: ca924881e65ae84e0ecd9ee9b81516ef9c430d4e2dc93dbe967cd417e12357a9
+  date: '2026-12-02'
+  tableau: Tableau Desktop 2026.2
+  rendering: true
+  interaction: true
+  checks:
+  - KPI values match (750 tickets, 6.9 h median, 58 open, 13.2% breach)
+  - sparklines fill strips, hover shows month and value
+  - two-field labels show one value at a time
+  - 'filter actions: bars filter monthly chart and other breakdown; KPI cards unchanged'
+  - workbook opens without data-source prompt
+  evidence: product owner report 2026-12-02 (checklist in docs/ACCEPTANCE.md, no screenshot)
 pnl_margin:
 - sha256: 5472d60d9e267025649fc5009a736c88c2785f1e8fe8dbc032aee8449addbc41
   date: 2026-11-26

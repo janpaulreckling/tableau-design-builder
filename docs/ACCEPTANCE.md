@@ -133,7 +133,7 @@ Template revision `95d0df788ea9` · rendering: **not verified** · interaction: 
 
 Workbook: `examples/ops_sla/output/tableau/ops_sla.twb` (rebuild: `.venv/bin/python scripts/build_examples.py`)
 
-Template revision `ca924881e65a` · rendering: **stale** · interaction: **not verified**
+Template revision `ca924881e65a` · rendering: **verified** · interaction: **verified**
 
 **Special attention**
 
