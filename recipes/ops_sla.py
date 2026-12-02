@@ -50,6 +50,7 @@ from tdb.twb_kit import (  # noqa: E402
     kpi_card,
     lines,
     run,
+    status_zone,
     tooltip,
     zone_box,
 )
@@ -134,6 +135,9 @@ for _v in SPARK_VALUES:
     K.spark_calc(f"Calc_spark_{_v[5:]}", f"Sparkline {_v[5:]} (shifted)", f"[{_v}]")
 
 # fixed instances of base columns
+calc("Calc_status_txt", "Period shown (text)", "string", "measure", "nominal",
+     '"Tickets created " + LEFT(DATENAME(\'month\',MIN([created_date])),3) + " " + STR(YEAR(MIN([created_date]))) + " to " + LEFT(DATENAME(\'month\',MAX([created_date])),3) + " " + STR(YEAR(MAX([created_date]))) + " · click a bar again to clear"')
+
 INST_BASE = K.inst_base = {
     "month": ("created_date", "Month-Trunc", "tmn:created_date:ok", "ordinal"),
     "month_c": ("created_date", "Month-Trunc", "tmn:created_date:qk", "quantitative"),
@@ -235,13 +239,15 @@ def worksheets() -> str:
         sort=f"<sort class='computed' column='{ref('priority')}' direction='ASC' using='{ref('Calc_sla_hours')}' />",
         axis_hide=hide_axis("cols", "Calc_median"), mark_style=MARK_BAR,
         reflines=ceiling_line("Calc_median", "Calc_sla_hours")))
+    out.append(K.status_sheet(STATUS, "Calc_status_txt"))
     return "".join(out)
 
 
 KPI_SHEETS = ["KPI tickets", "KPI median", "KPI backlog", "KPI sla"]
 CHARTS = ["SLA breach rate by month", "SLA breach rate by category", "Resolution time by priority"]
 SPARKS = [f"{k} trend" for k in KPI_SHEETS]  # "KPI ..." names: the validator keeps them out of every filter action
-SHEETS = [*KPI_SHEETS, *CHARTS]
+STATUS = "KPI period shown"  # header text sheet; the "KPI" prefix keeps it out of every filter action
+SHEETS = [*KPI_SHEETS, STATUS, *CHARTS]
 HIDDEN: list[str] = []
 
 
@@ -267,6 +273,7 @@ def dashboard() -> str:
                     run("Above ceiling / over SLA     ", INK, "Tableau Book", 9, 2),
                     run("■ ", LIGHT, "Tableau Book", 11, 2), run("Within ceiling", INK, "Tableau Book", 9, 2))
         + PLAIN + "</zone>",
+        status_zone(OUTER + 660, y_head + 30, iw - 660, STATUS),
     ]
     for i, name in enumerate(KPI_SHEETS):
         zones.append(kpi_card(OUTER + i * (kw + OUTER), y_kpi, kw, h_kpi, (11 + i, 4 + i, 15 + i), name, SPARKS[i]))
@@ -286,7 +293,7 @@ def dashboard() -> str:
 def action(n: int, src: str, fld: str) -> str:
     """Filter action: a bar on `src` filters every other chart on `fld` (the KPI cards and the source are excluded)."""
     cap = f"Filter from {src}"
-    exclude = ",".join([src, *KPI_SHEETS, *SPARKS, *HIDDEN])
+    exclude = ",".join([src, *KPI_SHEETS, STATUS, *SPARKS, *HIDDEN])
     expr = f"tsl:{DASH.replace(' ', '%20')}?%5B{DS}%5D.%5B{fld}%5D~s0=&lt;[{fld}]~na&gt;"
     return (
         f"    <action caption='{esc(cap)}' name='[Action{n}]'>\n"
@@ -308,7 +315,7 @@ def windows() -> str:
     cards = ("<cards><edge name='left'><strip size='160'><card type='pages' /><card type='filters' />"
              "<card type='marks' /></strip></edge></cards>")
     hidden = "".join(f"<window class='worksheet' hidden='true' name='{esc(n)}'>{cards}</window>"
-                     for n in [*KPI_SHEETS, *SPARKS, *HIDDEN, *CHARTS])
+                     for n in [*KPI_SHEETS, STATUS, *SPARKS, *HIDDEN, *CHARTS])
     views = "".join(f"<viewpoint name='{esc(n)}'><zoom type='entire-view' /></viewpoint>" for n in [*SHEETS, *SPARKS])
     return (f"  <windows source-height='30'>\n    {hidden}\n"
             f"    <window class='dashboard' maximized='true' name='{esc(DASH)}'>\n"

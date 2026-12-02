@@ -9,12 +9,12 @@ This page is the single source of truth for what each template covers and how fa
 | Template | Use case | Kind | Layouts | Control total reconciles | Tableau rendering | Tableau filter interaction | Template revision |
 |---|---|---|---|---|---|---|---|
 | `finance_close` | Month-end cash reconciliation close (finance operations) | `cash` | 3 (A/B/C previews, `tdb choose`) | the sum of the amount column | not verified | not verified | `c615a968328c` |
-| `sales_growth` | Sales and e-commerce growth (revenue, margin, month-over-month growth, top products) | `sales` | 1 | total revenue (sum of the amount column) | not verified | not verified | `3a9063ac15be` |
-| `finance_variance` | Budget vs actual variance (operating expenses by department and account) | `variance` | 1 | total actuals (sum of the actual column) | not verified | not verified | `a747b329e8ca` |
-| `ops_sla` | Support SLA (ticket volume, resolution time, open backlog, SLA breaches) | `ops` | 1 | the ticket count | stale (older revision checked) | not verified | `6c0fc8dd34bf` |
-| `ar_aging` | Accounts receivable aging (open AR, overdue share, 61+ exposure, DSO, who to call) | `receivables` | 1 | the open amount over unpaid invoices | stale (older revision checked) | not verified | `99afcf2a7132` |
-| `pnl_margin` | P&L margin structure (revenue, gross and operating margin vs prior year, by month and segment) | `pnl` | 1 | the plain sum of the amount column | stale (older revision checked) | not verified | `3fc5dfdecd87` |
-| `saas_retention` | Subscription revenue retention (MRR growth, net revenue retention, churn, customers with the largest MRR loss) | `subscriptions` | 1 | ending MRR of the latest month | not verified | not verified | `53b2bff10504` |
+| `sales_growth` | Sales and e-commerce growth (revenue, margin, month-over-month growth, top products) | `sales` | 1 | total revenue (sum of the amount column) | not verified | not verified | `c9fdfa6a0ef1` |
+| `finance_variance` | Budget vs actual variance (operating expenses by department and account) | `variance` | 1 | total actuals (sum of the actual column) | not verified | not verified | `95d0df788ea9` |
+| `ops_sla` | Support SLA (ticket volume, resolution time, open backlog, SLA breaches) | `ops` | 1 | the ticket count | stale (older revision checked) | not verified | `ca924881e65a` |
+| `ar_aging` | Accounts receivable aging (open AR, overdue share, 61+ exposure, DSO, who to call) | `receivables` | 1 | the open amount over unpaid invoices | stale (older revision checked) | not verified | `1a57a2ca4f9a` |
+| `pnl_margin` | P&L margin structure (revenue, gross and operating margin vs prior year, by month and segment) | `pnl` | 1 | the plain sum of the amount column | stale (older revision checked) | not verified | `f7fa709239fe` |
+| `saas_retention` | Subscription revenue retention (MRR growth, net revenue retention, churn, customers with the largest MRR loss) | `subscriptions` | 1 | ending MRR of the latest month | not verified | not verified | `6b669a908e44` |
 | `sales_pipeline` | Sales pipeline review (open and weighted pipeline, win rate, bookings, slipped deals) | `pipeline` | 1 | the open pipeline | verified | verified | `aebd7dfe20cc` |
 
 **How to read the Tableau columns:** *verified* means a person opened this exact template revision (sha256 prefix in the last column) with its sample data in Tableau Desktop and recorded it in `templates/verification.yaml`. *Stale* means an older revision was checked and the template has changed since. A record covers the template with its sample data, never an analyst's own file, so every build still shows its own status.

@@ -49,6 +49,7 @@ from tdb.twb_kit import (  # noqa: E402
     kpi_card,
     lines,
     run,
+    status_zone,
     tooltip,
     zone_box,
 )
@@ -169,6 +170,9 @@ calc("Calc_flag_nrr", "NRR below 100% flag", "string", "measure", "nominal",
 calc("Calc_flag_lost", "Churned or contracted flag", "string", "measure", "nominal",
      'IF MIN([lost_kind]) = "Churned" THEN "Churned" ELSE "Contracted" END')
 
+calc("Calc_status_txt", "Period shown (text)", "string", "measure", "nominal",
+     '"Window " + [Calc_window_txt] + " · click a bar again to clear"')
+
 INST_BASE = K.inst_base = {
     "month": ("month_label", "None", "none:month_label:nk", "nominal"),
     "month_c": ("month", "Month-Trunc", "tmn:month:qk", "quantitative"),
@@ -217,7 +221,8 @@ def f(key: str) -> str:
 KPI_SHEETS = ["KPI ending MRR", "KPI net new MRR", "KPI NRR", "KPI logo churn"]
 CHARTS = ["MRR by month", "Net revenue retention by segment", "Customers with the largest MRR loss"]
 SPARKS = [f"{k} trend" for k in KPI_SHEETS[:2]]  # "KPI ..." names: the validator keeps them out of filter actions
-SHEETS = [*KPI_SHEETS, *CHARTS]
+STATUS = "KPI period shown"  # header text sheet; the "KPI" prefix keeps it out of every filter action
+SHEETS = [*KPI_SHEETS, STATUS, *CHARTS]
 IN_WINDOW = at_least("Calc_in_window", 1, 1)
 
 
@@ -284,6 +289,7 @@ def worksheets() -> str:
         filters=keep("tier", [f"Top {S.TOP_N}"]),
         sort=f"<sort class='computed' column='{ref('customer')}' direction='DESC' using='{ref('Calc_lost')}' />",
         slices=slices("tier"), axis_hide=hide_axis("cols", "Calc_lost"), mark_style=MARK_BAR))
+    out.append(K.status_sheet(STATUS, "Calc_status_txt"))
     return "".join(out)
 
 
@@ -306,6 +312,7 @@ def dashboard() -> str:
                     run("Needs action (net MRR loss, NRR below 100%, customer left)     ", INK, "Tableau Book", 9, 2),
                     run("■ ", LIGHT, "Tableau Book", 11, 2), run("Other", INK, "Tableau Book", 9, 2))
         + PLAIN + "</zone>",
+        status_zone(OUTER + 660, y_head + 30, iw - 660, STATUS),
     ]
     for i, name in enumerate(KPI_SHEETS):
         x = OUTER + i * (kw + OUTER)
@@ -330,7 +337,7 @@ def dashboard() -> str:
 def action(n: int, src: str, fld: str, also_exclude: tuple[str, ...] = ()) -> str:
     """Filter action from `src` on `fld`; the KPI cards, the source and `also_exclude` are never filtered."""
     cap = f"Filter from {src}"
-    exclude = ",".join([src, *KPI_SHEETS, *SPARKS, *also_exclude])
+    exclude = ",".join([src, *KPI_SHEETS, STATUS, *SPARKS, *also_exclude])
     dash = esc(DASH).replace(" ", "%20")
     expr = f"tsl:{dash}?%5B{DS}%5D.%5B{fld}%5D~s0=&lt;[{fld}]~na&gt;"
     return (
@@ -355,7 +362,7 @@ def windows() -> str:
     cards = ("<cards><edge name='left'><strip size='160'><card type='pages' /><card type='filters' />"
              "<card type='marks' /></strip></edge></cards>")
     hidden = "".join(f"<window class='worksheet' hidden='true' name='{esc(n)}'>{cards}</window>"
-                     for n in [*KPI_SHEETS, *SPARKS, *CHARTS])
+                     for n in [*KPI_SHEETS, STATUS, *SPARKS, *CHARTS])
     views = "".join(f"<viewpoint name='{esc(n)}'><zoom type='entire-view' /></viewpoint>" for n in [*SHEETS, *SPARKS])
     return (f"  <windows source-height='30'>\n    {hidden}\n"
             f"    <window class='dashboard' maximized='true' name='{esc(DASH)}'>\n"

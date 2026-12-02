@@ -175,13 +175,13 @@ def test_workbook_has_at_most_three_views_below_the_kpi_row_and_one_filter_actio
     text = TWB.read_text(encoding="utf-8")
     sheets = re.findall(r"<worksheet name='([^']*)'", text)
     kpis = ["KPI actual", "KPI budget", "KPI variance", "KPI variance pct"]
-    assert sheets == [*kpis, *(f"{k} trend" for k in kpis), *SHEETS]  # each card carries a sparkline sheet
+    assert sheets == [*kpis, *(f"{k} trend" for k in kpis), *SHEETS, "KPI period shown"]  # sparklines per card; status line last
     actions = re.findall(r"<source dashboard='Budget variance dashboard' type='sheet' worksheet='([^']*)'", text)
     assert actions == ["Variance by department"]
     (exclude,) = re.findall(r"<param name='exclude' value='([^']*)'", text)
     targets = set(exclude.split(","))
     assert not targets & {"Monthly actual vs budget", "Top 10 accounts"}  # these two are filtered
-    assert {*kpis, *(f"{k} trend" for k in kpis)} <= targets  # the cards and their sparklines never filter
+    assert {*kpis, "KPI period shown", *(f"{k} trend" for k in kpis)} <= targets  # the cards and their sparklines never filter
 
 
 def test_single_accent_and_colour_only_through_encodings() -> None:

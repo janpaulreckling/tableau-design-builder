@@ -51,6 +51,7 @@ from tdb.twb_kit import (  # noqa: E402
     kpi_card,
     lines,
     run,
+    status_zone,
     tooltip,
     zone_box,
 )
@@ -138,6 +139,9 @@ for _v in SPARK_VALUES:
 # Rank and top-N come from the CSV (account_tier, written by src/tdb/derive.py), not from table calculations.
 
 # fixed instances of base columns
+calc("Calc_status_txt", "Period shown (text)", "string", "measure", "nominal",
+     '"Plan and actuals " + LEFT(DATENAME(\'month\',MIN([period])),3) + " " + STR(YEAR(MIN([period]))) + " to " + LEFT(DATENAME(\'month\',MAX([period])),3) + " " + STR(YEAR(MAX([period]))) + " · click a department bar again to clear"')
+
 INST_BASE = K.inst_base = {
     "tier": ("account_tier", "None", "none:account_tier:nk", "nominal"),
     "department": ("department", "None", "none:department:nk", "nominal"),
@@ -268,10 +272,12 @@ def worksheets() -> str:
         sort=f"<sort class='computed' column='{ref('account')}' direction='DESC' using='{ref('Calc_adverse')}' />",
         slices=f"<slices><column>{ref('tier')}</column></slices>",
         axis_hide=hide_axis("cols", "Calc_adverse"), mark_style=MARK_BAR, cell_fmt=""))
+    out.append(K.status_sheet(STATUS, "Calc_status_txt"))
     return "".join(out)
 
 
-SHEETS = ["KPI actual", "KPI budget", "KPI variance", "KPI variance pct", "Monthly actual vs budget",
+STATUS = "KPI period shown"  # header text sheet; the "KPI" prefix keeps it out of every filter action
+SHEETS = ["KPI actual", "KPI budget", "KPI variance", "KPI variance pct", STATUS, "Monthly actual vs budget",
           "Variance by department", "Top 10 accounts"]
 KPI_SHEETS = SHEETS[:4]
 SPARKS = [f"{k} trend" for k in KPI_SHEETS]  # "KPI ..." names: the validator keeps them out of every filter action
@@ -300,6 +306,7 @@ def dashboard() -> str:
                     run("Unfavorable     ", INK, "Tableau Book", 9, 2),
                     run("■ ", LIGHT, "Tableau Book", 11, 2), run("Favorable", INK, "Tableau Book", 9, 2))
         + PLAIN + "</zone>",
+        status_zone(OUTER + 660, y_head + 30, iw - 660, STATUS),
     ]
     for i, name in enumerate(KPI_SHEETS):
         zones.append(kpi_card(OUTER + i * (kw + OUTER), y_kpi, kw, h_kpi, (11 + i, 4 + i, 15 + i), name, SPARKS[i]))
@@ -320,7 +327,7 @@ def actions() -> str:
     """One filter action: a department bar filters the monthly chart and the account ranking (not the KPI cards)."""
     src, fld = "Variance by department", "department"
     cap = f"Filter from {src}"
-    exclude = ",".join([src, *KPI_SHEETS, *SPARKS, *HIDDEN])
+    exclude = ",".join([src, *KPI_SHEETS, STATUS, *SPARKS, *HIDDEN])
     expr = f"tsl:{DASH.replace(' ', '%20')}?%5B{DS}%5D.%5B{fld}%5D~s0=&lt;[{fld}]~na&gt;"
     return (
         f"    <action caption='{esc(cap)}' name='[Action1]'>\n"
@@ -337,7 +344,7 @@ def windows() -> str:
     cards = ("<cards><edge name='left'><strip size='160'><card type='pages' /><card type='filters' />"
              "<card type='marks' /></strip></edge></cards>")
     hidden = "".join(f"<window class='worksheet' hidden='true' name='{esc(n)}'>{cards}</window>"
-                     for n in [*KPI_SHEETS, *SPARKS, *HIDDEN, "Monthly actual vs budget", "Variance by department", "Top 10 accounts"])
+                     for n in [*KPI_SHEETS, STATUS, *SPARKS, *HIDDEN, "Monthly actual vs budget", "Variance by department", "Top 10 accounts"])
     views = "".join(f"<viewpoint name='{esc(n)}'><zoom type='entire-view' /></viewpoint>" for n in [*SHEETS, *SPARKS])
     return (f"  <windows source-height='30'>\n    {hidden}\n"
             f"    <window class='dashboard' maximized='true' name='{esc(DASH)}'>\n"

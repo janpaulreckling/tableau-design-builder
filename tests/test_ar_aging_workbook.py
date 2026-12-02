@@ -46,7 +46,7 @@ def test_recipe_output_is_the_committed_template_and_validates(tmp_path: Path) -
 
 def test_four_kpi_cards_and_three_views_and_the_fourth_card_takes_its_label_from_the_csv() -> None:
     root = ET.parse(TWB).getroot()
-    assert [w.get("name") for w in root.iter("worksheet")] == [*KPIS, *CHARTS]
+    assert [w.get("name") for w in root.iter("worksheet")] == [*KPIS, *CHARTS, "KPI as-of date"]
     card = ET.tostring(_ws(root, "KPI days"), encoding="unicode")
     assert "usr:Calc_kpi4_label:nk" in card and "usr:Calc_kpi4_context:nk" in card and ">DSO<" not in card
 
@@ -88,5 +88,5 @@ def test_filter_actions_never_touch_the_kpi_cards() -> None:
     assert src == [CHARTS[0], CHARTS[1]]
     excl = [set(next(p.get("value", "") for p in a.iter("param") if p.get("name") == "exclude").split(","))
             for a in acts]
-    assert excl[0] == {CHARTS[0], CHARTS[2], *KPIS}  # a bucket filters only the customers
-    assert excl[1] == {CHARTS[1], *KPIS}             # a customer filters the buckets and coming due
+    assert excl[0] == {CHARTS[0], CHARTS[2], *KPIS, "KPI as-of date"}  # a bucket filters only the customers
+    assert excl[1] == {CHARTS[1], *KPIS, "KPI as-of date"}             # a customer filters the buckets and coming due

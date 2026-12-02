@@ -194,6 +194,15 @@ class Kit:
             f"          </pane>\n        </panes>\n        <rows>{rows}</rows>\n        <cols>{cols}</cols>\n"
             "      </table>\n    </worksheet>\n")
 
+    def status_sheet(self, name: str, calc: str) -> str:
+        """Header status line (right-aligned text from one string calc). Name it "KPI ..." so no filter action reaches it."""
+        return self.sheet(
+            name, used=[calc], mark="Text", encodings=f"<text column='{self.ref(calc)}' />",
+            label="<customized-label>" + formatted(run(self.field(calc), INK, "Tableau Semibold", 9))
+            + "</customized-label>", table_bg=CANVAS,
+            mark_style="<format attr='mark-labels-show' value='true' /><format attr='mark-labels-cull' value='false' />"
+                       "<format attr='mark-labels-mode' value='all' /><format attr='text-align' value='right' />")
+
     def kpi_sheet(self, name: str, value: str, label: str, context: list[str], extra: list[str],
                   label_field: str = "") -> str:
         """A KPI card: big value, label, grey context line. `label_field` takes the label from a calc (a card whose
@@ -261,3 +270,8 @@ def kpi_card(x: int, y: int, w: int, h: int, ids: tuple[int, int, int], kpi: str
             f'<zone {zone_box(x + CARD_INNER, y + CARD_INNER + ih - SPARK_PX, w - 2 * CARD_INNER, SPARK_PX)} '
             f'fixed-size="{SPARK_PX}" is-fixed="true" id="{sid}" name="{esc(spark)}" show-title="false">{child}</zone>'
             f"{box}</zone>")
+
+
+def status_zone(x: int, y: int, w: int, name: str, zone_id: int = 20) -> str:
+    """Dashboard zone for a status sheet, 22 px high, under the header legend."""
+    return f'<zone {zone_box(x, y, w, 22)} id="{zone_id}" name="{esc(name)}" show-title="false">' + PLAIN + "</zone>"

@@ -10,9 +10,9 @@
   ],
   "warnings": []
  },
- "template_sha256": "99afcf2a71326604",
- "working_copy": "work/jobs/20261129-153033-8dfb/tableau/ar_aging.twb",
- "data_dir": "work/jobs/20261129-153033-8dfb/workbook_data",
+ "template_sha256": "1a57a2ca4f9a5835",
+ "working_copy": "work/jobs/20261201-134325-1d3b/tableau/ar_aging.twb",
+ "data_dir": "work/jobs/20261201-134325-1d3b/workbook_data",
  "validation": {
   "ok": true,
   "checks": {
@@ -42,5 +42,5 @@
  "design_previews": "",
  "dropped_interactions": [],
  "tableau_rendering": "UNVERIFIED",
- "created_at": 1795984233.470329
+ "created_at": 1796150605.854388
 }

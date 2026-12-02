@@ -56,7 +56,7 @@ def test_recipe_output_is_the_committed_template_and_validates(tmp_path: Path) -
 def test_kpi_cards_compare_with_last_month_and_retention_is_a_ratio_of_sums() -> None:
     root = ET.parse(TWB).getroot()
     sparks = [f"{k} trend" for k in KPIS[:2]]  # MRR cards carry a sparkline; NRR and churn are cohort ratios
-    assert [w.get("name") for w in root.iter("worksheet")] == [*KPIS, *sparks, *CHARTS]
+    assert [w.get("name") for w in root.iter("worksheet")] == [*KPIS, *sparks, *CHARTS, "KPI period shown"]
     assert _formula(root, "Calc_end_cur") == "ZN(SUM(IF [months_back] = 0 THEN [mrr] END))"
     assert _formula(root, "Calc_end_prev") == "ZN(SUM(IF [months_back] = 1 THEN [mrr] END))"
     assert "ABS([Calc_end_prev])" in _formula(root, "Calc_end_vs") and '" vs last month"' in _formula(root, "Calc_end_vs")
@@ -113,7 +113,7 @@ def test_filter_actions_start_at_segments_and_customers_and_never_touch_the_kpi_
     assert [s.get("worksheet") for s in src if s is not None] == CHARTS[1:]
     excl = [set(next(p.get("value", "") for p in a.iter("param") if p.get("name") == "exclude").split(","))
             for a in acts]
-    sparks = {f"{k} trend" for k in KPIS[:2]}  # the cards and their sparklines never filter
+    sparks = {f"{k} trend" for k in KPIS[:2]} | {"KPI period shown"}  # the cards and their sparklines never filter
     assert excl == [{CHARTS[1], *KPIS, *sparks}, {CHARTS[2], CHARTS[1], *KPIS, *sparks}]
     links = [a.find("link") for a in acts]
     exprs = [str(lk.get("expression")) for lk in links if lk is not None]

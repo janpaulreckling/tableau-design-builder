@@ -45,6 +45,7 @@ from tdb.twb_kit import (  # noqa: E402
     kpi_card,
     lines,
     run,
+    status_zone,
     tooltip,
     zone_box,
 )
@@ -125,6 +126,9 @@ calc("Calc_latest_lbl", "Latest month (label)", "string", "measure", "nominal",
 calc("Calc_prior_lbl", "Prior month (label)", "string", "measure", "nominal",
      "MIN(LEFT(DATENAME('month',DATEADD('month',-1,[Calc_latest_m])), 3) + \" \" "
      "+ STR(YEAR(DATEADD('month',-1,[Calc_latest_m]))))")
+# header status line: the period the cards describe, computed from the data (a "KPI" sheet, never filtered)
+calc("Calc_status_txt", "Period shown (text)", "string", "measure", "nominal",
+     '"Latest month " + [Calc_latest_lbl] + " vs " + [Calc_prior_lbl] + " · click a bar again to clear"')
 # Tableau Desktop renders an empty sheet when a row-level dimension that reads a base column absent from every
 # shelf (product_tier here, filter-only) sits on colour or tooltip. Same idiom as finance_variance's working
 # colour flag: an aggregate measure calc (ATTR over the tier), usr: instance, nominal.
@@ -220,6 +224,7 @@ def worksheets() -> str:
         out.append(K.spark_sheet(spark, month="month_c", plot=f"Calc_spark_{plot}", value=value, color_flag="Calc_one",
                                  used=["Calc_spark_win"], filters=spark_filter(), tip=tip))
 
+    out.append(K.status_sheet(STATUS, "Calc_status_txt"))
     month_tip = tooltip(run(f"&lt;{ref('month')}&gt;", INK, "Tableau Semibold", 11), NL,
                         run(f"&lt;{ref('rev')}&gt; revenue in the month", "#475569", "Tableau Book", 10))
     out.append(sheet(
@@ -265,7 +270,8 @@ def worksheets() -> str:
     return "".join(out)
 
 
-SHEETS = ["KPI revenue", "KPI margin", "KPI growth", "KPI orders", "Monthly revenue", "Top 10 products",
+STATUS = "KPI period shown"  # header text sheet; the "KPI" prefix keeps it out of every filter action
+SHEETS = ["KPI revenue", "KPI margin", "KPI growth", "KPI orders", STATUS, "Monthly revenue", "Top 10 products",
           "Revenue by category"]
 KPI_SHEETS = SHEETS[:4]
 SPARKS = [f"{k} trend" for k in KPI_SHEETS]  # "KPI ..." names: the validator keeps them out of every filter action
@@ -294,6 +300,7 @@ def dashboard() -> str:
                     run("Latest month · top 3 products     ", INK, "Tableau Book", 9, 2),
                     run("■ ", SLATE, "Tableau Book", 11, 2), run("Other", INK, "Tableau Book", 9, 2))
         + PLAIN + "</zone>",
+        status_zone(OUTER + 800, y_head + 30, iw - 800, STATUS),
     ]
     for i, name in enumerate(KPI_SHEETS):
         zones.append(kpi_card(OUTER + i * (kw + OUTER), y_kpi, kw, h_kpi, (11 + i, 4 + i, 15 + i), name, SPARKS[i]))
@@ -315,7 +322,7 @@ def actions() -> str:
     for n, (src, fld, other) in enumerate([("Top 10 products", "product", "Revenue by category"),
                                             ("Revenue by category", "category", "Top 10 products")], start=1):
         cap = f"Filter from {src}"
-        exclude = ",".join([src, other, *KPI_SHEETS, *SPARKS, *HIDDEN])
+        exclude = ",".join([src, other, *KPI_SHEETS, STATUS, *SPARKS, *HIDDEN])
         expr = (f"tsl:{DASH.replace(' ', '%20')}?%5B{DS}%5D.%5B{fld}%5D~s0=&lt;[{fld}]~na&gt;")
         out.append(
             f"    <action caption='{esc(cap)}' name='[Action{n}]'>\n"
@@ -333,7 +340,7 @@ def windows() -> str:
     cards = ("<cards><edge name='left'><strip size='160'><card type='pages' /><card type='filters' />"
              "<card type='marks' /></strip></edge></cards>")
     hidden = "".join(f"<window class='worksheet' hidden='true' name='{esc(n)}'>{cards}</window>"
-                     for n in [*KPI_SHEETS, *SPARKS, *HIDDEN, "Monthly revenue", "Top 10 products", "Revenue by category"])
+                     for n in [*KPI_SHEETS, STATUS, *SPARKS, *HIDDEN, "Monthly revenue", "Top 10 products", "Revenue by category"])
     views = "".join(f"<viewpoint name='{esc(n)}'><zoom type='entire-view' /></viewpoint>" for n in [*SHEETS, *SPARKS])
     return (f"  <windows source-height='30'>\n    {hidden}\n"
             f"    <window class='dashboard' maximized='true' name='{esc(DASH)}'>\n"

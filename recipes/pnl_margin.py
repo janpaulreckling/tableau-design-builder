@@ -50,6 +50,7 @@ from tdb.twb_kit import (  # noqa: E402
     kpi_card,
     lines,
     run,
+    status_zone,
     tooltip,
     zone_box,
 )
@@ -161,6 +162,9 @@ calc("Calc_flag_gm", "Margin below PY flag", "string", "measure", "nominal",
 calc("Calc_flag_cost", "Operating cost share above PY flag", "string", "measure", "nominal",
      f'IF [Calc_share_cur] > [Calc_share_py] AND MIN([category_norm]) <> "{P.INT_TAX}" THEN "Above PY" ELSE "Other" END')
 
+calc("Calc_status_txt", "Period shown (text)", "string", "measure", "nominal",
+     '"Current " + [Calc_window_txt] + " vs prior year · click a bar again to clear"')
+
 INST_BASE = K.inst_base = {
     "month": ("month_label", "None", "none:month_label:nk", "nominal"),
     "month_c": ("period", "Month-Trunc", "tmn:period:qk", "quantitative"),
@@ -209,7 +213,8 @@ def f(key: str) -> str:
 KPI_SHEETS = ["KPI revenue", "KPI gross margin", "KPI operating margin", "KPI operating income"]
 CHARTS = ["Monthly revenue and margin", "Gross margin by segment", "Costs as a share of revenue"]
 SPARKS = [f"{k} trend" for k in KPI_SHEETS]  # "KPI ..." names: the validator keeps them out of every filter action
-SHEETS = [*KPI_SHEETS, *CHARTS]
+STATUS = "KPI period shown"  # header text sheet; the "KPI" prefix keeps it out of every filter action
+SHEETS = [*KPI_SHEETS, STATUS, *CHARTS]
 COMPARED = keep("comp", [P.CURRENT, P.PRIOR])
 
 
@@ -278,6 +283,7 @@ def worksheets() -> str:
         filters=COMPARED + at_least("Calc_is_cost", 1, 1),
         sort=f"<sort class='computed' column='{ref('category')}' direction='DESC' using='{ref('Calc_share_cur')}' />",
         slices=slices("comp", "Calc_is_cost"), axis_hide=hide_axis("cols", "Calc_share_cur"), mark_style=MARK_BAR))
+    out.append(K.status_sheet(STATUS, "Calc_status_txt"))
     return "".join(out)
 
 
@@ -300,6 +306,7 @@ def dashboard() -> str:
                     run("Worse than prior year (margin down, cost share up)     ", INK, "Tableau Book", 9, 2),
                     run("■ ", LIGHT, "Tableau Book", 11, 2), run("Other", INK, "Tableau Book", 9, 2))
         + PLAIN + "</zone>",
+        status_zone(OUTER + 660, y_head + 30, iw - 660, STATUS),
     ]
     for i, name in enumerate(KPI_SHEETS):
         zones.append(kpi_card(OUTER + i * (kw + OUTER), y_kpi, kw, h_kpi, (11 + i, 4 + i, 15 + i), name, SPARKS[i]))
@@ -319,7 +326,7 @@ def dashboard() -> str:
 def action(n: int, src: str, fld: str) -> str:
     """Filter action from `src` on `fld` to the other two charts; the KPI cards and the source are never filtered."""
     cap = f"Filter from {src}"
-    exclude = ",".join([src, *KPI_SHEETS, *SPARKS])
+    exclude = ",".join([src, *KPI_SHEETS, STATUS, *SPARKS])
     dash = esc(DASH).replace(" ", "%20")
     expr = f"tsl:{dash}?%5B{DS}%5D.%5B{fld}%5D~s0=&lt;[{fld}]~na&gt;"
     return (
@@ -343,7 +350,7 @@ def windows() -> str:
     cards = ("<cards><edge name='left'><strip size='160'><card type='pages' /><card type='filters' />"
              "<card type='marks' /></strip></edge></cards>")
     hidden = "".join(f"<window class='worksheet' hidden='true' name='{esc(n)}'>{cards}</window>"
-                     for n in [*KPI_SHEETS, *SPARKS, *CHARTS])
+                     for n in [*KPI_SHEETS, STATUS, *SPARKS, *CHARTS])
     views = "".join(f"<viewpoint name='{esc(n)}'><zoom type='entire-view' /></viewpoint>" for n in [*SHEETS, *SPARKS])
     return (f"  <windows source-height='30'>\n    {hidden}\n"
             f"    <window class='dashboard' maximized='true' name='{esc(DASH)}'>\n"

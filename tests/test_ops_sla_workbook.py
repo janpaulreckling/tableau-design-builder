@@ -59,7 +59,7 @@ def test_workbook_passes_validation_and_fits_the_canvas() -> None:
 def test_four_kpis_and_three_views() -> None:
     text = _text()
     sparks = [f"{k} trend" for k in KPIS]  # each card carries a sparkline sheet
-    assert re.findall(r"<worksheet name='([^']*)'", text) == [*KPIS, *sparks, *CHARTS]
+    assert re.findall(r"<worksheet name='([^']*)'", text) == [*KPIS, *sparks, *CHARTS, "KPI period shown"]
     assert "<dashboard name='SLA dashboard'>" in text
     assert "Support SLA · Resolution and Backlog" in text and "Click a bar to filter" in text
     assert "Above ceiling / over SLA" in text and "Within ceiling" in text
@@ -123,7 +123,7 @@ def test_two_filter_actions_with_the_right_sources_and_excludes() -> None:
     assert [a.find("source").get("worksheet") for a in acts] == [CHARTS[1], CHARTS[2]]  # type: ignore[union-attr]
     for a, src, fld in zip(acts, (CHARTS[1], CHARTS[2]), ("category", "priority"), strict=True):
         exclude = set(next(p.get("value", "") for p in a.iter("param") if p.get("name") == "exclude").split(","))
-        assert exclude == {src, *KPIS, *(f"{k} trend" for k in KPIS)}  # month + other bar filtered, cards never
+        assert exclude == {src, *KPIS, "KPI period shown", *(f"{k} trend" for k in KPIS)}  # cards never
         link = a.find("link")
         assert link is not None and f"%5B{fld}%5D" in link.get("expression", "")
 

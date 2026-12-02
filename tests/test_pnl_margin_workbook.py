@@ -52,7 +52,7 @@ def test_recipe_output_is_the_committed_template_and_validates(tmp_path: Path) -
 def test_four_kpi_cards_compare_with_the_prior_year_or_say_why_not() -> None:
     root = ET.parse(TWB).getroot()
     sparks = [f"{k} trend" for k in KPIS]  # each card carries a sparkline sheet
-    assert [w.get("name") for w in root.iter("worksheet")] == [*KPIS, *sparks, *CHARTS]
+    assert [w.get("name") for w in root.iter("worksheet")] == [*KPIS, *sparks, *CHARTS, "KPI period shown"]
     for vs in ("Calc_revenue_vs", "Calc_gm_vs", "Calc_om_vs", "Calc_opinc_vs"):
         text = _formula(root, vs)
         assert "MIN([py_ok]) = 1" in text and "MIN([py_note])" in text and '" vs PY"' in text
@@ -105,7 +105,7 @@ def test_filter_actions_link_months_and_segments_and_never_touch_the_kpi_cards()
     assert [a.find("source").get("worksheet") for a in acts] == CHARTS[:2]  # type: ignore[union-attr]
     excl = [set(next(p.get("value", "") for p in a.iter("param") if p.get("name") == "exclude").split(","))
             for a in acts]
-    sparks = {f"{k} trend" for k in KPIS}  # the cards and their sparklines never filter
+    sparks = {f"{k} trend" for k in KPIS} | {"KPI period shown"}  # the cards and their sparklines never filter
     assert excl == [{CHARTS[0], *KPIS, *sparks}, {CHARTS[1], *KPIS, *sparks}]
     exprs = [str(a.find("link").get("expression")) for a in acts]  # type: ignore[union-attr]
     assert "%5Bmonth_label%5D" in exprs[0] and "%5Bsegment%5D" in exprs[1]

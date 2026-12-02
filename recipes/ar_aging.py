@@ -45,6 +45,7 @@ from tdb.twb_kit import (  # noqa: E402
     formatted,
     lines,
     run,
+    status_zone,
     tooltip,
     zone_box,
 )
@@ -123,6 +124,9 @@ calc("Calc_flag_top", "Top-3 flag", "string", "measure", "nominal",
 calc("Calc_flag_due", "Not-yet-due flag", "string", "measure", "nominal",
      'IF [Calc_not_due] > 0 THEN "Not yet due" ELSE "None" END')
 
+calc("Calc_status_txt", "Period shown (text)", "string", "measure", "nominal",
+     '"As of " + [Calc_asof_txt] + " · total portfolio · click a bar again to clear"')
+
 INST_BASE = K.inst_base = {
     "bucket": ("aging_bucket", "None", "none:aging_bucket:nk", "nominal"),
     "customer": ("customer", "None", "none:customer:nk", "nominal"),
@@ -154,7 +158,8 @@ def tip(head: str, *body: str) -> str:
 
 KPI_SHEETS = ["KPI open AR", "KPI overdue share", "KPI over 60", "KPI days"]
 CHARTS = ["Open AR by days past due", "Top 10 overdue customers", "Coming due"]
-SHEETS = [*KPI_SHEETS, *CHARTS]
+STATUS = "KPI as-of date"  # header text sheet; the "KPI" prefix keeps it out of every filter action
+SHEETS = [*KPI_SHEETS, STATUS, *CHARTS]
 
 
 def worksheets() -> str:
@@ -213,6 +218,7 @@ def worksheets() -> str:
         filters=keep("window", R.DUE_WINDOWS),
         sort=f"<sort class='computed' column='{ref('window')}' direction='ASC' using='{ref('Calc_window_order')}' />",
         axis_hide=hide_axis("rows", "Calc_not_due"), mark_style=MARK_BAR))
+    out.append(K.status_sheet(STATUS, "Calc_status_txt"))
     return "".join(out)
 
 
@@ -235,6 +241,7 @@ def dashboard() -> str:
                     run(f"{RISK_FROM}+ days past due / top 3 overdue     ", INK, "Tableau Book", 9, 2),
                     run("■ ", LIGHT, "Tableau Book", 11, 2), run("Other", INK, "Tableau Book", 9, 2))
         + PLAIN + "</zone>",
+        status_zone(OUTER + 660, y_head + 30, iw - 660, STATUS),
     ]
     for i, name in enumerate(KPI_SHEETS):
         zones.append(f'<zone {zone_box(OUTER + i * (kw + OUTER), y_kpi, kw, h_kpi)} id="{4 + i}" '
@@ -255,7 +262,7 @@ def dashboard() -> str:
 def action(n: int, src: str, fld: str, also_exclude: list[str]) -> str:
     """Filter action from `src` on `fld`; the KPI cards, the source and `also_exclude` are never filtered."""
     cap = f"Filter from {src}"
-    exclude = ",".join([src, *KPI_SHEETS, *also_exclude])
+    exclude = ",".join([src, *KPI_SHEETS, STATUS, *also_exclude])
     expr = f"tsl:{DASH.replace(' ', '%20')}?%5B{DS}%5D.%5B{fld}%5D~s0=&lt;[{fld}]~na&gt;"
     return (
         f"    <action caption='{esc(cap)}' name='[Action{n}]'>\n"
