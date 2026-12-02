@@ -325,7 +325,7 @@ def dashboard() -> str:
         f'<zone {zone_box(OUTER, y_head, 640, h_head)} id="2" type-v2="text">'
         + formatted(lines(run("Sales Pipeline · Open Deals, Win Rate and Bookings", INK, "Tableau Bold", 20),
                           run("How much is in play, will it close, and which deals have slipped · Click a close "
-                              "month, a stage or a deal to filter", MUTED, "Tableau Book", 9))) + PLAIN + "</zone>",
+                              "month, a stage or a deal to filter · USD", MUTED, "Tableau Book", 9))) + PLAIN + "</zone>",
         f'<zone {zone_box(OUTER + 660, y_head + 6, iw - 660, 24)} id="3" type-v2="text">'
         + formatted(run("■ ", ACCENT, "Tableau Book", 11, 2),
                     run("Needs action (close date passed, deal still open)     ", INK, "Tableau Book", 9, 2),

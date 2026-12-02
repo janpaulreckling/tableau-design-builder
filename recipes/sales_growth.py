@@ -293,7 +293,7 @@ def dashboard() -> str:
     zones = [
         f'<zone {zone_box(OUTER, y_head, 780, h_head)} id="2" type-v2="text">'
         + formatted(lines(run("Sales Growth · Revenue &amp; Top Products", INK, "Tableau Bold", 20),
-                          run("Revenue, margin and month-over-month growth · Click any bar to filter", MUTED,
+                          run("Revenue, margin and month-over-month growth · Click any bar to filter · USD", MUTED,
                               "Tableau Book", 9))) + PLAIN + "</zone>",
         f'<zone {zone_box(OUTER + 800, y_head + 6, iw - 800, 24)} id="3" type-v2="text">'
         + formatted(run("■ ", ACCENT, "Tableau Book", 11, 2),

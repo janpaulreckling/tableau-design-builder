@@ -300,7 +300,7 @@ def dashboard() -> str:
         f'<zone {zone_box(OUTER, y_head, 640, h_head)} id="2" type-v2="text">'
         + formatted(lines(run("Profit &amp; Margin · P&amp;L by Month and Segment", INK, "Tableau Bold", 20),
                           run("Where margin is made or lost against the prior year · Click a month or a segment "
-                              "to filter", MUTED, "Tableau Book", 9))) + PLAIN + "</zone>",
+                              "to filter · USD", MUTED, "Tableau Book", 9))) + PLAIN + "</zone>",
         f'<zone {zone_box(OUTER + 660, y_head + 6, iw - 660, 24)} id="3" type-v2="text">'
         + formatted(run("■ ", ACCENT, "Tableau Book", 11, 2),
                     run("Worse than prior year (margin down, cost share up)     ", INK, "Tableau Book", 9, 2),

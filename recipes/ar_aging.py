@@ -234,7 +234,7 @@ def dashboard() -> str:
     zones = [
         f'<zone {zone_box(OUTER, y_head, 640, h_head)} id="2" type-v2="text">'
         + formatted(lines(run("Accounts Receivable · Aging and Collections", INK, "Tableau Bold", 20),
-                          run("How much is owed, how old it is, and who to call first · Click a bar to filter",
+                          run("How much is owed, how old it is, and who to call first · Click a bar to filter · USD",
                               MUTED, "Tableau Book", 9))) + PLAIN + "</zone>",
         f'<zone {zone_box(OUTER + 660, y_head + 6, iw - 660, 24)} id="3" type-v2="text">'
         + formatted(run("■ ", ACCENT, "Tableau Book", 11, 2),

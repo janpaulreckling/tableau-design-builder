@@ -53,8 +53,8 @@ TEMPLATE_AGE = {"0-3 days": "#CBD5E1", "4-7 days": "#94A3B8", "8-14 days": ACCEN
                 "30+ days": ACCENT, "15+ days": ACCENT}
 TEMPLATE_TEXT = [  # (v9 text, generic text): every pair must hit, so a recipe change cannot slip through
     ("Cash Reconciliation · November 2026 Close", "Cash Reconciliation · Period Close"),
-    ("Northwind Outfitters · Stripe &amp; bank receipts vs. ERP invoices · as of Nov 17, 2026 · Click any bar to filter",
-     "Card payments &amp; bank receipts vs. ERP invoices · Click any bar to filter"),
+    ("Northwind Outfitters · Stripe &amp; bank receipts vs. ERP invoices · as of Nov 17, 2026 · Click any bar to filter · USD",
+     "Card payments &amp; bank receipts vs. ERP invoices · Click any bar to filter · USD"),
     ("Share of all 58 November payments by match tier and outcome", "Share of all payments in the period by match tier and outcome"),
     ("Open items · 14 payments waiting for review", "Open items · payments waiting for review"),
     ("View 14 Open Items", "View Open Items"),
@@ -313,7 +313,7 @@ def main() -> None:
 
     title = (f'<zone {u(pad, header_y, 700, 65)} id="2" type-v2="text"><formatted-text>'
              f"{run('Cash Reconciliation · November 2026 Close', 20, INK, 'Tableau Bold')}{NL}"
-             f"{run('Northwind Outfitters · Stripe &amp; bank receipts vs. ERP invoices · as of Nov 17, 2026 · Click any bar to filter', 9, MUTED)}"
+             f"{run('Northwind Outfitters · Stripe &amp; bank receipts vs. ERP invoices · as of Nov 17, 2026 · Click any bar to filter · USD', 9, MUTED)}"
              f"</formatted-text>{plain_style()}</zone>")
     legend = (f'<zone {u(W - pad - 470, header_y + 2, 470, 24)} id="70" type-v2="text"><formatted-text>'
               f"{run('■ ', 11, C_AUTO, align='2')}{run('Auto-matched     ', 9, INK, align='2')}"

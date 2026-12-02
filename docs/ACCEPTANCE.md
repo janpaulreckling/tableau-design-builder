@@ -26,7 +26,7 @@ Per template, send one line: `<template>: rendering PASS|FAIL, interaction PASS|
 
 Workbook: `examples/cash_close_review/output/tableau/finance_close.twb` (rebuild: `.venv/bin/python scripts/build_examples.py`)
 
-Template revision `c615a968328c` · rendering: **verified** · interaction: **verified**
+Template revision `20e462a99c66` · rendering: **stale** · interaction: **stale**
 
 **Numbers**
 
@@ -58,7 +58,7 @@ Template revision `c615a968328c` · rendering: **verified** · interaction: **ve
 
 Workbook: `examples/sales_growth/output/tableau/sales_growth.twb` (rebuild: `.venv/bin/python scripts/build_examples.py`)
 
-Template revision `c9fdfa6a0ef1` · rendering: **verified** · interaction: **verified**
+Template revision `de87f0c3c0b5` · rendering: **stale** · interaction: **stale**
 
 **Special attention**
 
@@ -95,7 +95,7 @@ Template revision `c9fdfa6a0ef1` · rendering: **verified** · interaction: **ve
 
 Workbook: `examples/finance_variance/output/tableau/finance_variance.twb` (rebuild: `.venv/bin/python scripts/build_examples.py`)
 
-Template revision `95d0df788ea9` · rendering: **verified** · interaction: **verified**
+Template revision `e8bfb3f6ece1` · rendering: **stale** · interaction: **stale**
 
 **Special attention**
 
@@ -172,7 +172,7 @@ Template revision `ca924881e65a` · rendering: **verified** · interaction: **ve
 
 Workbook: `examples/ar_aging/output/tableau/ar_aging.twb` (rebuild: `.venv/bin/python scripts/build_examples.py`)
 
-Template revision `1a57a2ca4f9a` · rendering: **verified** · interaction: **verified**
+Template revision `4b27d35b19cf` · rendering: **stale** · interaction: **stale**
 
 **Special attention**
 
@@ -209,7 +209,7 @@ Template revision `1a57a2ca4f9a` · rendering: **verified** · interaction: **ve
 
 Workbook: `examples/pnl_margin/output/tableau/pnl_margin.twb` (rebuild: `.venv/bin/python scripts/build_examples.py`)
 
-Template revision `f7fa709239fe` · rendering: **verified** · interaction: **verified**
+Template revision `2655e41ca8c0` · rendering: **stale** · interaction: **stale**
 
 **Special attention**
 
@@ -248,7 +248,7 @@ Template revision `f7fa709239fe` · rendering: **verified** · interaction: **ve
 
 Workbook: `examples/saas_retention/output/tableau/saas_retention.twb` (rebuild: `.venv/bin/python scripts/build_examples.py`)
 
-Template revision `6b669a908e44` · rendering: **verified** · interaction: **verified**
+Template revision `9eed408e543e` · rendering: **stale** · interaction: **stale**
 
 **Special attention**
 
@@ -287,7 +287,7 @@ Template revision `6b669a908e44` · rendering: **verified** · interaction: **ve
 
 Workbook: `examples/sales_pipeline/output/tableau/sales_pipeline.twb` (rebuild: `.venv/bin/python scripts/build_examples.py`)
 
-Template revision `aebd7dfe20cc` · rendering: **verified** · interaction: **verified**
+Template revision `08c2a8062358` · rendering: **stale** · interaction: **stale**
 
 **Special attention**
 
