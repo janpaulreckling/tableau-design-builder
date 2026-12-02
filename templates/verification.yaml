@@ -31,6 +31,20 @@ ar_aging:
   checks:
   - static render
   evidence: docs/screenshots/ar_aging.png (commit 843e7e4)
+- sha256: 1a57a2ca4f9a58355c05e1113b8fb988a667e4ef52986896b793a5f4040403b3
+  date: '2026-12-02'
+  tableau: Tableau Desktop 2026.2
+  rendering: true
+  interaction: true
+  checks:
+  - Open AR, overdue share, over-60 and DSO match the CSV (3,385,376.06; 51.1%; 674,795.53;
+    77 days)
+  - fourth card shows DSO with reason in grey
+  - two-field labels show one value at a time
+  - 'filter actions: bucket filters customer list; customer filters buckets and coming-due;
+    KPI cards unchanged'
+  - workbook opens without data-source prompt
+  evidence: product owner report 2026-12-02 (checklist in docs/ACCEPTANCE.md, no screenshot)
 ops_sla:
 - sha256: c251a84515b2e2cf776375233bca1aa2a5f017efcba74a63091fabfb6efab7f5
   date: 2026-11-26

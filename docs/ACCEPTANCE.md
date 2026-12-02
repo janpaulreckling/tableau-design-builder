@@ -172,7 +172,7 @@ Template revision `ca924881e65a` · rendering: **verified** · interaction: **ve
 
 Workbook: `examples/ar_aging/output/tableau/ar_aging.twb` (rebuild: `.venv/bin/python scripts/build_examples.py`)
 
-Template revision `1a57a2ca4f9a` · rendering: **stale** · interaction: **not verified**
+Template revision `1a57a2ca4f9a` · rendering: **verified** · interaction: **verified**
 
 **Special attention**
 
