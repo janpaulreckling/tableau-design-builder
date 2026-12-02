@@ -16,10 +16,11 @@ action (breach rate above the ceiling, overdue share, top losses). Open: a per-m
 contracts (`higher | lower | neutral`) so that the KPI delta text could say "favourable" in words, not only by colour.
 That touches every template's delta text, so it must be done together with a Desktop re-acceptance of those templates.
 
-## Currency setting
-Templates print a dollar glyph and name the amount column `revenue_usd`. Online Retail II is in sterling, so its
-example says so in text. A `currency` field in the contract that replaces the glyph (Python formats and the 41
-`$` format strings in `sales_growth.twb`) is the fix; it changes the template revision, so it needs a new Desktop check.
+## Currency setting (decided: stay in dollars)
+Decision (2026-12-02, product owner): templates keep the dollar glyph. No `currency` field is planned.
+Online Retail II is in sterling, so its example says so in text. If a sterling deployment is ever needed, the
+fix is a `currency` field in the contract replacing the glyph (Python formats and the 41 `$` format strings in
+`sales_growth.twb`); that would change the template revision and need a new Desktop check.
 
 ## Cohort hygiene (saas_retention): done and open
 Done: the grain is one row per customer and month (duplicates summed), NRR/GRR use the base-month payers as a fixed
