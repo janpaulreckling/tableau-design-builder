@@ -119,3 +119,17 @@ finance_close:
   - open-items toggle opens the table
   - workbook opens without data-source prompt
   evidence: product owner report 2026-12-02 (checklist in docs/ACCEPTANCE.md, no screenshot)
+finance_variance:
+- sha256: 95d0df788ea99ced2fc9126a1dd2359a00a721189927208d2cc3b0c90b0657bd
+  date: '2026-12-02'
+  tableau: Tableau Desktop 2026.2
+  rendering: true
+  interaction: true
+  checks:
+  - Actual, Budget, Variance and Variance % match the CSV (17,156,438.56; 16,711,530.00;
+    444,908.56; 2.7%)
+  - department bars equal signed actual minus budget
+  - sparklines fill strips, hover shows month and value
+  - department click filters monthly chart and account ranking; KPI cards unchanged
+  - workbook opens without data-source prompt
+  evidence: product owner report 2026-12-02 (checklist in docs/ACCEPTANCE.md, no screenshot)

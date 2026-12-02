@@ -95,7 +95,7 @@ Template revision `c9fdfa6a0ef1` · rendering: **verified** · interaction: **ve
 
 Workbook: `examples/finance_variance/output/tableau/finance_variance.twb` (rebuild: `.venv/bin/python scripts/build_examples.py`)
 
-Template revision `95d0df788ea9` · rendering: **not verified** · interaction: **not verified**
+Template revision `95d0df788ea9` · rendering: **verified** · interaction: **verified**
 
 **Special attention**
 
