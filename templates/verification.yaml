@@ -105,3 +105,17 @@ sales_growth:
     a source by design)
   - 'KPI period shown: unchanged on filter'
   evidence: product owner report 2026-12-02 (checklist in docs/ACCEPTANCE.md, no screenshot)
+finance_close:
+- sha256: c615a968328cd9283492f4918e5298aa67eba30819911fea9e0caa046018c6b6
+  date: '2026-12-02'
+  tableau: Tableau Desktop 2026.2
+  rendering: true
+  interaction: true
+  checks:
+  - all four tiers show in Match rate by tier (the earlier cropped view was a user
+    error, not a defect)
+  - exception queue and cash aging render inside the canvas
+  - 'filter actions: bar click filters the target charts; KPI cards unchanged'
+  - open-items toggle opens the table
+  - workbook opens without data-source prompt
+  evidence: product owner report 2026-12-02 (checklist in docs/ACCEPTANCE.md, no screenshot)

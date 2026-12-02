@@ -8,7 +8,7 @@ This page is the single source of truth for what each template covers and how fa
 
 | Template | Use case | Kind | Layouts | Control total reconciles | Tableau rendering | Tableau filter interaction | Template revision |
 |---|---|---|---|---|---|---|---|
-| `finance_close` | Month-end cash reconciliation close (finance operations) | `cash` | 3 (A/B/C previews, `tdb choose`) | the sum of the amount column | not verified | not verified | `c615a968328c` |
+| `finance_close` | Month-end cash reconciliation close (finance operations) | `cash` | 3 (A/B/C previews, `tdb choose`) | the sum of the amount column | verified | verified | `c615a968328c` |
 | `sales_growth` | Sales and e-commerce growth (revenue, margin, month-over-month growth, top products) | `sales` | 1 | total revenue (sum of the amount column) | verified | verified | `c9fdfa6a0ef1` |
 | `finance_variance` | Budget vs actual variance (operating expenses by department and account) | `variance` | 1 | total actuals (sum of the actual column) | not verified | not verified | `95d0df788ea9` |
 | `ops_sla` | Support SLA (ticket volume, resolution time, open backlog, SLA breaches) | `ops` | 1 | the ticket count | verified | verified | `ca924881e65a` |

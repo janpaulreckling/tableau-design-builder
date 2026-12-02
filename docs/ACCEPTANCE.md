@@ -26,7 +26,7 @@ Per template, send one line: `<template>: rendering PASS|FAIL, interaction PASS|
 
 Workbook: `examples/cash_close_review/output/tableau/finance_close.twb` (rebuild: `.venv/bin/python scripts/build_examples.py`)
 
-Template revision `c615a968328c` · rendering: **not verified** · interaction: **not verified**
+Template revision `c615a968328c` · rendering: **verified** · interaction: **verified**
 
 **Numbers**
 
