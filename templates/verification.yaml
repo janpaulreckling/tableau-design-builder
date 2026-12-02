@@ -75,6 +75,22 @@ pnl_margin:
   checks:
   - static render
   evidence: docs/screenshots/pnl_margin.png (commit 21af8b0)
+- sha256: f7fa709239fe3eebf467604fe5ff6bcb0d3010a3872cebf7c840c382eceb5ad5
+  date: '2026-12-02'
+  tableau: Tableau Desktop 2026.2
+  rendering: true
+  interaction: true
+  checks:
+  - Revenue, gross margin, operating margin and operating income match the CSV (47,542,174.84;
+    42.8%; 15.3%; 7,259,060.59)
+  - budget and forecast rows change no dashboard number
+  - sparklines fill strips, hover shows month and value, growth line agrees with growth
+    card
+  - three two-field labels show one value at a time in the intended colour
+  - segment click re-colours months vs prior year; month click filters segments and
+    cost shares; KPI cards unchanged
+  - workbook opens without data-source prompt
+  evidence: product owner report 2026-12-02 (checklist in docs/ACCEPTANCE.md, no screenshot)
 sales_growth:
 - sha256: c9fdfa6a0ef135152b39cc5f74988d4cc70d273086229ccb65f90e295d9d78fb
   date: '2026-12-02'

@@ -13,7 +13,7 @@ This page is the single source of truth for what each template covers and how fa
 | `finance_variance` | Budget vs actual variance (operating expenses by department and account) | `variance` | 1 | total actuals (sum of the actual column) | not verified | not verified | `95d0df788ea9` |
 | `ops_sla` | Support SLA (ticket volume, resolution time, open backlog, SLA breaches) | `ops` | 1 | the ticket count | verified | verified | `ca924881e65a` |
 | `ar_aging` | Accounts receivable aging (open AR, overdue share, 61+ exposure, DSO, who to call) | `receivables` | 1 | the open amount over unpaid invoices | verified | verified | `1a57a2ca4f9a` |
-| `pnl_margin` | P&L margin structure (revenue, gross and operating margin vs prior year, by month and segment) | `pnl` | 1 | the plain sum of the amount column | stale (older revision checked) | not verified | `f7fa709239fe` |
+| `pnl_margin` | P&L margin structure (revenue, gross and operating margin vs prior year, by month and segment) | `pnl` | 1 | the plain sum of the amount column | verified | verified | `f7fa709239fe` |
 | `saas_retention` | Subscription revenue retention (MRR growth, net revenue retention, churn, customers with the largest MRR loss) | `subscriptions` | 1 | ending MRR of the latest month | not verified | not verified | `6b669a908e44` |
 | `sales_pipeline` | Sales pipeline review (open and weighted pipeline, win rate, bookings, slipped deals) | `pipeline` | 1 | the open pipeline | verified | verified | `aebd7dfe20cc` |
 

@@ -209,7 +209,7 @@ Template revision `1a57a2ca4f9a` · rendering: **verified** · interaction: **ve
 
 Workbook: `examples/pnl_margin/output/tableau/pnl_margin.twb` (rebuild: `.venv/bin/python scripts/build_examples.py`)
 
-Template revision `f7fa709239fe` · rendering: **stale** · interaction: **not verified**
+Template revision `f7fa709239fe` · rendering: **verified** · interaction: **verified**
 
 **Special attention**
 
