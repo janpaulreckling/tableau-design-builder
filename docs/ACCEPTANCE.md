@@ -248,7 +248,7 @@ Template revision `f7fa709239fe` · rendering: **verified** · interaction: **ve
 
 Workbook: `examples/saas_retention/output/tableau/saas_retention.twb` (rebuild: `.venv/bin/python scripts/build_examples.py`)
 
-Template revision `6b669a908e44` · rendering: **not verified** · interaction: **not verified**
+Template revision `6b669a908e44` · rendering: **verified** · interaction: **verified**
 
 **Special attention**
 

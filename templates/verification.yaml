@@ -133,3 +133,18 @@ finance_variance:
   - department click filters monthly chart and account ranking; KPI cards unchanged
   - workbook opens without data-source prompt
   evidence: product owner report 2026-12-02 (checklist in docs/ACCEPTANCE.md, no screenshot)
+saas_retention:
+- sha256: 6b669a908e44a60f940265610627be7d56d59da9b42a38ff23acdca98c9b97d6
+  date: '2026-12-02'
+  tableau: Tableau Desktop 2026.2
+  rendering: true
+  interaction: true
+  checks:
+  - Ending MRR, net new MRR, NRR and logo churn match the CSV (2,571,700.00; 50,420.00;
+    104.1%; 0.6%)
+  - MRR by month shows 12 columns with accent on Mar 26 and Jul 26
+  - five two-field labels show one value at a time in the intended colour
+  - segment click re-colours months and filters customer list; customer click filters
+    month history; KPI cards unchanged
+  - workbook opens without data-source prompt
+  evidence: product owner report 2026-12-02 (checklist in docs/ACCEPTANCE.md, no screenshot)
