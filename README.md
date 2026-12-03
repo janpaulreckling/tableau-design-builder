@@ -21,6 +21,15 @@ goes into reviewing the figures. There is no timed manual baseline yet, so this 
 - **Without a terminal:** the macOS app, see [`docs/INSTALL_MAC.md`](docs/INSTALL_MAC.md).
 - **Developers:** [Quickstart](#quickstart) below.
 
+![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-3776AB) ![Tableau 2026.2](https://img.shields.io/badge/Tableau%20Desktop-2026.2-E97627)
+
+![pnl_margin template opened in Tableau Desktop](docs/screenshots/pnl_margin.png)
+
+*`pnl_margin` from a 24-month P&L sample (5 segments, 13 lines, a Budget block the template excludes), opened unchanged in
+Tableau Desktop 2026.2 on 2026-11-26: $47.54M revenue (▲ +6.6% vs PY), 42.8% gross margin (▲ +15 bps), 15.3% operating
+margin (▲ +47 bps), $7.26M operating income, the same figures and deltas as the app. A flat headline margin hides two
+segments and three months that slipped against the prior year; the accent finds them.*
+
 **What is verified, and how far:** [`docs/CAPABILITIES.md`](docs/CAPABILITIES.md) is the single, generated
 source for each template's reconciliation figure and its Tableau Desktop status (rendering and filter
 interaction, per template revision). The screenshots below show the revision that was checked on the date in
@@ -44,12 +53,6 @@ The filter actions still need a manual click-through.*
 *`ar_aging` from a 556-row ledger sample (paid and open invoices, credit notes), opened unchanged in Tableau Desktop
 2026.2 on 2026-11-26: $3.39M open AR, 51.1% overdue, $674.8K over 60 days, DSO 77 days, the same figures as the app.*
 
-![pnl_margin template opened in Tableau Desktop](docs/screenshots/pnl_margin.png)
-
-*`pnl_margin` from a 24-month P&L sample (5 segments, 13 lines, a Budget block the template excludes), opened unchanged in
-Tableau Desktop 2026.2 on 2026-11-26: $47.54M revenue (▲ +6.6% vs PY), 42.8% gross margin (▲ +15 bps), 15.3% operating
-margin (▲ +47 bps), $7.26M operating income, the same figures and deltas as the app. A flat headline margin hides two
-segments and three months that slipped against the prior year; the accent finds them.*
 
 ![sales_pipeline template opened in Tableau Desktop](docs/screenshots/sales_pipeline.png)
 
