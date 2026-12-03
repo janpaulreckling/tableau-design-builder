@@ -7,6 +7,20 @@ enters, and validates the `.twb` structure before handing it over. For the cash-
 (`finance_close`) three alternative layouts are previewed as HTML, so the structural decision is made before
 anyone touches the workbook; the other seven templates have one layout each.
 
+## The problem
+
+Each monthly export means the same manual Tableau work again: sheets, KPI cards, filters and layout checks,
+then a hand check of the numbers. This tool does the setup from a CSV and a short brief, so the analyst's time
+goes into reviewing the figures. There is no timed manual baseline yet, so this README makes no hours-saved claim
+(see [Speed](#speed-measured-and-what-it-does-not-cover)).
+
+## Start here
+
+- **See it run:** the [P&L margin showcase](docs/SHOWCASE.md) builds an executive workbook from one synthetic CSV.
+  The [interview walkthrough](docs/INTERVIEW_CASE.md) has the talk track and the expected questions.
+- **Without a terminal:** the macOS app, see [`docs/INSTALL_MAC.md`](docs/INSTALL_MAC.md).
+- **Developers:** [Quickstart](#quickstart) below.
+
 **What is verified, and how far:** [`docs/CAPABILITIES.md`](docs/CAPABILITIES.md) is the single, generated
 source for each template's reconciliation figure and its Tableau Desktop status (rendering and filter
 interaction, per template revision). The screenshots below show the revision that was checked on the date in
