@@ -33,6 +33,6 @@ control_hint: "Enter the plain sum of the Actual column across all rows (revenue
 metrics:
   actual_usd:   {label: Actual (net cost),   unit: usd, derive: sum_amount, scaled: true}
   budget_usd:   {label: Budget (net cost),   unit: usd, derive: sum_budget, scaled: true}
-  variance_usd: {label: Variance vs budget,   unit: usd, derive: variance, scaled: true, signed: true, period: vs budget}
+  variance_usd: {label: Variance vs budget,   unit: usd, derive: variance, scaled: true, signed: true, period: vs budget, direction: lower}
   variance_pct: {label: Variance % vs budget, unit: pct, derive: variance_pct, signed: true, period: vs budget}
   unfavorable_usd: {label: Net unfavorable variance, unit: usd, derive: unfavorable, scaled: true, signed: true, period: vs budget}

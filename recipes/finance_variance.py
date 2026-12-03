@@ -58,6 +58,7 @@ from tdb.twb_kit import (  # noqa: E402
 
 OUT = ROOT / "templates" / "finance_variance.twb"
 CONTRACT = yaml.safe_load((ROOT / "datasets" / "budget_actuals.yaml").read_text(encoding="utf-8"))
+DIRECTION = {k: str(v.get("direction") or "") for k, v in CONTRACT["metrics"].items()}  # higher | lower is better
 DS, DS_CAPTION = "federated.variance", "budget_actuals"
 DASH = "Budget variance dashboard"
 
@@ -125,7 +126,8 @@ calc("Calc_flag_month", "Month flag", "string", "measure", "nominal",
      'IF [Calc_adverse] > 0 THEN "Unfavorable month" ELSE "Favorable month" END')
 calc("Calc_actual_txt", "Actual (text)", "string", "measure", "nominal", money("[Calc_actual]"))
 calc("Calc_budget_txt", "Budget (text)", "string", "measure", "nominal", money("[Calc_budget]"))
-calc("Calc_var_txt", "Variance (text)", "string", "measure", "nominal", smoney("[Calc_var]"))
+calc("Calc_var_txt", "Variance (text)", "string", "measure", "nominal",
+     smoney("[Calc_var]") + " + " + fmt.tableau_verdict("ROUND([Calc_var], 0)", DIRECTION["variance_usd"]))
 calc("Calc_adverse_txt", "Unfavorable variance (text)", "string", "measure", "nominal", smoney("[Calc_adverse]"))
 calc("Calc_var_pct_txt", "Variance % (text)", "string", "measure", "nominal",
      'IF ISNULL([Calc_var_pct]) THEN "n/a" ELSE ' + fmt.tableau_pct("[Calc_var_pct]", signed=True) + " END")

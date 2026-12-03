@@ -51,6 +51,8 @@ from tdb.twb_kit import (  # noqa: E402
 )
 
 OUT = ROOT / "templates" / "sales_growth.twb"
+_CONTRACT = yaml.safe_load((ROOT / "datasets" / "sales_orders.yaml").read_text(encoding="utf-8"))
+DIRECTION = {k: str(v.get("direction") or "") for k, v in _CONTRACT["metrics"].items()}  # higher | lower is better
 DS, DS_CAPTION = "federated.sales", "sales_orders"
 DASH = "Sales growth dashboard"
 
@@ -120,7 +122,8 @@ calc("Calc_margin_txt", "Gross margin (text)", "string", "measure", "nominal",
 calc("Calc_margin_latest_txt", "Gross margin, latest month (text)", "string", "measure", "nominal",
      'IF ISNULL([Calc_margin_latest]) THEN "n/a" ELSE ' + fmt.tableau_pct("[Calc_margin_latest]", signed=False) + " END")
 calc("Calc_mom_txt", "Revenue growth (text)", "string", "measure", "nominal",
-     'IF ISNULL([Calc_mom]) THEN "n/a" ELSE ' + fmt.tableau_pct("[Calc_mom]", signed=True) + " END")
+     'IF ISNULL([Calc_mom]) THEN "n/a" ELSE ' + fmt.tableau_pct("[Calc_mom]", signed=True)
+     + " + " + fmt.tableau_verdict("ROUND([Calc_mom] * 100, 1)", DIRECTION["mom_growth"]) + " END")
 calc("Calc_latest_lbl", "Latest month (label)", "string", "measure", "nominal",
      'MIN(LEFT(DATENAME(\'month\',[Calc_latest_m]), 3) + " " + STR(YEAR([Calc_latest_m])))')
 calc("Calc_prior_lbl", "Prior month (label)", "string", "measure", "nominal",

@@ -278,7 +278,7 @@ def test_synonyms_and_excel_formats(tmp_path: Path) -> None:
     # net cost: expense +200.50 over, revenue 70 short (unfavorable), expense 100 under -> +170.50; net budget 1,350
     assert kpis["Variance vs budget"] == "+$171" and kpis["Variance % vs budget"] == "+12.6%"
     deltas = {k["label"]: k["delta"] for k in res["kpis"]}
-    assert deltas["Variance vs budget"] == "▲ +$171 vs budget" and deltas["Actual (net cost)"] == ""
+    assert deltas["Variance vs budget"] == "▲ +$171 vs budget · unfavorable" and deltas["Actual (net cost)"] == ""
     assert D.fmt_value(-69.5, "usd") == "-$69.50"  # a negative variance reads -$69.50, not $-69.50
 
 

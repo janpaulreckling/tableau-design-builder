@@ -69,7 +69,7 @@ def delta(value: float, unit: str, period: str | None, baseline: float | None = 
         shown = pp  # the verdict follows the rounded figure, so '0.0 pp' carries no word
     else:
         text = pct(value, signed=True) if unit == "pct" else money(value, signed=True)
-        shown = value
+        shown = _half_up(value * 100, 1) if unit == "pct" else _half_up(value, 0)  # the rounded figure decides
     arrow = "▲ " if value > 0 else "▼ " if value < 0 else ""
     return f"{arrow}{text} {period.strip()}{_verdict(shown, direction)}"
 
@@ -98,7 +98,7 @@ def _vs_prior(value: float, baseline: float | None, style: str, period: str, dir
         shown = _half_up(diff * 10000, 0)
         text = f"{'+' if shown > 0 else ''}{int(shown)} bps"
     elif style == "change":
-        shown, text = diff, money(diff, signed=True)
+        shown, text = _half_up(diff, 0), money(diff, signed=True)
     else:
         raise ValueError(f"unknown delta style '{style}'")
     arrow = "▲ " if shown > 0 else "▼ " if shown < 0 else ""
@@ -124,9 +124,15 @@ def tableau_vs_prior(cur: str, prior: str, style: str, period: str, direction: s
         return f'{arrow} + ({text}) + " {period}"'
     if direction not in ("higher", "lower"):
         raise ValueError(f"unknown direction '{direction}'")
+    return f'{arrow} + ({text}) + " {period}" + {tableau_verdict(shown, direction)}'
+
+
+def tableau_verdict(shown: str, direction: str) -> str:
+    """Tableau string expression for _verdict(shown, direction): ' · favorable' / ' · unfavorable' / ''."""
+    if direction not in ("higher", "lower"):
+        raise ValueError(f"unknown direction '{direction}'")
     up, down = ('" · favorable"', '" · unfavorable"') if direction == "higher" else ('" · unfavorable"', '" · favorable"')
-    verdict = f'IF {shown} > 0 THEN {up} ELSEIF {shown} < 0 THEN {down} ELSE "" END'
-    return f'{arrow} + ({text}) + " {period}" + {verdict}'
+    return f'IF {shown} > 0 THEN {up} ELSEIF {shown} < 0 THEN {down} ELSE "" END'
 
 
 def tableau_money(e: str) -> str:

@@ -24,7 +24,7 @@ action to protect gross margin next quarter? A flat headline margin can hide the
 | Revenue | $47.54M | ▲ +6.6% |
 | Gross margin | 42.8% | ▲ +15 bps |
 | Operating margin | 15.3% | ▲ +47 bps |
-| Operating income | $7.26M | no delta shown |
+| Operating income | $7.26M | ▲ +$657.9K · favorable |
 
 The headline margin looks steady. The accent in the workbook marks the segments and months that slipped against the
 prior year, which is where the review should start. The deltas were checked against the workbook in Tableau Desktop

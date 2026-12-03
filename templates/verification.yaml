@@ -168,6 +168,17 @@ sales_growth:
   - filter actions
   - USD in subtitle
   evidence: 'user report 2026-12-03: passt'
+- sha256: 9364c9e6b1c0e686e6bdff1ffbca31209839aa5b04954329c670c9612e5f100d
+  date: '2026-12-03'
+  tableau: Tableau Desktop 2026.2
+  rendering: true
+  interaction: true
+  checks:
+  - Opened examples/sales_growth/output/tableau/sales_growth.twb in Desktop 2026.2,
+    no data error
+  - Growth card shows the verdict word with the value
+  evidence: Accepted by the product owner after opening the example workbook (data
+    beside it). Not saved in Desktop.
 finance_close:
 - sha256: c615a968328cd9283492f4918e5298aa67eba30819911fea9e0caa046018c6b6
   date: '2026-12-02'
@@ -215,6 +226,17 @@ finance_variance:
   - filter actions
   - USD in subtitle
   evidence: 'user report 2026-12-03: passt'
+- sha256: f6d90c1c4a3183be0a93588ec8887a54572495c186257f25c4c57f17b3664e6b
+  date: '2026-12-03'
+  tableau: Tableau Desktop 2026.2
+  rendering: true
+  interaction: true
+  checks:
+  - Opened examples/finance_variance/output/tableau/finance_variance.twb in Desktop
+    2026.2, no data error
+  - Variance card shows the verdict word with the value
+  evidence: Accepted by the product owner after opening the example workbook (data
+    beside it). Not saved in Desktop.
 saas_retention:
 - sha256: 6b669a908e44a60f940265610627be7d56d59da9b42a38ff23acdca98c9b97d6
   date: '2026-12-02'

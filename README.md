@@ -12,6 +12,10 @@ source for each template's reconciliation figure and its Tableau Desktop status 
 interaction, per template revision). The screenshots below show the revision that was checked on the date in
 the caption; a later template edit marks that check as stale there.
 
+Showcase: [`docs/SHOWCASE.md`](docs/SHOWCASE.md) walks through a P&L margin review from one synthetic CSV, with
+the figures checked independently. More templates are planned, and the status of each is in
+[`docs/CAPABILITIES.md`](docs/CAPABILITIES.md).
+
 Demo: the November close of the sibling project `~/vibecode/cash-reconciliation-engine`
 (58 payments, $210,423.98).
 

@@ -58,7 +58,7 @@ Template revision `20e462a99c66` · rendering: **verified** · interaction: **ve
 
 Workbook: `examples/sales_growth/output/tableau/sales_growth.twb` (rebuild: `.venv/bin/python scripts/build_examples.py`)
 
-Template revision `de87f0c3c0b5` · rendering: **verified** · interaction: **verified**
+Template revision `9364c9e6b1c0` · rendering: **verified** · interaction: **verified**
 
 **Special attention**
 
@@ -95,7 +95,7 @@ Template revision `de87f0c3c0b5` · rendering: **verified** · interaction: **ve
 
 Workbook: `examples/finance_variance/output/tableau/finance_variance.twb` (rebuild: `.venv/bin/python scripts/build_examples.py`)
 
-Template revision `e8bfb3f6ece1` · rendering: **verified** · interaction: **verified**
+Template revision `f6d90c1c4a31` · rendering: **verified** · interaction: **verified**
 
 **Special attention**
 

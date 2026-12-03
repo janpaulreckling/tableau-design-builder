@@ -9,8 +9,8 @@ This page is the single source of truth for what each template covers and how fa
 | Template | Use case | Kind | Layouts | Control total reconciles | Tableau rendering | Tableau filter interaction | Template revision |
 |---|---|---|---|---|---|---|---|
 | `finance_close` | Month-end cash reconciliation close (finance operations) | `cash` | 3 (A/B/C previews, `tdb choose`) | the sum of the amount column | verified | verified | `20e462a99c66` |
-| `sales_growth` | Sales and e-commerce growth (revenue, margin, month-over-month growth, top products) | `sales` | 1 | total revenue (sum of the amount column) | verified | verified | `de87f0c3c0b5` |
-| `finance_variance` | Budget vs actual variance (operating expenses by department and account) | `variance` | 1 | total actuals (sum of the actual column) | verified | verified | `e8bfb3f6ece1` |
+| `sales_growth` | Sales and e-commerce growth (revenue, margin, month-over-month growth, top products) | `sales` | 1 | total revenue (sum of the amount column) | verified | verified | `9364c9e6b1c0` |
+| `finance_variance` | Budget vs actual variance (operating expenses by department and account) | `variance` | 1 | total actuals (sum of the actual column) | verified | verified | `f6d90c1c4a31` |
 | `ops_sla` | Support SLA (ticket volume, resolution time, open backlog, SLA breaches) | `ops` | 1 | the ticket count | verified | verified | `ca924881e65a` |
 | `ar_aging` | Accounts receivable aging (open AR, overdue share, 61+ exposure, DSO, who to call) | `receivables` | 1 | the open amount over unpaid invoices | verified | verified | `4b27d35b19cf` |
 | `pnl_margin` | P&L margin structure (revenue, gross and operating margin vs prior year, by month and segment) | `pnl` | 1 | the plain sum of the amount column | verified | verified | `d573cf28ad32` |

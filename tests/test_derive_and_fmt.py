@@ -164,3 +164,12 @@ def test_direction_adds_a_word_to_the_delta_and_none_for_zero() -> None:
         fmt.delta(1.0, "usd", "vs PY", 1.0, "growth", "sideways")
     with pytest.raises(ValueError):
         fmt.tableau_vs_prior("[a]", "[b]", "bps", "vs PY", "sideways")
+
+
+
+def test_rounded_zero_has_no_verdict_and_tableau_verdict_matches_python():
+    # $0.30 displays as $0, so it carries no word; $600 over budget is unfavorable for a cost (lower is better)
+    assert fmt.delta(0.30, "usd", "vs budget", direction="lower") == "▲ +$0 vs budget"
+    assert fmt.delta(600, "usd", "vs budget", direction="lower") == "▲ +$600 vs budget · unfavorable"
+    expr = fmt.tableau_verdict("ROUND([x], 0)", "lower")
+    assert expr == 'IF ROUND([x], 0) > 0 THEN " · unfavorable" ELSEIF ROUND([x], 0) < 0 THEN " · favorable" ELSE "" END'
