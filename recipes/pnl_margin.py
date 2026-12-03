@@ -71,6 +71,7 @@ assert [c for c, _ in CSV_COLUMNS] == [CONTRACT["roles"][r] for r in derive.PNL_
 USD = 'c"$"#,##0'
 PCT = "p0.0%"
 STYLE = {k: str(v["delta"]) for k, v in CONTRACT["metrics"].items()}  # growth | bps | change, as in the app
+DIRECTION = {k: str(v.get("direction") or "") for k, v in CONTRACT["metrics"].items()}  # higher | lower is better
 VS = str(CONTRACT["metrics"]["revenue"]["period"])  # "vs PY"
 _CAPTIONS = {"amount_usd": "Amount (raw)", "category_norm": "P&L category", "amount_norm": "Amount (normalised)",
              "comp_period": "Comparison period", "revenue_amt": "Revenue", "cogs_amt": "COGS", "cost_amt": "Cost",
@@ -104,7 +105,7 @@ def pct_txt(e: str) -> str:
 
 def vs(cur: str, prior: str, key: str, ok: str) -> str:
     """The change vs PY in the app's words, or the reason there is none (py_note, decided in Python)."""
-    return (f"IF MIN([py_ok]) = 1 AND {ok} THEN " + fmt.tableau_vs_prior(cur, prior, STYLE[key], VS)
+    return (f"IF MIN([py_ok]) = 1 AND {ok} THEN " + fmt.tableau_vs_prior(cur, prior, STYLE[key], VS, DIRECTION[key])
             + f' ELSEIF MIN([py_ok]) = 1 THEN "n/a {VS}" ELSE MIN([py_note]) END')
 
 

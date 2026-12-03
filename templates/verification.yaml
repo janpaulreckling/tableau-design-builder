@@ -32,6 +32,18 @@ sales_pipeline:
   - filter actions
   - USD in subtitle
   evidence: 'user report 2026-12-03: passt'
+- sha256: c52f5184145344434501f2a44a0985f4e1942d109c1b7eb3cb1fc184333c9b0b
+  date: '2026-12-03'
+  tableau: Tableau Desktop 2026.2
+  rendering: true
+  interaction: true
+  checks:
+  - Opened examples/sales_pipeline/output/tableau/sales_pipeline.twb in Desktop 2026.2,
+    no data error
+  - Delta texts with favorable/unfavorable verdict accepted for Win rate and Bookings
+  evidence: Accepted by the product owner after opening the example workbook (data
+    beside it). Not saved in Desktop. USD subtitle not explicitly confirmed in this
+    pass.
 ar_aging:
 - sha256: 5446e2cefca37963a0d6e635b2aaa4286ce6e98ddb644e3c4d466f096602c5e5
   date: 2026-11-26
@@ -120,6 +132,18 @@ pnl_margin:
   - filter actions
   - USD in subtitle
   evidence: 'user report 2026-12-03: passt'
+- sha256: d573cf28ad3231f4af51c2d7b7d7925a85486a83e702a9d06a7ae8abc9b5d456
+  date: '2026-12-03'
+  tableau: Tableau Desktop 2026.2
+  rendering: true
+  interaction: true
+  checks:
+  - Opened examples/pnl_margin/output/tableau/pnl_margin.twb in Desktop 2026.2, no
+    data error
+  - Delta texts with favorable/unfavorable verdict accepted for Revenue, Gross margin,
+    Operating margin, Operating income
+  evidence: Accepted by the product owner after opening the example workbook (data
+    beside it). Not saved in Desktop.
 sales_growth:
 - sha256: c9fdfa6a0ef135152b39cc5f74988d4cc70d273086229ccb65f90e295d9d78fb
   date: '2026-12-02'
@@ -215,3 +239,16 @@ saas_retention:
   - KPI values match
   - filter actions
   evidence: 'user report 2026-12-03: passt (USD subtitle not confirmed)'
+- sha256: 1d6c498ce071d48ec97f46825ee85b9cbe5cf2373ac3066b8672f77b49d0dcfe
+  date: '2026-12-03'
+  tableau: Tableau Desktop 2026.2
+  rendering: true
+  interaction: true
+  checks:
+  - Opened examples/saas_retention/output/tableau/saas_retention.twb in Desktop 2026.2,
+    no data error
+  - Delta texts with favorable/unfavorable verdict accepted for Ending MRR and Net
+    new MRR
+  evidence: Accepted by the product owner after opening the example workbook (data
+    beside it). Not saved in Desktop. USD subtitle not explicitly confirmed in this
+    pass.

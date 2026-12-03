@@ -147,3 +147,20 @@ def test_breach_card_label_names_the_contract_ceiling() -> None:
     spec = cfg["metrics"]["sla_breach_pct"]
     assert spec["baseline"] == "max_breach_pct"
     assert f"vs {cfg['max_breach_pct'] * 100:g}% ceiling" == spec["period"]
+
+
+def test_direction_adds_a_word_to_the_delta_and_none_for_zero() -> None:
+    # higher is better: a rise is favorable, a fall unfavorable; lower is better: the reverse
+    assert fmt.delta(-300_000, "usd", "vs PY", 100_000, "change", "higher") == "▼ -$400K vs PY · unfavorable"
+    assert fmt.delta(1.084, "usd", "vs PY", 1.0, "growth", "higher") == "▲ +8.4% vs PY · favorable"
+    assert fmt.delta(0.132, "pct", "vs 10% ceiling", 0.10, "", "lower") == "▲ +3.2 pp vs 10% ceiling · unfavorable"
+    assert fmt.delta(0.081, "pct", "vs 10% ceiling", 0.10, "", "lower") == "▼ -1.9 pp vs 10% ceiling · favorable"
+    # a figure that rounds to zero carries neither arrow nor word
+    assert fmt.delta(0.10, "pct", "vs 10% ceiling", 0.10, "", "lower") == "0.0 pp vs 10% ceiling"
+    assert fmt.delta(0.40, "pct", "vs PY", 0.40004, "bps", "higher") == "0 bps vs PY"
+    # no direction keeps the old text
+    assert fmt.delta(1.084, "usd", "vs PY", 1.0, "growth") == "▲ +8.4% vs PY"
+    with pytest.raises(ValueError):
+        fmt.delta(1.0, "usd", "vs PY", 1.0, "growth", "sideways")
+    with pytest.raises(ValueError):
+        fmt.tableau_vs_prior("[a]", "[b]", "bps", "vs PY", "sideways")

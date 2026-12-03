@@ -40,5 +40,5 @@ metrics:
   tickets:      {label: Tickets,             unit: count, derive: tickets}
   median_hours: {label: Median resolution,   unit: hours, derive: median_hours}
   open_backlog: {label: Open backlog,        unit: count, derive: open_backlog}
-  sla_breach_pct: {label: SLA breach rate,   unit: pct,   derive: sla_breach_pct, period: vs 10% ceiling,
+  sla_breach_pct: {label: SLA breach rate,   unit: pct,   derive: sla_breach_pct, period: vs 10% ceiling, direction: lower,
                    baseline: max_breach_pct}  # delta = gap to the ceiling in pp

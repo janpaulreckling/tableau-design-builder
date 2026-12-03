@@ -43,6 +43,7 @@ class Metric:
     period: str = ""      # named comparison period ("vs budget"); an arrow is only shown when this is set
     baseline: float | None = None  # the delta is the gap to this (an SLA ceiling, a prior year), not the value itself
     delta: str = ""       # vs a prior period: growth | bps | change (src/tdb/fmt.py); no baseline, no delta
+    direction: str = ""   # higher | lower is better: adds ' · favorable' / ' · unfavorable' to the delta
 
 
 @dataclass
@@ -172,6 +173,7 @@ def load(dataset_path: Path, force_fixture: bool = False) -> VerifiedData:
             m = vd.metrics[key]
             m.signed, m.scaled, m.period = bool(spec.get("signed")), bool(spec.get("scaled")), spec.get("period", "")
             m.delta = str(spec.get("delta") or "")
+            m.direction = str(spec.get("direction") or "")
             base = spec.get("baseline")  # a number, or the name of a contract key such as max_breach_pct
             if base is not None:  # otherwise keep what the kind derived (a prior-year value), if anything
                 m.baseline = float(cfg[base] if isinstance(base, str) else base)
@@ -387,7 +389,8 @@ def fmt(metric: Metric) -> str:
 
 def fmt_delta(metric: Metric) -> str:
     """'▲ +$525.2K vs budget' for a metric with a named comparison period; '' otherwise (no period, no arrow)."""
-    return F.delta(metric.value, metric.unit, metric.period, metric.baseline, metric.delta) if metric.period else ""
+    return (F.delta(metric.value, metric.unit, metric.period, metric.baseline, metric.delta, metric.direction)
+            if metric.period else "")
 
 
 def fmt_value(value: float, unit: str) -> str:

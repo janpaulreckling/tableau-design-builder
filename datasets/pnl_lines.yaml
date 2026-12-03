@@ -45,7 +45,7 @@ scenario_values:
   prior: [prior year, py, prior_year, last year, ly]
 control_hint: "Enter the plain sum of amount_usd across all rows exactly as in the file (every category and scenario, original signs)."
 metrics:
-  revenue:      {label: Revenue,          unit: usd, derive: revenue,   scaled: true, period: vs PY, delta: growth}
-  gross_margin: {label: Gross margin,     unit: pct, derive: gm_pct,    period: vs PY, delta: bps}
-  op_margin:    {label: Operating margin, unit: pct, derive: op_pct,    period: vs PY, delta: bps}
-  op_income:    {label: Operating income, unit: usd, derive: op_income, scaled: true, period: vs PY, delta: change}
+  revenue:      {label: Revenue,          unit: usd, derive: revenue,   scaled: true, period: vs PY, delta: growth, direction: higher}
+  gross_margin: {label: Gross margin,     unit: pct, derive: gm_pct,    period: vs PY, delta: bps, direction: higher}
+  op_margin:    {label: Operating margin, unit: pct, derive: op_pct,    period: vs PY, delta: bps, direction: higher}
+  op_income:    {label: Operating income, unit: usd, derive: op_income, scaled: true, period: vs PY, delta: change, direction: higher}

@@ -233,7 +233,7 @@ def test_app_kpis_come_from_the_contract_and_use_hours_formatting() -> None:
     assert D.fmt_value(18.5, "hours") == "18.5 h" and D.fmt_value(4.0, "hours") == "4 h"
     assert D.fmt(vd.metrics["tickets"]) == f"{int(want['tickets']):,}"
     assert vd.metrics["sla_breach_pct"].period == "vs 10% ceiling"
-    assert D.fmt_delta(vd.metrics["sla_breach_pct"]).endswith("vs 10% ceiling")
+    assert D.fmt_delta(vd.metrics["sla_breach_pct"]).endswith("vs 10% ceiling · unfavorable")
     assert vd.periods == 12
     assert vd.dimensions["priority"] == ["high", "low", "normal", "urgent"]
     assert len(vd.dimensions["category"]) >= 5 and len(vd.dimensions["agent"]) >= 6

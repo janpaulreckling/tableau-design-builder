@@ -74,8 +74,8 @@ def test_crm_export_routes_to_sales_pipeline_and_reconciles_on_open_pipeline(tmp
     assert ok["validation"]["ok"] and twb_validate.validate(build_dir(out) / "sales_pipeline.twb", csv_dir=build_dir(out))["ok"]
     kpis = {k["label"]: (k["value"], k["delta"]) for k in ok["kpis"]}
     assert kpis == {"Open pipeline": ("$8.24M", ""), "Weighted pipeline": ("$3.93M", ""),
-                    "Win rate": ("26.0%", "▼ -641 bps vs prior 90 days"),
-                    "Bookings": ("$1.39M", "▼ -52.8% vs prior 90 days")}
+                    "Win rate": ("26.0%", "▼ -641 bps vs prior 90 days · unfavorable"),
+                    "Bookings": ("$1.39M", "▼ -52.8% vs prior 90 days · unfavorable")}
     copy = list(csv.DictReader((build_dir(out) / "pipeline_opps.csv").open(encoding="utf-8")))
     assert copy[0]["close_date"][4] == "-" and "," not in copy[0]["amount"]  # ISO dates, plain numbers
     assert len({r["opportunity_id"] for r in copy}) == len(copy)  # the repeated ID keeps one row

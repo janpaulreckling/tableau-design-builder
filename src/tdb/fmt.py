@@ -47,30 +47,44 @@ def pct(value: float, signed: bool = False) -> str:
     return "+" + text if signed and value > 0 else text
 
 
-def delta(value: float, unit: str, period: str | None, baseline: float | None = None, style: str = "") -> str:
+def delta(value: float, unit: str, period: str | None, baseline: float | None = None, style: str = "",
+          direction: str = "") -> str:
     """'▲ +$12.4K vs prior month'. Empty without a named comparison period: no period, no arrow.
 
     With a baseline (a rate measured against a ceiling or target) the delta is the gap to it, and a gap
     between two rates is in percentage points: 13.2% vs a 10% ceiling -> '▲ +3.2 pp vs 10% ceiling'.
     `style` compares against a baseline that is a prior period's value and is empty without one:
     'growth' -> '▲ +8.4% vs PY' (relative change), 'bps' -> '▼ -120 bps vs PY' (gap between two rates),
-    'change' -> '▲ +$0.4M vs PY' (difference in dollars)."""
+    'change' -> '▲ +$0.4M vs PY' (difference in dollars).
+    `direction` ('higher' or 'lower' is better) adds ' · favorable' or ' · unfavorable' after a non-zero delta."""
     if not period or not period.strip():
         return ""
     if style:
-        return _vs_prior(value, baseline, style, period.strip())
+        return _vs_prior(value, baseline, style, period.strip(), direction)
     if baseline is not None:
         value = value - baseline
     if baseline is not None and unit == "pct":
         pp = _half_up(value * 100, 1)
         text = f"{'+' if pp > 0 else '-' if pp < 0 else ''}{abs(pp):.1f} pp"
+        shown = pp  # the verdict follows the rounded figure, so '0.0 pp' carries no word
     else:
         text = pct(value, signed=True) if unit == "pct" else money(value, signed=True)
+        shown = value
     arrow = "▲ " if value > 0 else "▼ " if value < 0 else ""
-    return f"{arrow}{text} {period.strip()}"
+    return f"{arrow}{text} {period.strip()}{_verdict(shown, direction)}"
 
 
-def _vs_prior(value: float, baseline: float | None, style: str, period: str) -> str:
+def _verdict(shown: float, direction: str) -> str:
+    """' · favorable' or ' · unfavorable' for a non-zero change; empty without a direction."""
+    if direction not in ("", "higher", "lower"):
+        raise ValueError(f"unknown direction '{direction}'")
+    if not direction or shown == 0:
+        return ""
+    good = (shown > 0) == (direction == "higher")
+    return " · favorable" if good else " · unfavorable"
+
+
+def _vs_prior(value: float, baseline: float | None, style: str, period: str, direction: str = "") -> str:
     if baseline is None:
         return ""
     diff = value - baseline
@@ -88,10 +102,10 @@ def _vs_prior(value: float, baseline: float | None, style: str, period: str) -> 
     else:
         raise ValueError(f"unknown delta style '{style}'")
     arrow = "▲ " if shown > 0 else "▼ " if shown < 0 else ""
-    return f"{arrow}{text} {period}"
+    return f"{arrow}{text} {period}{_verdict(shown, direction)}"
 
 
-def tableau_vs_prior(cur: str, prior: str, style: str, period: str) -> str:
+def tableau_vs_prior(cur: str, prior: str, style: str, period: str, direction: str = "") -> str:
     """Tableau string expression for delta(cur, ..., baseline=prior, style=style): the same text the app shows.
     The caller decides when there is no prior value to compare with."""
     if style == "growth":
@@ -105,7 +119,14 @@ def tableau_vs_prior(cur: str, prior: str, style: str, period: str) -> str:
         shown, text = d, tableau_smoney(d)
     else:
         raise ValueError(f"unknown delta style '{style}'")
-    return (f'IF {shown} > 0 THEN "▲ " ELSEIF {shown} < 0 THEN "▼ " ELSE "" END + ({text}) + " {period}"')
+    arrow = f'IF {shown} > 0 THEN "▲ " ELSEIF {shown} < 0 THEN "▼ " ELSE "" END'
+    if not direction:
+        return f'{arrow} + ({text}) + " {period}"'
+    if direction not in ("higher", "lower"):
+        raise ValueError(f"unknown direction '{direction}'")
+    up, down = ('" · favorable"', '" · unfavorable"') if direction == "higher" else ('" · unfavorable"', '" · favorable"')
+    verdict = f'IF {shown} > 0 THEN {up} ELSEIF {shown} < 0 THEN {down} ELSE "" END'
+    return f'{arrow} + ({text}) + " {period}" + {verdict}'
 
 
 def tableau_money(e: str) -> str:

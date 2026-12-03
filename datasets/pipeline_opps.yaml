@@ -49,5 +49,5 @@ control_hint: "Enter the total open pipeline your CRM reports (sum of amount ove
 metrics:
   open_pipeline:     {label: Open pipeline,     unit: usd, derive: open_pipeline, scaled: true}
   weighted_pipeline: {label: Weighted pipeline, unit: usd, derive: weighted_pipeline, scaled: true}
-  win_rate:          {label: Win rate,          unit: pct, derive: win_rate, period: vs prior 90 days, delta: bps}
-  bookings:          {label: Bookings,          unit: usd, derive: bookings, scaled: true, period: vs prior 90 days, delta: growth}
+  win_rate:          {label: Win rate,          unit: pct, derive: win_rate, period: vs prior 90 days, delta: bps, direction: higher}
+  bookings:          {label: Bookings,          unit: usd, derive: bookings, scaled: true, period: vs prior 90 days, delta: growth, direction: higher}

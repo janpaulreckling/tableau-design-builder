@@ -30,8 +30,8 @@ labels:                      # analyst-facing names for the app's mapping screen
 # - A paused subscription has to be exported with its MRR (or left out of the file): a month at 0 counts as churn.
 control_hint: "Enter the total MRR your billing system reports for the latest month in the file."
 metrics:
-  ending_mrr:  {label: Ending MRR,  unit: usd, derive: ending_mrr,  scaled: true, period: vs last month, delta: growth}
-  net_new_mrr: {label: Net new MRR, unit: usd, derive: net_new_mrr, scaled: true, signed: true, period: vs last month, delta: change}
+  ending_mrr:  {label: Ending MRR,  unit: usd, derive: ending_mrr,  scaled: true, period: vs last month, delta: growth, direction: higher}
+  net_new_mrr: {label: Net new MRR, unit: usd, derive: net_new_mrr, scaled: true, signed: true, period: vs last month, delta: change, direction: higher}
   nrr:         {label: Net revenue retention, unit: pct, derive: nrr}
   logo_churn:  {label: Logo churn,  unit: pct, derive: logo_churn}
 # A customer without a row in a month counts as 0 MRR (churn). That is only true when the export lists every paying

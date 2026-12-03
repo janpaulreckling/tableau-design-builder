@@ -75,6 +75,7 @@ assert [c for c, _ in CSV_COLUMNS][:10] == ["opportunity_id", "opportunity_name"
 USD = 'c"$"#,##0'
 PCT = "p0.0%"
 STYLE = {k: str(v.get("delta") or "") for k, v in CONTRACT["metrics"].items()}  # bps | growth, as in the app
+DIRECTION = {k: str(v.get("direction") or "") for k, v in CONTRACT["metrics"].items()}  # higher | lower is better
 VS = str(CONTRACT["metrics"]["win_rate"]["period"])  # "vs prior 90 days"
 DAYS = P.WINDOW_DAYS
 _MEASURES = {"is_open", "is_won", "is_lost", "is_closed", "is_past_due", "in_spark"}
@@ -154,10 +155,10 @@ calc("Calc_weighted_ctx", "Weighted pipeline context (text)", "string", "measure
      '+ "% of open pipeline at win probability" END')
 calc("Calc_win_vs", "Win rate vs prior 90 days (text)", "string", "measure", "nominal",
      "IF NOT ISNULL([Calc_win_cur]) AND NOT ISNULL([Calc_win_prev]) THEN "
-     + fmt.tableau_vs_prior("[Calc_win_cur]", "[Calc_win_prev]", STYLE["win_rate"], VS) + f' ELSE "n/a {VS}" END')
+     + fmt.tableau_vs_prior("[Calc_win_cur]", "[Calc_win_prev]", STYLE["win_rate"], VS, DIRECTION["win_rate"]) + f' ELSE "n/a {VS}" END')
 calc("Calc_book_vs", "Bookings vs prior 90 days (text)", "string", "measure", "nominal",
      "IF [Calc_book_prev] > 0 THEN "
-     + fmt.tableau_vs_prior("[Calc_book_cur]", "[Calc_book_prev]", STYLE["bookings"], VS) + f' ELSE "n/a {VS}" END')
+     + fmt.tableau_vs_prior("[Calc_book_cur]", "[Calc_book_prev]", STYLE["bookings"], VS, DIRECTION["bookings"]) + f' ELSE "n/a {VS}" END')
 calc("Calc_deals_txt", "Open deals (text)", "string", "measure", "nominal", deals_txt("[Calc_open_n]"))
 calc("Calc_bar_txt", "Open pipeline and deals (text)", "string", "measure", "nominal",
      '[Calc_open_txt] + " · " + [Calc_deals_txt]')

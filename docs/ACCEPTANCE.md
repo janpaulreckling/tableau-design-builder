@@ -209,7 +209,7 @@ Template revision `4b27d35b19cf` · rendering: **verified** · interaction: **ve
 
 Workbook: `examples/pnl_margin/output/tableau/pnl_margin.twb` (rebuild: `.venv/bin/python scripts/build_examples.py`)
 
-Template revision `2655e41ca8c0` · rendering: **verified** · interaction: **verified**
+Template revision `d573cf28ad32` · rendering: **verified** · interaction: **verified**
 
 **Special attention**
 
@@ -248,7 +248,7 @@ Template revision `2655e41ca8c0` · rendering: **verified** · interaction: **ve
 
 Workbook: `examples/saas_retention/output/tableau/saas_retention.twb` (rebuild: `.venv/bin/python scripts/build_examples.py`)
 
-Template revision `9eed408e543e` · rendering: **verified** · interaction: **verified**
+Template revision `1d6c498ce071` · rendering: **verified** · interaction: **verified**
 
 **Special attention**
 
@@ -287,7 +287,7 @@ Template revision `9eed408e543e` · rendering: **verified** · interaction: **ve
 
 Workbook: `examples/sales_pipeline/output/tableau/sales_pipeline.twb` (rebuild: `.venv/bin/python scripts/build_examples.py`)
 
-Template revision `08c2a8062358` · rendering: **verified** · interaction: **verified**
+Template revision `c52f51841453` · rendering: **verified** · interaction: **verified**
 
 **Special attention**
 

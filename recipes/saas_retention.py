@@ -72,6 +72,7 @@ assert [c for c, _ in CSV_COLUMNS][:5] == ["customer_id", "customer_name", "segm
 USD = 'c"$"#,##0'
 PCT = "p0.0%"
 STYLE = {k: str(v.get("delta") or "") for k, v in CONTRACT["metrics"].items()}  # growth | change, as in the app
+DIRECTION = {k: str(v.get("direction") or "") for k, v in CONTRACT["metrics"].items()}  # higher | lower is better
 VS = str(CONTRACT["metrics"]["ending_mrr"]["period"])  # "vs last month"
 _MEASURES = {"in_window", "is_latest", "logo_start", "logo_churned"}
 _CAPTIONS = {"mrr": "MRR", "prev_mrr": "MRR, month before", "net_new_mrr": "Net new MRR", "nrr_base": "NRR base MRR",
@@ -148,10 +149,10 @@ calc("Calc_moves_txt", "MRR movements (text)", "string", "measure", "nominal",
      + ")")
 calc("Calc_end_vs", "Ending MRR vs last month (text)", "string", "measure", "nominal",
      "IF MAX([months_back]) >= 1 AND [Calc_end_prev] <> 0 THEN "
-     + fmt.tableau_vs_prior("[Calc_end_cur]", "[Calc_end_prev]", STYLE["ending_mrr"], VS) + f' ELSE "n/a {VS}" END')
+     + fmt.tableau_vs_prior("[Calc_end_cur]", "[Calc_end_prev]", STYLE["ending_mrr"], VS, DIRECTION["ending_mrr"]) + f' ELSE "n/a {VS}" END')
 calc("Calc_new_vs", "Net new MRR vs last month (text)", "string", "measure", "nominal",
      "IF MAX([months_back]) >= 2 THEN "
-     + fmt.tableau_vs_prior("[Calc_new_cur]", "[Calc_new_prev]", STYLE["net_new_mrr"], VS) + f' ELSE "n/a {VS}" END')
+     + fmt.tableau_vs_prior("[Calc_new_cur]", "[Calc_new_prev]", STYLE["net_new_mrr"], VS, DIRECTION["net_new_mrr"]) + f' ELSE "n/a {VS}" END')
 calc("Calc_nrr_ctx", "NRR context (text)", "string", "measure", "nominal",
      '"GRR " + [Calc_grr_txt] + " · " + MIN([nrr_note])')
 calc("Calc_churn_ctx", "Logo churn context (text)", "string", "measure", "nominal",

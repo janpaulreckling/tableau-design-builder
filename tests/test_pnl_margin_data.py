@@ -155,9 +155,9 @@ def test_contract_load_gives_kpis_with_deltas_vs_prior_year_and_reconciles_on_th
     vd = D.load(CONTRACT)
     assert list(vd.metrics) == ["revenue", "gross_margin", "op_margin", "op_income"]
     rev, gm = vd.metrics["revenue"], vd.metrics["gross_margin"]
-    assert D.fmt(rev) == "$47.54M" and D.fmt_delta(rev) == "▲ +6.6% vs PY"
-    assert D.fmt(gm) == "42.8%" and D.fmt_delta(gm) == "▲ +15 bps vs PY"
-    assert D.fmt_delta(vd.metrics["op_income"]) == "▲ +$657.9K vs PY"
+    assert D.fmt(rev) == "$47.54M" and D.fmt_delta(rev) == "▲ +6.6% vs PY · favorable"
+    assert D.fmt(gm) == "42.8%" and D.fmt_delta(gm) == "▲ +15 bps vs PY · favorable"
+    assert D.fmt_delta(vd.metrics["op_income"]) == "▲ +$657.9K vs PY · favorable"
     assert vd.periods == 12 and vd.warnings and "Budget" in vd.warnings[0]
     assert vd.reconciliation["status"] == "not_reconciled"
     raw = round(sum(float(r["amount_usd"]) for r in _rows()), 2)
@@ -179,3 +179,6 @@ def test_delta_styles_vs_a_prior_value() -> None:
         F.delta(1.0, "usd", "vs PY", 1.0, "ratio")
     expr = F.tableau_vs_prior("[a]", "[b]", "bps", "vs PY")
     assert "* 10000" in expr and '" vs PY"' in expr and "▲" in expr and "▼" in expr
+    assert "favorable" not in expr  # no direction, no verdict word
+    fav = F.tableau_vs_prior("[a]", "[b]", "bps", "vs PY", "higher")
+    assert '" · favorable"' in fav and '" · unfavorable"' in fav

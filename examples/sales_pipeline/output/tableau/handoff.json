@@ -10,9 +10,9 @@
   ],
   "warnings": []
  },
- "template_sha256": "08c2a8062358e28d",
- "working_copy": "work/jobs/20261202-155716-88e9/tableau/sales_pipeline.twb",
- "data_dir": "work/jobs/20261202-155716-88e9/workbook_data",
+ "template_sha256": "c52f518414534443",
+ "working_copy": "work/jobs/20261203-164852-17be/tableau/sales_pipeline.twb",
+ "data_dir": "work/jobs/20261203-164852-17be/workbook_data",
  "validation": {
   "ok": true,
   "checks": {
@@ -42,5 +42,5 @@
  "design_previews": "",
  "dropped_interactions": [],
  "tableau_rendering": "UNVERIFIED",
- "created_at": 1796245036.298827
+ "created_at": 1796334532.873471
 }

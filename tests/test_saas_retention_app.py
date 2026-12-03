@@ -75,8 +75,8 @@ def test_billing_export_routes_to_saas_retention_and_reconciles_on_ending_mrr(tm
     assert ok["reconciliation"]["status"] == "verified"
     assert ok["validation"]["ok"] and twb_validate.validate(build_dir(out) / "saas_retention.twb", csv_dir=build_dir(out))["ok"]
     kpis = {k["label"]: (k["value"], k["delta"]) for k in ok["kpis"]}
-    assert kpis == {"Ending MRR": ("$2.57M", "▲ +2.0% vs last month"),
-                    "Net new MRR": ("+$50.4K", "▼ -$37.9K vs last month"),
+    assert kpis == {"Ending MRR": ("$2.57M", "▲ +2.0% vs last month · favorable"),
+                    "Net new MRR": ("+$50.4K", "▼ -$37.9K vs last month · unfavorable"),
                     "Net revenue retention": ("104.1%", ""), "Logo churn": ("0.6%", "")}
     copy = list(csv.DictReader((build_dir(out) / "mrr_by_customer.csv").open(encoding="utf-8")))
     assert copy[0]["month"].endswith("-01") and "," not in copy[0]["mrr"]  # ISO months, plain numbers

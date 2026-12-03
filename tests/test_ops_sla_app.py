@@ -58,7 +58,7 @@ def test_helpdesk_export_routes_to_ops_sla_and_reconciles_on_ticket_count(tmp_pa
     assert ok["validation"]["ok"] and twb_validate.validate(build_dir(out) / "ops_sla.twb", csv_dir=build_dir(out))["ok"]
     kpis = {k["label"]: k for k in ok["kpis"]}
     assert kpis["Tickets"]["value"] == "750" and kpis["SLA breach rate"]["value"] == "13.2%"
-    assert kpis["SLA breach rate"]["delta"] == "▲ +3.2 pp vs 10% ceiling"
+    assert kpis["SLA breach rate"]["delta"] == "▲ +3.2 pp vs 10% ceiling · unfavorable"
     copy = list(csv.DictReader((build_dir(out) / "support_tickets.csv").open(encoding="utf-8")))
     assert copy[0]["created_at"] == "2026-01-01 07:25"  # US input, ISO in the workbook's copy
 

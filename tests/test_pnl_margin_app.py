@@ -76,8 +76,9 @@ def test_erp_export_routes_to_pnl_margin_and_reconciles_on_the_raw_sum(tmp_path:
     assert ok["reconciliation"]["status"] == "verified"
     assert ok["validation"]["ok"] and twb_validate.validate(build_dir(out) / "pnl_margin.twb", csv_dir=build_dir(out))["ok"]
     kpis = {k["label"]: (k["value"], k["delta"]) for k in ok["kpis"]}
-    assert kpis == {"Revenue": ("$47.54M", "▲ +6.6% vs PY"), "Gross margin": ("42.8%", "▲ +15 bps vs PY"),
-                    "Operating margin": ("15.3%", "▲ +47 bps vs PY"), "Operating income": ("$7.26M", "▲ +$657.9K vs PY")}
+    assert kpis == {"Revenue": ("$47.54M", "▲ +6.6% vs PY · favorable"), "Gross margin": ("42.8%", "▲ +15 bps vs PY · favorable"),
+                    "Operating margin": ("15.3%", "▲ +47 bps vs PY · favorable"),
+                    "Operating income": ("$7.26M", "▲ +$657.9K vs PY · favorable")}
     assert any("'Budget' (390 rows)" in w for w in ok["warnings"])
     copy = list(csv.DictReader((build_dir(out) / "pnl_lines.csv").open(encoding="utf-8")))
     assert copy[0]["period"] == "2024-11-01" and copy[0]["amount_usd"] == "999590.25"  # ISO dates, plain numbers

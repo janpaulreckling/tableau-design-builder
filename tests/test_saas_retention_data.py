@@ -151,8 +151,8 @@ def test_contract_load_gives_kpis_with_deltas_vs_last_month_and_reconciles_on_en
     vd = D.load(CONTRACT)
     assert list(vd.metrics) == ["ending_mrr", "net_new_mrr", "nrr", "logo_churn"]
     end, new = vd.metrics["ending_mrr"], vd.metrics["net_new_mrr"]
-    assert D.fmt(end) == "$2.57M" and D.fmt_delta(end) == "▲ +2.0% vs last month"
-    assert D.fmt(new) == "+$50.4K" and D.fmt_delta(new) == "▼ -$37.9K vs last month"
+    assert D.fmt(end) == "$2.57M" and D.fmt_delta(end) == "▲ +2.0% vs last month · favorable"
+    assert D.fmt(new) == "+$50.4K" and D.fmt_delta(new) == "▼ -$37.9K vs last month · unfavorable"
     assert D.fmt(vd.metrics["nrr"]) == "104.1%"
     assert vd.metrics["nrr"].note == "12 months, Oct 25 cohort; GRR 86.9%"
     assert vd.metrics["logo_churn"].note == "3 of 512 customers in Oct 26"
