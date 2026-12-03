@@ -55,7 +55,7 @@ as 0-100 or blank). All synthetic.
 - **Other architectures.** The bundle is built for the build machine's architecture (arm64 on `macos-14`); there
   is no universal2 or Intel build.
 - **Windows.** `build_app.py` can target Windows, but this check runs only on macOS.
-- **Work folder inside the bundle (open bug).** `src/tdb/paths.py` takes `ROOT` from the file location, so a frozen
-  app writes `work/` into `Contents/` of the `.app`. That breaks the signature and fails for installs without admin
-  rights. Fix: when frozen, default `TDB_WORK` to `~/Library/Application Support/Tableau Design Builder`, with a test.
-  Until then, `docs/INSTALL_MAC.md` does not state where results land.
+- **Work folder inside the bundle (fixed).** `src/tdb/paths.py` takes `ROOT` from the file location, so a frozen app
+  would write `work/` into `Contents/` of the `.app`. `prepare_frozen_env()` in `src/tdb/app/window.py` now sets
+  `TDB_WORK` to `~/Library/Application Support/Tableau Design Builder/work` before `tdb.paths` is imported.
+  `tests/test_frozen_env.py` covers it.
