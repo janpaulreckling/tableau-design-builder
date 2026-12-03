@@ -21,7 +21,7 @@ goes into reviewing the figures. There is no timed manual baseline yet, so this 
 - **Without a terminal:** the macOS app, see [`docs/INSTALL_MAC.md`](docs/INSTALL_MAC.md).
 - **Developers:** [Quickstart](#quickstart) below.
 
-![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-3776AB) ![Tableau 2026.2](https://img.shields.io/badge/Tableau%20Desktop-2026.2-E97627)
+![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-3776AB) ![Tableau 2026.2](https://img.shields.io/badge/Tableau%20Desktop-2026.2-E97627) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
 ![pnl_margin template opened in Tableau Desktop](docs/screenshots/pnl_margin.png)
 
@@ -382,3 +382,7 @@ Generated workbooks avoid two things that render differently online: dropdown fi
   in the background. Headless checks cannot prove rendering.
 - The reference library stores notes, not images. Seed entries record exactly what was
   inspected; several chapter texts were unreachable (see `inspection_note`).
+
+## License
+
+Released under the [MIT License](LICENSE). Copyright (c) 2026 Jan Paul Reckling.
