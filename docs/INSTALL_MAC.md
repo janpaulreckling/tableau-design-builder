@@ -21,8 +21,9 @@ xattr -dr com.apple.quarantine "/Applications/Tableau Design Builder.app"
 ```
 
 ## Your data
-The app runs on your Mac. Files you drop in stay local. Results go to a job folder under the app's work
-directory. Nothing is uploaded, except that the reference library may fetch the public title of a web page you add.
+The app runs on your Mac, and files you drop in stay local. Nothing is uploaded, except that the reference library
+may fetch the public title of a web page you add. Where results are written for the packaged app is an open issue
+(see `docs/PACKAGING.md`): until it is fixed, do not rely on the location.
 
 ## Known limits
 - Not notarized: each new download shows the warning once.
