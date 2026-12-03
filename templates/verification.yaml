@@ -22,6 +22,16 @@ sales_pipeline:
   - two-field labels
   - filter actions
   evidence: product owner report 2026-12-01 (checklist in docs/ACCEPTANCE.md, no screenshot)
+- sha256: 08c2a8062358e28dc63357dc7887c1cc366815249d6fb1b2e180330d1b67f296
+  date: '2026-12-03'
+  tableau: Tableau Desktop 2026.2
+  rendering: true
+  interaction: true
+  checks:
+  - KPI values match
+  - filter actions
+  - USD in subtitle
+  evidence: 'user report 2026-12-03: passt'
 ar_aging:
 - sha256: 5446e2cefca37963a0d6e635b2aaa4286ce6e98ddb644e3c4d466f096602c5e5
   date: 2026-11-26
@@ -45,6 +55,15 @@ ar_aging:
     KPI cards unchanged'
   - workbook opens without data-source prompt
   evidence: product owner report 2026-12-02 (checklist in docs/ACCEPTANCE.md, no screenshot)
+- sha256: 4b27d35b19cf7a54207e1d015c08f60b93f685b405be2197bbc07acef86a14f7
+  date: '2026-12-03'
+  tableau: Tableau Desktop 2026.2
+  rendering: true
+  interaction: true
+  checks:
+  - KPI values match
+  - filter actions
+  evidence: 'user report 2026-12-03: passt'
 ops_sla:
 - sha256: c251a84515b2e2cf776375233bca1aa2a5f017efcba74a63091fabfb6efab7f5
   date: 2026-11-26
@@ -91,6 +110,16 @@ pnl_margin:
     cost shares; KPI cards unchanged
   - workbook opens without data-source prompt
   evidence: product owner report 2026-12-02 (checklist in docs/ACCEPTANCE.md, no screenshot)
+- sha256: 2655e41ca8c04ba29a5ddfd47b64073177d324424d8ddc702a0e7a810b65a6ae
+  date: '2026-12-03'
+  tableau: Tableau Desktop 2026.2
+  rendering: true
+  interaction: true
+  checks:
+  - KPI values match
+  - filter actions
+  - USD in subtitle
+  evidence: 'user report 2026-12-03: passt'
 sales_growth:
 - sha256: c9fdfa6a0ef135152b39cc5f74988d4cc70d273086229ccb65f90e295d9d78fb
   date: '2026-12-02'
@@ -105,6 +134,16 @@ sales_growth:
     a source by design)
   - 'KPI period shown: unchanged on filter'
   evidence: product owner report 2026-12-02 (checklist in docs/ACCEPTANCE.md, no screenshot)
+- sha256: de87f0c3c0b5efe489f2b9cc190e6c8a768fa80781f07f7d5a5cdf891156ae3e
+  date: '2026-12-03'
+  tableau: Tableau Desktop 2026.2
+  rendering: true
+  interaction: true
+  checks:
+  - KPI values match
+  - filter actions
+  - USD in subtitle
+  evidence: 'user report 2026-12-03: passt'
 finance_close:
 - sha256: c615a968328cd9283492f4918e5298aa67eba30819911fea9e0caa046018c6b6
   date: '2026-12-02'
@@ -119,6 +158,15 @@ finance_close:
   - open-items toggle opens the table
   - workbook opens without data-source prompt
   evidence: product owner report 2026-12-02 (checklist in docs/ACCEPTANCE.md, no screenshot)
+- sha256: 20e462a99c6639017db7065bf5d429ed1d4b937352aa349b433d5a7224573ce2
+  date: '2026-12-03'
+  tableau: Tableau Desktop 2026.2
+  rendering: true
+  interaction: true
+  checks:
+  - KPI values match
+  - filter actions
+  evidence: 'user report 2026-12-03: passt'
 finance_variance:
 - sha256: 95d0df788ea99ced2fc9126a1dd2359a00a721189927208d2cc3b0c90b0657bd
   date: '2026-12-02'
@@ -133,6 +181,16 @@ finance_variance:
   - department click filters monthly chart and account ranking; KPI cards unchanged
   - workbook opens without data-source prompt
   evidence: product owner report 2026-12-02 (checklist in docs/ACCEPTANCE.md, no screenshot)
+- sha256: e8bfb3f6ece1e30c0eebe31d05886ad442c4d3f0379f4cc950c2179083a88458
+  date: '2026-12-03'
+  tableau: Tableau Desktop 2026.2
+  rendering: true
+  interaction: true
+  checks:
+  - KPI values match
+  - filter actions
+  - USD in subtitle
+  evidence: 'user report 2026-12-03: passt'
 saas_retention:
 - sha256: 6b669a908e44a60f940265610627be7d56d59da9b42a38ff23acdca98c9b97d6
   date: '2026-12-02'
@@ -148,3 +206,12 @@ saas_retention:
     month history; KPI cards unchanged
   - workbook opens without data-source prompt
   evidence: product owner report 2026-12-02 (checklist in docs/ACCEPTANCE.md, no screenshot)
+- sha256: 9eed408e543e5d24d30de7de8b7558700f2d0525bc13f18eadfde20b109c6b7d
+  date: '2026-12-03'
+  tableau: Tableau Desktop 2026.2
+  rendering: true
+  interaction: true
+  checks:
+  - KPI values match
+  - filter actions
+  evidence: 'user report 2026-12-03: passt (USD subtitle not confirmed)'
