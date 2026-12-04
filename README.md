@@ -39,8 +39,7 @@ Showcase: [`docs/SHOWCASE.md`](docs/SHOWCASE.md) walks through a P&L margin revi
 the figures checked independently. More templates are planned, and the status of each is in
 [`docs/CAPABILITIES.md`](docs/CAPABILITIES.md).
 
-Demo: the November close of the sibling project `~/vibecode/cash-reconciliation-engine`
-(58 payments, $210,423.98).
+Demo: a November 2026 cash close (58 payments, $210,423.98). The public fixture in `fixtures/demo_cash` holds synthetic rows with the same schema.
 
 ![ops_sla template opened in Tableau Desktop](docs/screenshots/ops_sla.png)
 
