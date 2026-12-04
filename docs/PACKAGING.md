@@ -13,7 +13,8 @@ against the source checkout, so they cannot catch a bundle that is missing a mod
 
 Exit code 0 means every case passed. The JSON report is copied to `work/smoke/smoke-report.json`
 (`--report PATH` to change it, `--keep` to keep the temp inputs and outputs). CI runs the same script in the
-`macos-app` job (`macos-14`) and uploads the report as the `macos-app-smoke-report` artifact.
+`macos-app` job (`macos-14`) and uploads the report as the `macos-app-smoke-report` artifact. GitHub does not provide
+that runner for private repositories, so the job is skipped there and runs once the repository is public.
 
 ## How it works
 
