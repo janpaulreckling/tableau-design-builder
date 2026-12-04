@@ -166,7 +166,7 @@ def run_on_csv(tmp_path: Path, drop: tuple[str, ...] = (), bom: bool = False) ->
     ds = tmp_path / "datasets" / "variant.yaml"
     ds.parent.mkdir()
     ds.write_text((ROOT / "datasets" / "cash_recon.yaml").read_text()
-                  .replace("primary_source: ~/vibecode/cash-reconciliation-engine/bi", f"primary_source: {data}")
+                  .replace("primary_source: ~/cash_recon_export", f"primary_source: {data}")
                   .replace("fallback_source: fixtures/demo_cash", f"fallback_source: {ROOT / 'fixtures' / 'demo_cash'}"))
     return tdb("run", "briefs/cash_recon_review_analyst.yaml", "--dataset", str(ds), "--mode", "auto",
                "--foreground", work=tmp_path / "work")

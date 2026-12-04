@@ -152,9 +152,8 @@ references:
 - id: own-close-workbook
   kind: workbook
   title: Northwind close dashboard (user's own Tableau workbook)
-  workbook_path: ~/vibecode/cash-reconciliation-engine/bi/close.twb
   source_type: own_workbook
-  creator: Workbook owner (cash-reconciliation-engine project)
+  creator: Workbook owner (private project)
   audience: Month-end close team
   decision: Current close dashboard - KPI band, match rate by tier, waterfall, exception queue, aging
   focal_point: KPI band across the top

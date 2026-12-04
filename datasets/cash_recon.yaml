@@ -3,7 +3,7 @@
 # missing, the clearly labelled demo fixture is used instead.
 name: cash_recon
 label: Northwind Outfitters - November 2026 cash reconciliation
-primary_source: ~/vibecode/cash-reconciliation-engine/bi
+primary_source: ~/cash_recon_export   # your export folder; when it is missing the demo fixture below is used
 fallback_source: fixtures/demo_cash
 tables:
   items: cash_items.csv      # one row per cash item (payment / bank receipt)
