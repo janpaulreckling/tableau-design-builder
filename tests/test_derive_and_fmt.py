@@ -167,7 +167,7 @@ def test_direction_adds_a_word_to_the_delta_and_none_for_zero() -> None:
 
 
 
-def test_rounded_zero_has_no_verdict_and_tableau_verdict_matches_python():
+def test_rounded_zero_has_no_verdict_and_tableau_verdict_matches_python() -> None:
     # $0.30 displays as $0, so it carries no word; $600 over budget is unfavorable for a cost (lower is better)
     assert fmt.delta(0.30, "usd", "vs budget", direction="lower") == "▲ +$0 vs budget"
     assert fmt.delta(600, "usd", "vs budget", direction="lower") == "▲ +$600 vs budget · unfavorable"
