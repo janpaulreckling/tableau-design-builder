@@ -14,7 +14,7 @@ jobs:
     # Packaging check: build the .app with PyInstaller and run its bundled runtime headless (scripts/smoke_app.py).
     # Private repos cannot get this runner (GitHub: configuration not supported). Runs once the repo is public.
     if: ${{ !github.event.repository.private }}
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v3
